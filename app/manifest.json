@@ -1,6 +1,6 @@
 {
-    "name": "NFC demo 3",
-    "short_name": "NFC demo 3",
+    "name": "digjim_nfc",
+    "short_name": "digjim_nfc",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

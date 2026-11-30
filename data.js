@@ -1,4 +1,4 @@
-// DigJim NFC – datalaget for websidene (oversikten /dashboard/ og kundesiden /id/)      version 261130a
+// DigJim NFC – datalaget for websidene (oversikten /dashboard/ og kundesiden /id/)      version 261130b
 //
 // ALLE kald til databasen samles her. Siderne kender kun funktionerne i `datalag` og de almindelige
 // objekter de returnerer – ikke database, tabeller eller kolonnenavne. Ved skift af database
@@ -160,6 +160,17 @@
       return (r || []).map((x) => ({ epost:x.epost, opprettet:x.oprettet, sistInnlogget:x.sidst_login,
         sisteAktivitet:x.sidste_aktivitet, enheter:x.enheder, produksjonsordrer:x.prodordrer, kundeordrer:x.kundeordrer,
         hendelser7:x.haendelser_7, hendelser30:x.haendelser_30, kundeside30:x.kundeside_30 }));
+    },
+
+    /** Aktivitet for én bruger pr. dag og type de sidste `dager` dage (1–92). Returnerer
+     *  [{dato:"ÅÅÅÅ-MM-DD", type, kilde, antall}]. Kilde "web" = anonym kunde på kundesiden.
+     *  Sikkerhed: databasefunktion d3_brukeraktivitet (security definer) læser aktivitetsloggen,
+     *  som overlever nulstilling og gemmes 3 måneder. Kun leif.ibsen@gmail.com. Kun antal. */
+    async hentBrukeraktivitet(epost, dager = 30) {
+      let r;
+      try { r = await rpc("d3_brukeraktivitet", { p_epost:epost, p_dager:dager }); }
+      catch (e) { throw /ingen tilgang|permission denied/i.test(e.message) ? new DataFeil("Ingen tilgang til brukerstatistikk") : e; }
+      return (r || []).map((x) => ({ dato:x.dato, type:x.type, kilde:x.kilde, antall:Number(x.antall) || 0 }));
     },
 
     // ===== Sending og ERP (oversikten) =====

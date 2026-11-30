@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DigJim NFC – oversikt</title>
-<!-- DigJim NFC – oversikt (web), version 261128b (tidl. Demo 3 oversigt3). ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
+<!-- DigJim NFC – oversikt (web), version 261129d (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
 <style>
   :root { --bg:#f4f3ef; --kort:#fff; --tekst:#1f1d1a; --svag:#6b665d; --linje:#e2ded6; --aksent:#d9822b; --aksent-mork:#8a5216;
           --bla:#1565c0; --gron:#2e7d32; --graa:#757575; --rod:#c62828; --lilla:#6a1b9a; --tyrkis:#00838f; --gul:#fff3c4; }
@@ -70,7 +70,7 @@
 </head>
 <body>
 <header>
-  <h1>DigJim NFC – oversikt</h1><span class="ver">v261128b · ordreflyt med ERP</span>
+  <h1>DigJim NFC – oversikt</h1><span class="ver">v261129d · ordreflyt med ERP</span>
   <span class="bruger" id="bruger"></span>
 </header>
 
@@ -135,7 +135,7 @@
       <div class="vaerktoj">
         <button class="primaer" data-import="prodordrer">Importer produksjonsordrer (CSV) …</button>
         <button id="eksFaerdig">Eksporter ferdigmelding (CSV) …</button>
-        <span class="hjaelp">Kolonner: <code>Ordrenr;Varenr;Antal;Batch;Leveringsdato</code></span>
+        <span class="hjaelp">Kolonner: <code>Ordrenr;Varenr;Antall;Batch;Leveringsdato</code></span>
       </div>
       <div class="tabelboks" style="max-height:70vh"><table><thead><tr><th>ordrenr</th><th>varenr</th><th>produkt</th><th>produsert</th><th>antall</th>
         <th>batch</th><th>levering</th><th>status</th><th>ferdig</th><th>eksportert</th></tr></thead><tbody id="tbPO"></tbody></table></div>
@@ -145,7 +145,7 @@
     <div class="kort fane skjult" id="fane-kunde">
       <div class="vaerktoj">
         <button class="primaer" data-import="kundeordrer">Importer kundeordrer (CSV) …</button>
-        <span class="hjaelp">Kolonner: <code>Ordrenr;Kundenr;Kundenavn;Varenr;Antal;Leveringsdato</code> – én linje per ordrelinje</span>
+        <span class="hjaelp">Kolonner: <code>Ordrenr;Kundenr;Kundenavn;Varenr;Antall;Leveringsdato</code> – én linje per ordrelinje</span>
       </div>
       <div class="tabelboks"><table><thead><tr><th>ordrenr</th><th>kundenr</th><th>kunde</th><th>levering</th><th>status</th><th>plukket</th><th>linjer</th></tr></thead>
         <tbody id="tbKO"></tbody></table></div>
@@ -203,10 +203,10 @@
   <div class="knapper"><button id="dLuk" class="primaer">Lukk</button></div>
 </div></div>
 
+<script src="../data.js?v=261129d"></script>
 <script>
-  const SUPABASE_URL = "https://yctucjpdhpxyhsdxrxow.supabase.co";
-  const KEY = "sb_publishable_qTQTBe4enPihWMrL8PnaUA_ZtiRAyvM";   // kun publishable key
-  const VERSION = "261128b";
+  // Alle datakald går gennem datalaget ../data.js (window.datalag)
+  const VERSION = "261129d";
   const KUNDESIDE = "https://digjim-as.github.io/id/";
   const $ = (id) => document.getElementById(id);
   const STATUS_TEKST = { produceret:"produsert", paa_lager:"på lager", plukket:"plukket", sendt:"sendt", leveret:"levert",
@@ -216,7 +216,7 @@
     kasseret:"kassert", scannet:"skannet", note:"notat", bestilt:"bestilt" };
   const ht = (t) => HAEND_TEKST[t] || t;
 
-  let session = null, data = { enh:[], prod:[], po:[], ko:[], fs:[], h:[], il:[] };
+  let data = { enh:[], prod:[], po:[], ko:[], fs:[], h:[], il:[] };
   let valgtUid = null, valgtKO = null, sidsteH = null, autoTimer = null, henter = false;
 
   // ---------- hjælpere ----------
@@ -226,55 +226,25 @@
     return `${d.getFullYear()}-${to(d.getMonth()+1)}-${to(d.getDate())} ${to(d.getHours())}:${to(d.getMinutes())}`; }
   function celle(tr, t, k) { const td = document.createElement("td"); td.textContent = t == null ? "" : String(t); if (k) td.className = k; tr.append(td); return td; }
   function tom(tb, n, t) { const tr = document.createElement("tr"), td = document.createElement("td"); td.colSpan = n; td.className = "tom"; td.textContent = t; tr.append(td); tb.append(tr); }
-  const en = (x) => Array.isArray(x) ? (x[0] || null) : (x || null);
   const kr = (v) => v == null ? "" : Number(v).toLocaleString("da-DK", { minimumFractionDigits:2, maximumFractionDigits:2 });
   const komma = (v) => v == null ? "" : Number(v).toFixed(2).replace(".", ",");
   const st = (s) => STATUS_TEKST[s] || s;
-  function gemSession(s) { session = s; try { s ? sessionStorage.setItem("nfc_ov3", JSON.stringify(s)) : sessionStorage.removeItem("nfc_ov3"); } catch (_) {} }
-
-  // ---------- Supabase ----------
-  async function auth(type, body) {
-    const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=${type}`, { method:"POST", headers:{ apikey:KEY, "Content-Type":"application/json" }, body:JSON.stringify(body) });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.error_description || d.msg || d.message || "HTTP " + r.status);
-    return { access_token:d.access_token, refresh_token:d.refresh_token, udloeber:Date.now() + (d.expires_in || 3600)*1000, email:d.user && d.user.email };
-  }
-  async function sikrToken() {
-    if (session && Date.now() > session.udloeber - 60000) { const ny = await auth("refresh_token", { refresh_token:session.refresh_token }); ny.email = ny.email || session.email; gemSession(ny); }
-  }
-  async function rest(metode, sti, body, ekstra) {
-    await sikrToken();
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/${sti}`, { method:metode,
-      headers:Object.assign({ apikey:KEY, Authorization:"Bearer " + session.access_token, "Content-Type":"application/json" }, ekstra || {}),
-      body: body === undefined ? undefined : JSON.stringify(body) });
-    const tekst = await r.text(); const d = tekst ? JSON.parse(tekst) : null;
-    if (r.status === 401) throw new Error("Innloggingen er utløpt – logg inn på nytt");
-    if (!r.ok) throw new Error((d && (d.message || d.hint)) || "HTTP " + r.status);
-    return d;
-  }
-  const hent = (tabel, q) => rest("GET", `${tabel}?${new URLSearchParams(q)}`);
-  const rpc = (navn, args) => rest("POST", `rpc/${navn}`, args);
 
   // ---------- login ----------
   $("loginForm").addEventListener("submit", async (e) => { e.preventDefault(); $("loginFejl").textContent = "";
-    try { gemSession(await auth("password", { email:$("email").value.trim(), password:$("kode").value })); $("kode").value = ""; visApp(); }
+    try { await datalag.loggInn($("email").value, $("kode").value); $("kode").value = ""; visApp(); }
     catch (x) { $("loginFejl").textContent = "Innlogging feilet: " + x.message; } });
-  $("logud").addEventListener("click", () => { stopAuto(); gemSession(null); $("app").classList.add("skjult"); $("login").classList.remove("skjult"); $("bruger").textContent = ""; });
-  function visApp() { $("login").classList.add("skjult"); $("app").classList.remove("skjult"); $("bruger").textContent = "Logget inn: " + (session.email || "");
-    $("log").replaceChildren(); log(`DigJim NFC – oversikt (web) versjon ${VERSION}`, "info"); log("Logget inn som " + (session.email || ""), "ok"); hentAlt(false); }
+  $("logud").addEventListener("click", () => { stopAuto(); datalag.loggUt(); $("app").classList.add("skjult"); $("login").classList.remove("skjult"); $("bruger").textContent = ""; });
+  function visApp() { $("login").classList.add("skjult"); $("app").classList.remove("skjult"); $("bruger").textContent = "Logget inn: " + datalag.innloggetEpost();
+    $("log").replaceChildren(); log(`DigJim NFC – oversikt (web) versjon ${VERSION}`, "info"); log("Logget inn som " + datalag.innloggetEpost(), "ok"); hentAlt(false); }
 
   // ---------- hent ----------
   async function hentAlt(auto) {
-    if (henter || !session) return; henter = true;
+    if (henter || !datalag.erInnlogget()) return; henter = true;
     try {
       const [enh, prod, po, ko, fs, h, il] = await Promise.all([
-        hent("d3_enheder", { select:"uid,status,batch,produceret,rettet,detaljer,produkt_id,prodordre_id,kundeordre_id,forsendelse_id,d3_produkter!produkt_id(varenr,navn,kategori),d3_registreringer(kunde_navn,garanti_slut)", order:"produceret.desc" }),
-        hent("d3_produkter", { select:"*", order:"varenr" }),
-        hent("d3_prodordrer", { select:"*,d3_produkter!produkt_id(varenr,navn)", order:"id.desc" }),
-        hent("d3_kundeordrer", { select:"*,d3_ordrelinjer(antal,produkt_id,d3_produkter!produkt_id(varenr,navn,pris))", order:"id.desc" }),
-        hent("d3_forsendelser", { select:"*,d3_kundeordrer!kundeordre_id(ordrenr,kundenr,kundenavn)", order:"id.desc" }),
-        hent("d3_haendelser", { select:"*", order:"tid.desc", limit:"300" }),
-        hent("d3_importlog", { select:"*", order:"id.desc", limit:"100" }),
+        datalag.hentEnheter(), datalag.hentProdukter(), datalag.hentProduksjonsordrer(), datalag.hentKundeordrer(),
+        datalag.hentForsendelser(), datalag.hentSisteHendelser(300), datalag.hentImportlogg(100),
       ]);
       const nye = new Set(); if (sidsteH !== null) h.forEach((x) => { if (x.id > sidsteH) nye.add(x.id); });
       sidsteH = h.length ? Math.max(...h.map((x) => x.id)) : (sidsteH ?? 0);
@@ -300,12 +270,12 @@
     const liste = data.enh.filter((e) => f === "alle" || e.status === f);
     if (!liste.length) { tom(tb, 11, "Ingen enheter"); return; }
     for (const e of liste) {
-      const tr = document.createElement("tr"), p = e.d3_produkter || {}, r = en(e.d3_registreringer) || {}, ko = koObj(e.kundeordre_id);
+      const tr = document.createElement("tr"), p = e.produkt || {}, r = e.registrering || {}, ko = koObj(e.kundeordreId);
       tr.className = "s-" + e.status + (e.uid === valgtUid ? " valgt" : "");
       celle(tr, e.uid, "mono"); celle(tr, `${p.varenr || ""} ${p.navn || ""}`.trim()); celle(tr, p.kategori || ""); celle(tr, e.batch || "");
-      celle(tr, st(e.status)); celle(tr, poNr(e.prodordre_id)); celle(tr, ko ? ko.ordrenr : ""); celle(tr, r.kunde_navn || (ko && ko.kundenavn) || "");
-      celle(tr, ["udskiftet","kasseret"].includes(e.status) && r.garanti_slut ? "avsluttet" : (r.garanti_slut || ""));
-      celle(tr, tid(e.produceret)); celle(tr, tid(e.rettet));
+      celle(tr, st(e.status)); celle(tr, poNr(e.produksjonsordreId)); celle(tr, ko ? ko.ordrenr : ""); celle(tr, r.kundeNavn || (ko && ko.kundenavn) || "");
+      celle(tr, ["udskiftet","kasseret"].includes(e.status) && r.garantiSlutt ? "avsluttet" : (r.garantiSlutt || ""));
+      celle(tr, tid(e.produsert)); celle(tr, tid(e.endret));
       tr.addEventListener("click", () => { valgtUid = e.uid; document.querySelectorAll("#tbEnheder tr").forEach((x) => x.classList.toggle("valgt", x === tr)); visEnhH(e.uid, false); });
       tr.addEventListener("dblclick", () => visDetaljer(e));
       tb.append(tr);
@@ -313,7 +283,7 @@
   }
   async function visEnhH(uid, stille) {
     try {
-      const rows = await hent("d3_haendelser", { select:"*", uid:"eq." + uid, order:"tid.desc" });
+      const rows = await datalag.hentHendelser(uid);
       $("enhHTitel").textContent = `Hendelser for ${uid} (${rows.length})`;
       const tb = $("tbEnhH"); tb.replaceChildren(); if (!rows.length) tom(tb, 4, "Ingen hendelser");
       for (const h of rows) { const tr = document.createElement("tr"); celle(tr, tid(h.tid)); celle(tr, ht(h.type)); celle(tr, h.kilde); celle(tr, h.tekst || ""); tb.append(tr); }
@@ -324,10 +294,10 @@
   function visProdukter() {
     const tb = $("tbProd"); tb.replaceChildren(); if (!data.prod.length) { tom(tb, 8, "Ingen produkter – importer en CSV fra ERP"); return; }
     for (const p of data.prod) {
-      const tr = document.createElement("tr"), enh = data.enh.filter((e) => e.produkt_id === p.id);
+      const tr = document.createElement("tr"), enh = data.enh.filter((e) => e.produktId === p.id);
       if (!p.aktiv) tr.className = "s-annulleret";
       celle(tr, p.varenr); celle(tr, p.navn); celle(tr, p.kategori || ""); celle(tr, kr(p.pris), "tal"); celle(tr, p.aktiv ? "ja" : "nei");
-      celle(tr, enh.length, "tal"); celle(tr, enh.filter((e) => e.status === "paa_lager" || e.status === "produceret").length, "tal"); celle(tr, tid(p.opdateret || p.oprettet));
+      celle(tr, enh.length, "tal"); celle(tr, enh.filter((e) => e.status === "paa_lager" || e.status === "produceret").length, "tal"); celle(tr, tid(p.oppdatert || p.opprettet));
       tb.append(tr);
     }
   }
@@ -335,18 +305,18 @@
   function visPO() {
     const tb = $("tbPO"); tb.replaceChildren(); if (!data.po.length) { tom(tb, 10, "Ingen produksjonsordrer – importer en CSV fra ERP"); return; }
     for (const o of data.po) {
-      const tr = document.createElement("tr"), p = o.d3_produkter || {}, prod = data.enh.filter((e) => e.prodordre_id === o.id).length;
+      const tr = document.createElement("tr"), p = o.produkt || {}, prod = data.enh.filter((e) => e.produksjonsordreId === o.id).length;
       tr.className = "s-" + o.status;
-      celle(tr, o.ordrenr); celle(tr, p.varenr || ""); celle(tr, p.navn || ""); celle(tr, prod, "tal"); celle(tr, o.antal, "tal"); celle(tr, o.batch || "");
-      celle(tr, o.leveringsdato || ""); celle(tr, st(o.status)); celle(tr, tid(o.faerdig)); celle(tr, tid(o.eksporteret));
+      celle(tr, o.ordrenr); celle(tr, p.varenr || ""); celle(tr, p.navn || ""); celle(tr, prod, "tal"); celle(tr, o.antall, "tal"); celle(tr, o.batch || "");
+      celle(tr, o.leveringsdato || ""); celle(tr, st(o.status)); celle(tr, tid(o.ferdig)); celle(tr, tid(o.eksportert));
       tb.append(tr);
     }
   }
 
   function koLinjer(o) {
-    return (o.d3_ordrelinjer || []).map((l) => {
-      const enh = data.enh.filter((e) => e.kundeordre_id === o.id && e.produkt_id === l.produkt_id);
-      return { p:l.d3_produkter || {}, antal:l.antal, enh };
+    return (o.linjer || []).map((l) => {
+      const enh = data.enh.filter((e) => e.kundeordreId === o.id && e.produktId === l.produktId);
+      return { p:l.produkt || {}, antal:l.antall, enh };
     });
   }
   function visKO() {
@@ -377,19 +347,19 @@
   }
 
   function fsLinjer(f) {
-    const enh = data.enh.filter((e) => e.forsendelse_id === f.id), ko = koObj(f.kundeordre_id), pr = {};
-    for (const e of enh) { const p = data.prod.find((x) => x.id === e.produkt_id) || {}; const k = p.varenr || "?";
+    const enh = data.enh.filter((e) => e.forsendelseId === f.id), ko = koObj(f.kundeordreId), pr = {};
+    for (const e of enh) { const p = data.prod.find((x) => x.id === e.produktId) || {}; const k = p.varenr || "?";
       (pr[k] = pr[k] || { p, uids:[] }).uids.push(e.uid); }
     return { enh, ko, linjer:Object.values(pr) };
   }
   function visFS() {
     const tb = $("tbFS"); tb.replaceChildren(); if (!data.fs.length) { tom(tb, 9, "Ingen forsendelser ennå"); return; }
     for (const f of data.fs) {
-      const tr = document.createElement("tr"), k = f.d3_kundeordrer || {}, { enh, linjer } = fsLinjer(f);
+      const tr = document.createElement("tr"), { enh, linjer } = fsLinjer(f);
       const beloeb = linjer.reduce((s, l) => s + (Number(l.p.pris) || 0) * l.uids.length, 0);
-      celle(tr, f.id, "tal"); celle(tr, k.ordrenr || ""); celle(tr, k.kundenavn || ""); celle(tr, tid(f.sendt)); celle(tr, f.fragtnr || "");
-      celle(tr, enh.length, "tal"); celle(tr, kr(beloeb), "tal"); celle(tr, tid(f.eksporteret));
-      const td = document.createElement("td"); const b = document.createElement("button"); b.textContent = "Følgeseddel"; b.onclick = () => foelgeseddel(f.kundeordre_id); td.append(b); tr.append(td);
+      celle(tr, f.id, "tal"); celle(tr, f.ordrenr || ""); celle(tr, f.kundenavn || ""); celle(tr, tid(f.sendt)); celle(tr, f.fraktnr || "");
+      celle(tr, enh.length, "tal"); celle(tr, kr(beloeb), "tal"); celle(tr, tid(f.eksportert));
+      const td = document.createElement("td"); const b = document.createElement("button"); b.textContent = "Følgeseddel"; b.onclick = () => foelgeseddel(f.kundeordreId); td.append(b); tr.append(td);
       tb.append(tr);
     }
   }
@@ -401,7 +371,7 @@
   function visIL() {
     const tb = $("tbIL"); tb.replaceChildren(); if (!data.il.length) { tom(tb, 7, "Ingen importer ennå"); return; }
     for (const i of data.il) { const tr = document.createElement("tr");
-      celle(tr, tid(i.tid)); celle(tr, i.filtype); celle(tr, i.filnavn || ""); celle(tr, i.nye, "tal"); celle(tr, i.opdateret, "tal"); celle(tr, i.sprunget, "tal"); celle(tr, i.fejl, "tal"); tb.append(tr); }
+      celle(tr, tid(i.tid)); celle(tr, i.filtype); celle(tr, i.filnavn || ""); celle(tr, i.nye, "tal"); celle(tr, i.oppdatert, "tal"); celle(tr, i.hoppetOver, "tal"); celle(tr, i.feil, "tal"); tb.append(tr); }
   }
 
   // ---------- CSV ----------
@@ -425,14 +395,14 @@
   const norm = (s) => s.toLowerCase().replace(/æ/g,"ae").replace(/ø/g,"oe").replace(/å/g,"aa").replace(/[^a-z0-9]/g,"");
   const ALIAS = { varenr:["varenr","varenummer","itemno","sku","artnr","artikelnr"], navn:["navn","produkt","produktnavn","beskrivelse","name"],
     kategori:["kategori","category","gruppe","varegruppe"], pris:["pris","price","salgspris","enhedspris"], aktiv:["aktiv","active"],
-    ordrenr:["ordrenr","ordrenummer","ordre","orderno"], antal:["antal","antall","qty","quantity","maengde"], batch:["batch","parti","lot"],
+    ordrenr:["ordrenr","ordrenummer","ordre","orderno"], antall:["antal","antall","qty","quantity","maengde"], batch:["batch","parti","lot"],
     leveringsdato:["leveringsdato","levering","leveringsdag","deliverydate","dato"], kundenr:["kundenr","kundenummer","customerno"],
     kundenavn:["kundenavn","kunde","customer","navn"] };
-  const FELTER = { produkter:["varenr","navn","kategori","pris","aktiv"], prodordrer:["ordrenr","varenr","antal","batch","leveringsdato"],
-    kundeordrer:["ordrenr","kundenr","kundenavn","varenr","antal","leveringsdato"] };
-  const KRAV = { produkter:["varenr","navn"], prodordrer:["ordrenr","varenr","antal"], kundeordrer:["ordrenr","varenr","antal"] };
+  const FELTER = { produkter:["varenr","navn","kategori","pris","aktiv"], prodordrer:["ordrenr","varenr","antall","batch","leveringsdato"],
+    kundeordrer:["ordrenr","kundenr","kundenavn","varenr","antall","leveringsdato"] };
+  const KRAV = { produkter:["varenr","navn"], prodordrer:["ordrenr","varenr","antall"], kundeordrer:["ordrenr","varenr","antall"] };
   const TITEL = { produkter:"Import av produkter", prodordrer:"Import av produksjonsordrer", kundeordrer:"Import av kundeordrer" };
-  const RPC = { produkter:"d3_import_produkter", prodordrer:"d3_import_prodordrer", kundeordrer:"d3_import_kundeordrer" };
+  const IMPORTTYPE = { produkter:"produkter", prodordrer:"produksjonsordrer", kundeordrer:"kundeordrer" };
 
   function tilObjekter(rader, type) {
     const hoved = rader[0].map(norm), idx = {};
@@ -455,28 +425,28 @@
       const rader = parseCsv(await f.text());
       if (rader.length < 2) throw new Error("Filen har ingen datalinjer");
       importRader = tilObjekter(rader, importType); importFil = f.name;
-      const svar = await rpc(RPC[importType], { p_rader:importRader, p_test:true, p_filnavn:f.name });
+      const svar = await datalag.importer(IMPORTTYPE[importType], importRader, true, f.name);
       visRapport(svar, true);
     } catch (e) { log("Import: " + e.message, "fejl"); alert("Import: " + e.message); }
   });
   function visRapport(r, test) {
     $("iTitel").textContent = TITEL[importType]; $("iFil").textContent = `Fil: ${importFil} · ${importRader.length} datalinje(r)`;
     const tal = $("iTal"); tal.replaceChildren();
-    const felter = importType === "produkter" ? [["nye","Nye"],["opdateret","Oppdateres"],["uaendret","Uendret"]]
-      : importType === "kundeordrer" ? [["nye","Nye ordrer"],["linjer","Ordrelinjer"],["sprunget","Kjente (hoppes over)"]]
-      : [["nye","Nye ordrer"],["sprunget","Kjente (hoppes over)"]];
+    const felter = importType === "produkter" ? [["nye","Nye"],["oppdatert","Oppdateres"],["uendret","Uendret"]]
+      : importType === "kundeordrer" ? [["nye","Nye ordrer"],["linjer","Ordrelinjer"],["hoppetOver","Kjente (hoppes over)"]]
+      : [["nye","Nye ordrer"],["hoppetOver","Kjente (hoppes over)"]];
     for (const [k, t] of felter) { const d = document.createElement("div"); const b = document.createElement("b"); b.textContent = r[k] ?? 0; d.append(b, t); tal.append(d); }
-    const fd = document.createElement("div"), fb = document.createElement("b"); fb.textContent = r.fejl.length; fb.style.color = r.fejl.length ? "var(--rod)" : ""; fd.append(fb, "Feil"); tal.append(fd);
+    const fd = document.createElement("div"), fb = document.createElement("b"); fb.textContent = r.feil.length; fb.style.color = r.feil.length ? "var(--rod)" : ""; fd.append(fb, "Feil"); tal.append(fd);
     const fl = $("iFejl"); fl.replaceChildren();
-    for (const x of r.fejl) { const l = document.createElement("div"); l.textContent = `Linje ${x.linje + 1}: ${x.fejl}`; fl.append(l); }
-    $("iNote").textContent = test ? (r.fejl.length ? "Prøvekjøring – linjer med feil hoppes over, resten kan lagres." : "Prøvekjøring – ingenting er lagret ennå.") : "Lagret.";
+    for (const x of r.feil) { const l = document.createElement("div"); l.textContent = `Linje ${x.linje + 1}: ${x.tekst}`; fl.append(l); }
+    $("iNote").textContent = test ? (r.feil.length ? "Prøvekjøring – linjer med feil hoppes over, resten kan lagres." : "Prøvekjøring – ingenting er lagret ennå.") : "Lagret.";
     $("iGem").classList.toggle("skjult", !test); $("iAnnuller").textContent = test ? "Avbryt" : "Lukk";
     $("mImport").classList.remove("skjult");
   }
   $("iAnnuller").addEventListener("click", () => $("mImport").classList.add("skjult"));
   $("iGem").addEventListener("click", async () => {
-    try { const r = await rpc(RPC[importType], { p_rader:importRader, p_test:false, p_filnavn:importFil });
-      visRapport(r, false); log(`${TITEL[importType]}: ${importFil} lagret (${r.nye} nye${r.opdateret ? ", " + r.opdateret + " oppdatert" : ""}, ${r.fejl.length} feil)`, "ok"); hentAlt(true); }
+    try { const r = await datalag.importer(IMPORTTYPE[importType], importRader, false, importFil);
+      visRapport(r, false); log(`${TITEL[importType]}: ${importFil} lagret (${r.nye} nye${r.oppdatert ? ", " + r.oppdatert + " oppdatert" : ""}, ${r.feil.length} feil)`, "ok"); hentAlt(true); }
     catch (e) { log("Import: " + e.message, "fejl"); alert(e.message); }
   });
 
@@ -491,34 +461,34 @@
 
   // Færdigmelding: én linje pr. produceret enhed i færdige produktionsordrer
   $("eksFaerdig").addEventListener("click", async () => {
-    const ordrer = data.po.filter((o) => o.status === "faerdig" && !o.eksporteret);
+    const ordrer = data.po.filter((o) => o.status === "faerdig" && !o.eksportert);
     if (!ordrer.length) { alert("Ingen ferdige produksjonsordrer som ikke er eksportert."); return; }
     const linjer = [["Ordrenr","Varenr","Batch","BrikkeID","Produsert"]];
-    for (const o of ordrer) for (const e of data.enh.filter((x) => x.prodordre_id === o.id))
-      linjer.push([o.ordrenr, (o.d3_produkter || {}).varenr || "", o.batch || "", e.uid, ddato(e.produceret)]);
+    for (const o of ordrer) for (const e of data.enh.filter((x) => x.produksjonsordreId === o.id))
+      linjer.push([o.ordrenr, (o.produkt || {}).varenr || "", o.batch || "", e.uid, ddato(e.produsert)]);
     hentFil(`ferdigmelding_${stempel()}.csv`, linjer);
-    try { await rest("PATCH", `d3_prodordrer?id=in.(${ordrer.map((o) => o.id).join(",")})`, { eksporteret:new Date().toISOString() }, { Prefer:"return=minimal" });
+    try { await datalag.merkFerdigmeldingEksportert(ordrer.map((o) => o.id));
       log(`Ferdigmelding eksportert: ${ordrer.length} ordre(r), ${linjer.length - 1} enhet(er)`, "ok"); hentAlt(true); }
     catch (e) { log("Eksport: " + e.message, "fejl"); }
   });
   $("eksFors").addEventListener("click", () => {
-    const fs = data.fs.filter((f) => !$("kunNye").checked || !f.eksporteret);
+    const fs = data.fs.filter((f) => !$("kunNye").checked || !f.eksportert);
     if (!fs.length) { alert("Ingen forsendelser å eksportere."); return; }
     const linjer = [["Ordrenr","Kundenr","Varenr","BrikkeID","Sendt","Fraktnr"]];
     for (const f of fs) { const { ko, linjer:li } = fsLinjer(f);
-      for (const l of li) for (const u of l.uids) linjer.push([ko ? ko.ordrenr : "", ko ? ko.kundenr || "" : "", l.p.varenr, u, ddato(f.sendt), f.fragtnr || ""]); }
+      for (const l of li) for (const u of l.uids) linjer.push([ko ? ko.ordrenr : "", ko ? ko.kundenr || "" : "", l.p.varenr, u, ddato(f.sendt), f.fraktnr || ""]); }
     hentFil(`forsendelser_${stempel()}.csv`, linjer); log(`Forsendelser eksportert: ${fs.length}`, "ok");
   });
   $("eksFakt").addEventListener("click", async () => {
-    const fs = data.fs.filter((f) => !$("kunNye").checked || !f.eksporteret);
+    const fs = data.fs.filter((f) => !$("kunNye").checked || !f.eksportert);
     if (!fs.length) { alert("Ingen forsendelser å eksportere."); return; }
     const linjer = [["Ordrenr","Kundenr","Kundenavn","Varenr","Produkt","Antall","Pris","Beløp","Sendt","Fraktnr"]];
     for (const f of fs) { const { ko, linjer:li } = fsLinjer(f);
       for (const l of li) { const pris = l.p.pris == null ? null : Number(l.p.pris);
         linjer.push([ko ? ko.ordrenr : "", ko ? ko.kundenr || "" : "", ko ? ko.kundenavn || "" : "", l.p.varenr, l.p.navn, l.uids.length,
-                     komma(pris), komma(pris == null ? null : pris * l.uids.length), ddato(f.sendt), f.fragtnr || ""]); } }
+                     komma(pris), komma(pris == null ? null : pris * l.uids.length), ddato(f.sendt), f.fraktnr || ""]); } }
     hentFil(`fakturagrunnlag_${stempel()}.csv`, linjer);
-    try { await rest("PATCH", `d3_forsendelser?id=in.(${fs.map((f) => f.id).join(",")})`, { eksporteret:new Date().toISOString() }, { Prefer:"return=minimal" });
+    try { await datalag.merkForsendelserEksportert(fs.map((f) => f.id));
       log(`Fakturagrunnlag eksportert: ${fs.length} forsendelse(r) – merket som eksportert`, "ok"); hentAlt(true); }
     catch (e) { log("Eksport: " + e.message, "fejl"); }
   });
@@ -528,17 +498,16 @@
     const o = koObj(valgtKO); if (!o) return;
     const fragt = prompt(`Send kundeordre ${o.ordrenr} til ${o.kundenavn || ""}.\nFraktnummer (valgfritt):`, "");
     if (fragt === null) return;
-    try { const r = await rpc("d3_send", { p_kundeordre:o.id, p_fragtnr:fragt });
-      if (!r.ok) { alert(r.fejl); return; }
-      log(`Kundeordre ${o.ordrenr} sendt: ${r.enheder} enhet(er), forsendelse ${r.forsendelse}`, "ok"); await hentAlt(true); }
-    catch (e) { log("Sending: " + e.message, "fejl"); alert(e.message); }
+    try { const r = await datalag.sendOrdre(o.id, fragt);
+      log(`Kundeordre ${o.ordrenr} sendt: ${r.antallEnheter} enhet(er), forsendelse ${r.forsendelseId}`, "ok"); await hentAlt(true); }
+    catch (e) { if (!e.avvist) log("Sending: " + e.message, "fejl"); alert(e.message); }
   });
   $("koFolge").addEventListener("click", () => foelgeseddel(valgtKO));
 
   function foelgeseddel(koId) {
     const o = koObj(koId); if (!o) return;
-    const f = data.fs.find((x) => x.kundeordre_id === o.id);
-    const enh = data.enh.filter((e) => e.kundeordre_id === o.id);
+    const f = data.fs.find((x) => x.kundeordreId === o.id);
+    const enh = data.enh.filter((e) => e.kundeordreId === o.id);
     const w = window.open("", "_blank"); if (!w) { alert("Tillat popup-vinduer for å vise følgeseddelen."); return; }
     const d = w.document;
     const titel = f ? "Følgeseddel" : "Pakkliste (ikke sendt)";
@@ -553,7 +522,7 @@
     d.body.append(el("h1", titel), el("div", "DigJim NFC – sporing", "svag"));
     const g = el("div", null, "grid");
     for (const [k, v] of [["Ordrenr", o.ordrenr], ["Kunde", `${o.kundenavn || ""}${o.kundenr ? " (" + o.kundenr + ")" : ""}`],
-                          ["Leveringsdato", o.leveringsdato || "–"], ["Sendt", f ? tid(f.sendt) : "ikke sendt ennå"], ["Fraktnr", f && f.fragtnr ? f.fragtnr : "–"],
+                          ["Leveringsdato", o.leveringsdato || "–"], ["Sendt", f ? tid(f.sendt) : "ikke sendt ennå"], ["Fraktnr", f && f.fraktnr ? f.fraktnr : "–"],
                           ["Antall enheter", String(enh.length)]]) { const x = el("div"); x.append(el("b", k + ": "), v); g.append(x); }
     d.body.append(g);
     const t = el("table"), hr = el("tr"); ["Varenr","Produkt","Bestilt","Levert","Enhets-ID-er (NFC)"].forEach((h) => hr.append(el("th", h))); t.append(hr);
@@ -585,10 +554,10 @@
   $("filter").addEventListener("change", visEnheder);
   $("opdater").addEventListener("click", () => hentAlt(false));
   function stopAuto() { if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; } }
-  function planlaegAuto() { stopAuto(); if (session) autoTimer = setTimeout(() => {
+  function planlaegAuto() { stopAuto(); if (datalag.erInnlogget()) autoTimer = setTimeout(() => {
     if ($("auto").checked && !document.hidden && $("mImport").classList.contains("skjult")) hentAlt(true); else planlaegAuto(); }, 10000); }
 
-  try { const s = JSON.parse(sessionStorage.getItem("nfc_ov3") || "null"); if (s && s.refresh_token) { session = s; visApp(); } } catch (_) {}
+  if (datalag.gjenopprettInnlogging()) visApp();
 </script>
 </body>
 </html>

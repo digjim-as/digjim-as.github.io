@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Produkt-ID – DigJim</title>
-<!-- DigJim NFC – kundeside (id), version 261128b (tidl. v3) -->
+<!-- DigJim NFC – kundeside (id), version 261129d (tidl. v3) – datakald via ../data.js -->
 <style>
   :root {
     --bg: #f4f3ef; --kort: #ffffff; --tekst: #1f1d1a; --svag: #6b665d;
@@ -67,7 +67,7 @@
 <main>
   <header>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#d9822b" d="M4 3h16l-2 9-6 9-6-9L4 3zm3.2 2 1.4 6.3L12 16.4l3.4-5.1L16.8 5H7.2z"/></svg>
-    <h1>Produkt-ID<small>DigJim · v261128b</small></h1>
+    <h1>Produkt-ID<small>DigJim · v261129d</small></h1>
   </header>
 
   <section id="status" class="status vent">
@@ -104,24 +104,11 @@
   </p>
 </main>
 
+<script src="../data.js?v=261129d"></script>
 <script>
-  // ---- Innstillinger (kun publishable key – ALDRI secret key) ----
-  const SUPABASE_URL = "https://yctucjpdhpxyhsdxrxow.supabase.co";
-  const PUBLISHABLE_KEY = "sb_publishable_qTQTBe4enPihWMrL8PnaUA_ZtiRAyvM";
-
+  // Alle datakald går gennem datalaget ../data.js (window.datalag) – version 261129d
   const $ = (id) => document.getElementById(id);
   const chipId = new URLSearchParams(location.search).get("id");
-
-  async function rpc(navn, body) {
-    const svar = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + navn, {
-      method: "POST",
-      headers: { "apikey": PUBLISHABLE_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const d = await svar.json();
-    if (!svar.ok) throw new Error(d.message || ("HTTP " + svar.status));
-    return d;
-  }
 
   function visStatus(klasse, ikon, titel, tekst, uid) {
     const s = $("status");
@@ -172,10 +159,11 @@
     }
     $("statusUid").textContent = chipId;
     try {
-      const d = await rpc("d3_opslag", { p_id: chipId, p_browser: kortBrowser() });
-      if (d.fejl) { visStatus("fejl", "⚠️", d.fejl, "", chipId); return; }
+      let d;
+      try { d = await datalag.slaaOppEnhet(chipId, kortBrowser()); }
+      catch (e) { if (e.avvist) { visStatus("fejl", "⚠️", e.message, "", chipId); return; } throw e; }
 
-      if (!d.fundet) {
+      if (!d.funnet) {
         visStatus("fejl", "⛔", "Ukjent produkt", "Ikke registrert hos produsent – mulig kopi.", d.uid);
         $("data").classList.add("skjult");
         $("skjema").classList.add("skjult");
@@ -186,7 +174,7 @@
       const felter = [
         ["Produkt", prod],
         ["Kategori", d.kategori || "–"],
-        ["Produsert", dato(d.produceret)],
+        ["Produsert", dato(d.produsert)],
         ["Batch", d.batch || "–"],
         ["Sendt fra produsent", d.sendt ? dato(d.sendt) : "–"],
       ];
@@ -195,9 +183,9 @@
         visStatus("graa", "⚠️",
           d.status === "udskiftet" ? "Produktet er meldt utskiftet" : "Produktet er kassert",
           "Dette produktet skal ikke være i bruk. Kontakt forhandler hvis den sitter på en maskin.", d.uid);
-      } else if (d.registreret) {
+      } else if (d.registrert) {
         visStatus("ok", "✅", "Ekte produkt – garanti registrert",
-          (d.garanti_aktiv ? "Garanti aktiv til " : "Garanti utløpt ") + dato(d.garanti_slut) + ".", d.uid);
+          (d.garantiAktiv ? "Garanti aktiv til " : "Garanti utløpt ") + dato(d.garantiSlutt) + ".", d.uid);
       } else if (!d.solgt) {
         visStatus("ukendt", "📦", "Ekte produkt – ikke solgt ennå",
           "Produsert hos produsent, men ikke sendt til kunde. Garanti kan registreres etter levering.", d.uid);
@@ -206,13 +194,13 @@
           "Produsert, kontrollert og levert fra produsent. Registrer garantien nedenfor.", d.uid);
       }
 
-      if (d.registreret) {
+      if (d.registrert) {
         felter.push(
           ["Garanti", (d.status === "udskiftet" || d.status === "kasseret")
                         ? "Avsluttet – produktet er " + (d.status === "udskiftet" ? "utskiftet" : "kassert")
-                        : d.garanti_aktiv ? "Aktiv til " + dato(d.garanti_slut) : "Utløpt " + dato(d.garanti_slut)],
-          ["Registrert av kunde", dato(d.garanti_start) + (d.kunde ? " (" + d.kunde + ")" : "")],
-          ["Plassering", d.placering || "–"],
+                        : d.garantiAktiv ? "Aktiv til " + dato(d.garantiSlutt) : "Utløpt " + dato(d.garantiSlutt)],
+          ["Registrert av kunde", dato(d.garantiStart) + (d.kunde ? " (" + d.kunde + ")" : "")],
+          ["Plassering", d.plassering || "–"],
         );
         $("skjema").classList.add("skjult");
       } else if (d.solgt && d.status !== "udskiftet" && d.status !== "kasseret") {
@@ -222,7 +210,7 @@
         felter.push(["Garanti", "–"]);
         $("skjema").classList.add("skjult");
       }
-      felter.push(["Skannet på web", d.web_scanninger + " gang(er)"]);
+      felter.push(["Skannet på web", d.webSkanninger + " gang(er)"]);
       visFelter(felter);
     } catch (e) {
       visStatus("fejl", "⚠️", "Oppslaget feilet", String(e.message || e), chipId);
@@ -243,20 +231,18 @@
     $("regKnapp").disabled = true;
     melding.textContent = "Registrerer…";
     try {
-      const d = await rpc("d3_registrer", {
-        p_id: chipId, p_navn: navn,
-        p_email: $("epost").value.trim() || null,
-        p_placering: $("maskin").value.trim() || null,
-      });
-      if (!d.ok) {
+      let d;
+      try { d = await datalag.registrerGarantiSomKunde(chipId, navn, $("epost").value.trim(), $("maskin").value.trim()); }
+      catch (e) {
+        if (!e.avvist) throw e;
         melding.className = "melding fejl";
-        melding.textContent = d.fejl || "Registreringen feilet.";
+        melding.textContent = e.message || "Registreringen feilet.";
         $("regKnapp").disabled = false;
         return;
       }
       melding.textContent = "";
       await slaaOpp();
-      visStatus("ok", "🎉", "Garanti registrert", "Gyldig til " + dato(d.garanti_slut) + ". Takk!", d.uid);
+      visStatus("ok", "🎉", "Garanti registrert", "Gyldig til " + dato(d.garantiSlutt) + ". Takk!", d.uid);
     } catch (e) {
       melding.className = "melding fejl";
       melding.textContent = "Feil: " + (e.message || e);

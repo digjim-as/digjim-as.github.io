@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DigJim NFC – oversikt</title>
-<!-- DigJim NFC – oversikt (web), version 261129d (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
+<!-- DigJim NFC – oversikt (web), version 261130a (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
 <style>
   :root { --bg:#f4f3ef; --kort:#fff; --tekst:#1f1d1a; --svag:#6b665d; --linje:#e2ded6; --aksent:#d9822b; --aksent-mork:#8a5216;
           --bla:#1565c0; --gron:#2e7d32; --graa:#757575; --rod:#c62828; --lilla:#6a1b9a; --tyrkis:#00838f; --gul:#fff3c4; }
@@ -70,7 +70,7 @@
 </head>
 <body>
 <header>
-  <h1>DigJim NFC – oversikt</h1><span class="ver">v261129d · ordreflyt med ERP</span>
+  <h1>DigJim NFC – oversikt</h1><span class="ver" id="ver">v261130a · ordreflyt med ERP</span>
   <span class="bruger" id="bruger"></span>
 </header>
 
@@ -203,10 +203,21 @@
   <div class="knapper"><button id="dLuk" class="primaer">Lukk</button></div>
 </div></div>
 
-<script src="../data.js?v=261129d"></script>
+<!-- Brukerstatistikk (skjult: dobbeltklikk på versjonsnummeret – kun Leif) -->
+<div id="mStat" class="modal skjult"><div class="kort" style="width:min(1200px,100%)">
+  <h2>Brukerstatistikk</h2>
+  <div class="hjaelp">Én linje pr. bruker. «Hendelser» = brukerens egne handlinger (app, oversikt, ERP). «Kundesiden» = anonyme skanninger og registreringer på brukerens brikker. Selvtestens test-brikker (7E:57…) er ikke med.</div>
+  <div style="overflow:auto;margin-top:10px"><table>
+    <thead><tr><th>Bruker</th><th>Opprettet</th><th>Sist innlogget</th><th>Siste aktivitet</th><th>Enheter</th><th>Prod.-<br>ordrer</th><th>Kunde-<br>ordrer</th><th>Hendelser<br>7 d</th><th>Hendelser<br>30 d</th><th>Kundesiden<br>30 d</th></tr></thead>
+    <tbody id="tbStat"></tbody><tfoot id="tfStat"></tfoot></table></div>
+  <div id="sTid" class="hjaelp"></div>
+  <div class="knapper"><button id="sOppdater">Oppdater</button><button id="sLuk" class="primaer">Lukk</button></div>
+</div></div>
+
+<script src="../data.js?v=261130a"></script>
 <script>
   // Alle datakald går gennem datalaget ../data.js (window.datalag)
-  const VERSION = "261129d";
+  const VERSION = "261130a";
   const KUNDESIDE = "https://digjim-as.github.io/id/";
   const $ = (id) => document.getElementById(id);
   const STATUS_TEKST = { produceret:"produsert", paa_lager:"på lager", plukket:"plukket", sendt:"sendt", leveret:"levert",
@@ -546,6 +557,30 @@
     $("mDet").classList.remove("skjult");
   }
   $("dLuk").addEventListener("click", () => $("mDet").classList.add("skjult"));
+
+  // ---------- brukerstatistikk (skjult – kun Leif) ----------
+  async function visStatistikk() {
+    const tb = $("tbStat"), tf = $("tfStat"); tb.replaceChildren(); tf.replaceChildren();
+    $("sTid").textContent = "Henter …"; $("mStat").classList.remove("skjult");
+    try {
+      const r = await datalag.hentBrugerstatistikk(), sum = { enheter:0, produksjonsordrer:0, kundeordrer:0, hendelser7:0, hendelser30:0, kundeside30:0 };
+      for (const b of r) {
+        const tr = document.createElement("tr");
+        celle(tr, b.epost); celle(tr, tid(b.opprettet).slice(0, 10)); celle(tr, tid(b.sistInnlogget)); celle(tr, tid(b.sisteAktivitet));
+        for (const k of Object.keys(sum)) { celle(tr, b[k], "tal"); sum[k] += Number(b[k]) || 0; }
+        tb.append(tr);
+      }
+      const tr = document.createElement("tr"); tr.style.fontWeight = "700";
+      celle(tr, `Sum (${r.length} brukere)`); celle(tr, ""); celle(tr, ""); celle(tr, "");
+      for (const k of Object.keys(sum)) celle(tr, sum[k], "tal");
+      tf.append(tr);
+      $("sTid").textContent = "Hentet " + new Date().toLocaleString("nb-NO");
+      log(`Brukerstatistikk: ${r.length} brukere`, "info");
+    } catch (e) { $("sTid").textContent = e.message; log("Brukerstatistikk: " + e.message, "fejl"); }
+  }
+  $("ver").addEventListener("dblclick", () => { if (datalag.erInnlogget() && datalag.kanSeStatistikk()) visStatistikk(); });
+  $("sOppdater").addEventListener("click", visStatistikk);
+  $("sLuk").addEventListener("click", () => $("mStat").classList.add("skjult"));
 
   // ---------- faner, auto ----------
   $("faner").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;

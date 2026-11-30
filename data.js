@@ -1,4 +1,4 @@
-// DigJim NFC – datalaget for websidene (oversikten /dashboard/ og kundesiden /id/)      version 261129d
+// DigJim NFC – datalaget for websidene (oversikten /dashboard/ og kundesiden /id/)      version 261130a
 //
 // ALLE kald til databasen samles her. Siderne kender kun funktionerne i `datalag` og de almindelige
 // objekter de returnerer – ikke database, tabeller eller kolonnenavne. Ved skift af database
@@ -145,6 +145,21 @@
     async hentImportlogg(antall = 100) {
       return (await hent("d3_importlog", { select:"*", order:"id.desc", limit:String(antall) }))
         .map((i) => ({ tid:i.tid, filtype:i.filtype, filnavn:i.filnavn ?? null, nye:i.nye, oppdatert:i.opdateret, hoppetOver:i.sprunget, feil:i.fejl }));
+    },
+
+    // ===== Brugerstatistik (kun Leif) =====
+    /** Må den indloggede se brugerstatistikken? (Kun visning – databasen kontrollerer selv.) */
+    kanSeStatistikk() { return this.innloggetEpost().toLowerCase() === "leif.ibsen@gmail.com"; },
+    /** Én linje pr. bruger: login, aktivitet og antal. Test-brikker (7E:57…) tælles ikke.
+     *  Sikkerhed: databasefunktion d3_brugerstatistik (security definer) – læser på tværs af brugere,
+     *  men afviser alle andre end leif.ibsen@gmail.com. Kun tal, datoer og e-mail. */
+    async hentBrugerstatistikk() {
+      let r;
+      try { r = await rpc("d3_brugerstatistik", {}); }
+      catch (e) { throw /ingen tilgang|permission denied/i.test(e.message) ? new DataFeil("Ingen tilgang til brukerstatistikk") : e; }
+      return (r || []).map((x) => ({ epost:x.epost, opprettet:x.oprettet, sistInnlogget:x.sidst_login,
+        sisteAktivitet:x.sidste_aktivitet, enheter:x.enheder, produksjonsordrer:x.prodordrer, kundeordrer:x.kundeordrer,
+        hendelser7:x.haendelser_7, hendelser30:x.haendelser_30, kundeside30:x.kundeside_30 }));
     },
 
     // ===== Sending og ERP (oversikten) =====

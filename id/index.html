@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Produkt-ID – DigJim</title>
-<!-- DigJim NFC – kundeside (id), version 261129d (tidl. v3) – datakald via ../data.js -->
+<!-- DigJim NFC – kundeside (id), version 261130g (tidl. v3) – datakald via ../data.js -->
 <style>
   :root {
     --bg: #f4f3ef; --kort: #ffffff; --tekst: #1f1d1a; --svag: #6b665d;
@@ -60,6 +60,7 @@
   .melding.fejl { background: none; }
   .note { font-size: 14px; color: var(--svag); padding: 4px 4px 0; }
   .note b { color: var(--tekst); }
+  .note a { color: var(--tekst); font-weight: 600; }
   .skjult { display: none; }
 </style>
 </head>
@@ -67,7 +68,7 @@
 <main>
   <header>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#d9822b" d="M4 3h16l-2 9-6 9-6-9L4 3zm3.2 2 1.4 6.3L12 16.4l3.4-5.1L16.8 5H7.2z"/></svg>
-    <h1>Produkt-ID<small>DigJim · v261129d</small></h1>
+    <h1>Produkt-ID<small>DigJim · v261130g</small></h1>
   </header>
 
   <section id="status" class="status vent">
@@ -99,12 +100,12 @@
   </section>
 
   <p class="note">
-    <b>Demo:</b> Produktets ID står i URL-en og kan i prinsippet kopieres.
-    Ekte kopibeskyttelse krever en chip som NTAG 424 DNA, som lager en ny kryptert kode ved hver skanning.
+    <b>Spørsmål om produktet eller garantien?</b>
+    Kontakt <a href="https://digjim.no" target="_blank" rel="noopener">Dig Jim AS – digjim.no</a>
   </p>
 </main>
 
-<script src="../data.js?v=261129d"></script>
+<script src="../data.js?v=261130f"></script>
 <script>
   // Alle datakald går gennem datalaget ../data.js (window.datalag) – version 261129d
   const $ = (id) => document.getElementById(id);

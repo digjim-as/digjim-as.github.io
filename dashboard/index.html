@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DigJim NFC – oversikt</title>
-<!-- DigJim NFC – oversikt (web), version 261130d (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
+<!-- DigJim NFC – oversikt (web), version 261130f (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
 <style>
   :root { --bg:#f4f3ef; --kort:#fff; --tekst:#1f1d1a; --svag:#6b665d; --linje:#e2ded6; --aksent:#d9822b; --aksent-mork:#8a5216;
           --bla:#1565c0; --gron:#2e7d32; --graa:#757575; --rod:#c62828; --lilla:#6a1b9a; --tyrkis:#00838f; --gul:#fff3c4; }
@@ -79,7 +79,7 @@
 </head>
 <body>
 <header>
-  <h1>DigJim NFC – oversikt</h1><span class="ver" id="ver">v261130d · ordreflyt med ERP</span>
+  <h1>DigJim NFC – oversikt</h1><span class="ver" id="ver">v261130f · ordreflyt med ERP</span>
   <span class="bruger" id="bruger"></span>
 </header>
 
@@ -239,7 +239,7 @@
 <script src="../data.js?v=261130d"></script>
 <script>
   // Alle datakald går gennem datalaget ../data.js (window.datalag)
-  const VERSION = "261130d";
+  const VERSION = "261130f";
   const KUNDESIDE = "https://digjim-as.github.io/id/";
   const $ = (id) => document.getElementById(id);
   const STATUS_TEKST = { produceret:"produsert", paa_lager:"på lager", plukket:"plukket", sendt:"sendt", leveret:"levert",
@@ -617,7 +617,7 @@
   const AKT_BRUKER = [["Produsert",["produceret","produktion_rettet"]],["På lager",["paa_lager"]],["Plukket",["plukket"]],["Angret",["pluk_fortrudt"]],
     ["Sendt",["sendt"]],["Service",["scannet"]],["Utlevert",["udleveret"]],["Utskiftet",["udskiftet"]],["Kassert",["kasseret"]],
     ["Notat",["note"]],["Bestilt",["bestilt"]],["Garanti (app)",["registreret"]],["Import",["import_"]],
-    ["App åpnet",["app_aapnet"]],["Oppslag (app)",["app_oppslag"]],["Oversikt åpnet",["dashboard_aapnet"]],
+    ["App åpnet (telefon)",["app_aapnet"]],["App åpnet (web)",["webapp_aapnet"]],["Oppslag (app)",["app_oppslag"]],["Oversikt åpnet",["dashboard_aapnet"]],
     ["Eksport",["eksport_"]],["Følgeseddel",["foelgeseddel"]],["Nullstilt",["nullstilt"]]];
   const AKT_KUNDE = [["Kunder: skanning",["scannet"]],["Kunder: garanti",["registreret"]]];
   function aktKolonne(r) {

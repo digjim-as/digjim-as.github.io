@@ -1,4 +1,4 @@
-// DigJim NFC – datalaget for websidene (oversikten /dashboard/ og kundesiden /id/)      version 261130b
+// DigJim NFC – datalaget for websidene (oversikten /dashboard/ og kundesiden /id/)      version 261130d
 //
 // ALLE kald til databasen samles her. Siderne kender kun funktionerne i `datalag` og de almindelige
 // objekter de returnerer – ikke database, tabeller eller kolonnenavne. Ved skift af database
@@ -171,6 +171,15 @@
       try { r = await rpc("d3_brukeraktivitet", { p_epost:epost, p_dager:dager }); }
       catch (e) { throw /ingen tilgang|permission denied/i.test(e.message) ? new DataFeil("Ingen tilgang til brukerstatistikk") : e; }
       return (r || []).map((x) => ({ dato:x.dato, type:x.type, kilde:x.kilde, antall:Number(x.antall) || 0 }));
+    },
+
+    /** Logger åbning/eksport i aktivitetsloggen (til statistikken). Fejl ignoreres – må aldrig
+     *  forstyrre brugeren. Typer: dashboard_aapnet, eksport_ferdigmelding, eksport_forsendelser,
+     *  eksport_faktura, foelgeseddel. Sikkerhed: databasefunktion d3_logg_aktivitet – kun indloggede,
+     *  kun kendte typer, "åbnet" højst én gang pr. dag. Gemmer kun bruger, tid, type, kilde. */
+    loggAktivitet(type) {
+      if (!session) return;
+      rpc("d3_logg_aktivitet", { p_type:type }).catch(() => {});
     },
 
     // ===== Sending og ERP (oversikten) =====

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DigJim NFC – oversikt</title>
-<!-- DigJim NFC – oversikt (web), version 261130c (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
+<!-- DigJim NFC – oversikt (web), version 261130d (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
 <style>
   :root { --bg:#f4f3ef; --kort:#fff; --tekst:#1f1d1a; --svag:#6b665d; --linje:#e2ded6; --aksent:#d9822b; --aksent-mork:#8a5216;
           --bla:#1565c0; --gron:#2e7d32; --graa:#757575; --rod:#c62828; --lilla:#6a1b9a; --tyrkis:#00838f; --gul:#fff3c4; }
@@ -12,6 +12,7 @@
   body { margin:0; background:var(--bg); color:var(--tekst); font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
   header { background:#2b2722; color:#fff; padding:10px 18px; display:flex; align-items:center; gap:14px; }
   header h1 { font-size:18px; margin:0; font-weight:600; }
+  #mStat th.h, #mAkt th.h { text-align:right; }
   header .ver { color:#cfc8bd; font-size:12px; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:manipulation; }
   /* Telefon: header brydes, mindre luft, statistikvinduer kan scrolles sidelæns */
   @media (max-width: 700px) {
@@ -78,7 +79,7 @@
 </head>
 <body>
 <header>
-  <h1>DigJim NFC – oversikt</h1><span class="ver" id="ver">v261130c · ordreflyt med ERP</span>
+  <h1>DigJim NFC – oversikt</h1><span class="ver" id="ver">v261130d · ordreflyt med ERP</span>
   <span class="bruger" id="bruger"></span>
 </header>
 
@@ -214,9 +215,9 @@
 <!-- Brukerstatistikk (skjult: dobbeltklikk på versjonsnummeret – kun Leif) -->
 <div id="mStat" class="modal skjult"><div class="kort" style="width:min(1200px,100%)">
   <h2>Brukerstatistikk</h2>
-  <div class="hjaelp">Én linje pr. bruker. «Hendelser» = brukerens egne handlinger (app, oversikt, ERP). «Kundesiden» = anonyme skanninger og registreringer på brukerens brikker. Selvtestens test-brikker (7E:57…) er ikke med. Aktiviteten hentes fra aktivitetsloggen (3 måneder) og overlever nullstilling. <b>Klikk på en bruker</b> for aktivitet pr. dag.</div>
+  <div class="hjaelp">Én linje pr. bruker. «Hendelser» = brukerens egne handlinger og bruk (app, oversikt, ERP – også åpnet, oppslag og eksport). «Kundesiden» = anonyme skanninger og registreringer på brukerens brikker. Selvtestens test-brikker (7E:57…) er ikke med. «Sist innlogget» = siste innlogging med passord (ikke når appen/oversikten husker innloggingen). Aktiviteten hentes fra aktivitetsloggen (3 måneder) og overlever nullstilling. <b>Klikk på en bruker</b> for aktivitet pr. dag.</div>
   <div style="overflow:auto;margin-top:10px"><table>
-    <thead><tr><th>Bruker</th><th>Opprettet</th><th>Sist innlogget</th><th>Siste aktivitet</th><th>Enheter</th><th>Prod.-<br>ordrer</th><th>Kunde-<br>ordrer</th><th>Hendelser<br>7 d</th><th>Hendelser<br>30 d</th><th>Kundesiden<br>30 d</th></tr></thead>
+    <thead><tr><th>Bruker</th><th>Opprettet</th><th>Sist innlogget</th><th>Siste aktivitet</th><th class="h">Enheter</th><th class="h">Prod.-<br>ordrer</th><th class="h">Kunde-<br>ordrer</th><th class="h">Hendelser<br>7 d</th><th class="h">Hendelser<br>30 d</th><th class="h">Kundesiden<br>30 d</th></tr></thead>
     <tbody id="tbStat"></tbody><tfoot id="tfStat"></tfoot></table></div>
   <div id="sTid" class="hjaelp"></div>
   <div class="knapper"><button id="sOppdater">Oppdater</button><button id="sLuk" class="primaer">Lukk</button></div>
@@ -230,15 +231,15 @@
     <label>Periode <select id="aDager"><option value="7">7 dager</option><option value="30" selected>30 dager</option><option value="90">90 dager</option></select></label>
     <span id="aTid" class="hjaelp"></span>
   </div>
-  <div style="overflow:auto;margin-top:8px;max-height:60vh"><table>
+  <div style="overflow:auto;margin-top:8px;max-height:60vh"><table style="width:auto;min-width:50%">
     <thead id="thAkt"></thead><tbody id="tbAkt"></tbody><tfoot id="tfAkt"></tfoot></table></div>
   <div class="knapper"><button id="aCsv">Lagre CSV</button><button id="aLuk" class="primaer">Lukk</button></div>
 </div></div>
 
-<script src="../data.js?v=261130b"></script>
+<script src="../data.js?v=261130d"></script>
 <script>
   // Alle datakald går gennem datalaget ../data.js (window.datalag)
-  const VERSION = "261130c";
+  const VERSION = "261130d";
   const KUNDESIDE = "https://digjim-as.github.io/id/";
   const $ = (id) => document.getElementById(id);
   const STATUS_TEKST = { produceret:"produsert", paa_lager:"på lager", plukket:"plukket", sendt:"sendt", leveret:"levert",
@@ -268,7 +269,7 @@
     catch (x) { $("loginFejl").textContent = "Innlogging feilet: " + x.message; } });
   $("logud").addEventListener("click", () => { stopAuto(); datalag.loggUt(); $("app").classList.add("skjult"); $("login").classList.remove("skjult"); $("bruger").textContent = ""; });
   function visApp() { $("login").classList.add("skjult"); $("app").classList.remove("skjult"); $("bruger").textContent = "Logget inn: " + datalag.innloggetEpost();
-    $("log").replaceChildren(); log(`DigJim NFC – oversikt (web) versjon ${VERSION}`, "info"); log("Logget inn som " + datalag.innloggetEpost(), "ok"); hentAlt(false); }
+    $("log").replaceChildren(); log(`DigJim NFC – oversikt (web) versjon ${VERSION}`, "info"); log("Logget inn som " + datalag.innloggetEpost(), "ok"); datalag.loggAktivitet("dashboard_aapnet"); hentAlt(false); }
 
   // ---------- hent ----------
   async function hentAlt(auto) {
@@ -498,7 +499,7 @@
     const linjer = [["Ordrenr","Varenr","Batch","BrikkeID","Produsert"]];
     for (const o of ordrer) for (const e of data.enh.filter((x) => x.produksjonsordreId === o.id))
       linjer.push([o.ordrenr, (o.produkt || {}).varenr || "", o.batch || "", e.uid, ddato(e.produsert)]);
-    hentFil(`ferdigmelding_${stempel()}.csv`, linjer);
+    hentFil(`ferdigmelding_${stempel()}.csv`, linjer); datalag.loggAktivitet("eksport_ferdigmelding");
     try { await datalag.merkFerdigmeldingEksportert(ordrer.map((o) => o.id));
       log(`Ferdigmelding eksportert: ${ordrer.length} ordre(r), ${linjer.length - 1} enhet(er)`, "ok"); hentAlt(true); }
     catch (e) { log("Eksport: " + e.message, "fejl"); }
@@ -509,7 +510,7 @@
     const linjer = [["Ordrenr","Kundenr","Varenr","BrikkeID","Sendt","Fraktnr"]];
     for (const f of fs) { const { ko, linjer:li } = fsLinjer(f);
       for (const l of li) for (const u of l.uids) linjer.push([ko ? ko.ordrenr : "", ko ? ko.kundenr || "" : "", l.p.varenr, u, ddato(f.sendt), f.fraktnr || ""]); }
-    hentFil(`forsendelser_${stempel()}.csv`, linjer); log(`Forsendelser eksportert: ${fs.length}`, "ok");
+    hentFil(`forsendelser_${stempel()}.csv`, linjer); datalag.loggAktivitet("eksport_forsendelser"); log(`Forsendelser eksportert: ${fs.length}`, "ok");
   });
   $("eksFakt").addEventListener("click", async () => {
     const fs = data.fs.filter((f) => !$("kunNye").checked || !f.eksportert);
@@ -519,7 +520,7 @@
       for (const l of li) { const pris = l.p.pris == null ? null : Number(l.p.pris);
         linjer.push([ko ? ko.ordrenr : "", ko ? ko.kundenr || "" : "", ko ? ko.kundenavn || "" : "", l.p.varenr, l.p.navn, l.uids.length,
                      komma(pris), komma(pris == null ? null : pris * l.uids.length), ddato(f.sendt), f.fraktnr || ""]); } }
-    hentFil(`fakturagrunnlag_${stempel()}.csv`, linjer);
+    hentFil(`fakturagrunnlag_${stempel()}.csv`, linjer); datalag.loggAktivitet("eksport_faktura");
     try { await datalag.merkForsendelserEksportert(fs.map((f) => f.id));
       log(`Fakturagrunnlag eksportert: ${fs.length} forsendelse(r) – merket som eksportert`, "ok"); hentAlt(true); }
     catch (e) { log("Eksport: " + e.message, "fejl"); }
@@ -541,6 +542,7 @@
     const f = data.fs.find((x) => x.kundeordreId === o.id);
     const enh = data.enh.filter((e) => e.kundeordreId === o.id);
     const w = window.open("", "_blank"); if (!w) { alert("Tillat popup-vinduer for å vise følgeseddelen."); return; }
+    datalag.loggAktivitet("foelgeseddel");
     const d = w.document;
     const titel = f ? "Følgeseddel" : "Pakkliste (ikke sendt)";
     d.title = `${f ? "Følgeseddel" : "Pakkliste"} ${o.ordrenr}`;
@@ -614,7 +616,9 @@
   // ---------- aktivitet pr. bruger pr. dag og type ----------
   const AKT_BRUKER = [["Produsert",["produceret","produktion_rettet"]],["På lager",["paa_lager"]],["Plukket",["plukket"]],["Angret",["pluk_fortrudt"]],
     ["Sendt",["sendt"]],["Service",["scannet"]],["Utlevert",["udleveret"]],["Utskiftet",["udskiftet"]],["Kassert",["kasseret"]],
-    ["Notat",["note"]],["Bestilt",["bestilt"]],["Garanti (app)",["registreret"]],["Import",["import_"]],["Nullstilt",["nullstilt"]]];
+    ["Notat",["note"]],["Bestilt",["bestilt"]],["Garanti (app)",["registreret"]],["Import",["import_"]],
+    ["App åpnet",["app_aapnet"]],["Oppslag (app)",["app_oppslag"]],["Oversikt åpnet",["dashboard_aapnet"]],
+    ["Eksport",["eksport_"]],["Følgeseddel",["foelgeseddel"]],["Nullstilt",["nullstilt"]]];
   const AKT_KUNDE = [["Kunder: skanning",["scannet"]],["Kunder: garanti",["registreret"]]];
   function aktKolonne(r) {
     const liste = r.kilde === "web" ? AKT_KUNDE : AKT_BRUKER;
@@ -639,7 +643,7 @@
         dagliste.push([`${d.getFullYear()}-${to(d.getMonth()+1)}-${to(d.getDate())}`, `${to(d.getDate())}.${to(d.getMonth()+1)} ${ukedag[d.getDay()]}`]); }
       const iAlt = (o) => kol.filter((k) => k !== "Nullstilt").reduce((s, k) => s + (o[k] || 0), 0);
       const htr = document.createElement("tr");
-      for (const t of ["Dato", ...kol, "I alt"]) { const th = document.createElement("th"); th.textContent = t; htr.append(th); }
+      for (const t of ["Dato", ...kol, "I alt"]) { const th = document.createElement("th"); th.textContent = t; if (t !== "Dato") th.style.textAlign = "right"; htr.append(th); }
       $("thAkt").append(htr);
       const sum = {}; aktTabell = [["Dato", ...kol, "I alt"]];
       for (const [dato, vis] of dagliste) {

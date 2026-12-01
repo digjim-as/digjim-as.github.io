@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>DigJim NFC – admin</title>
-<!-- DigJim NFC – admin (web), version 261201f. Kun for administratorer (tabel d3_admin i databasen).
+<!-- DigJim NFC – admin (web), version 261201k. Kun for administratorer (tabel d3_admin i databasen).
      Ikke linket fra andre sider. Alle datakald via ../data.js. Databasen afviser alle andre end admin.
      Faner: Brukere (statistikk, aktivitet, nullstill, eksport) · Brikker (finn brikke, mistenkelige)
      · NFC (Web NFC – kun Chrome på Android) · System (status, adminlogg) · Selvtest (73 trinn). Norsk. -->
@@ -67,6 +67,8 @@
   .nfcbar.aktiv { background:var(--gron); } .nfcbar.aktiv .prik { animation:puls 1.2s infinite; }
   .nfcbar.travl { background:#1565c0; } .nfcbar.starter { background:#8d8478; } .nfcbar.stoppet { background:var(--rod); }
   @keyframes puls { 0%,100% { opacity:1; } 50% { opacity:.25; } }
+  label.valg.slett { border:2px solid var(--rod); border-radius:8px; padding:8px 10px; background:#fdecec; }
+  label.valg.slett b { color:var(--rod); }
   #nfcBrikke { border:2px solid var(--linje); border-radius:10px; padding:12px 14px; margin:10px 0; }
   #nfcBrikke.beskyttet { border-color:var(--aksent); background:#fff8ef; }
   #nfcLogg, #stLogg { font:12px/1.55 ui-monospace,Consolas,monospace; max-height:40vh; overflow:auto; border:1px solid var(--linje); border-radius:6px; padding:6px 10px; }
@@ -87,7 +89,7 @@
 </head>
 <body>
 <header>
-  <h1>DigJim NFC – admin</h1><span class="ver" id="ver">v261201f</span>
+  <h1>DigJim NFC – admin</h1><span class="ver" id="ver">v261201k</span>
   <span class="bruger"><span id="bruger"></span><button id="logud" class="skjult">Logg ut</button></span>
 </header>
 
@@ -157,6 +159,7 @@
       <div id="nfcDel">
         <div class="hjaelp">Les, tøm eller oppdater brikker. Brikkens ID endres aldri. DigJim NFC-brikker og registrerte enheter krever alltid bekreftelse. Låste brikker kan ikke endres.</div>
         <div id="nfcBar" class="nfcbar stoppet"><span class="prik"></span><span id="nfcBarTekst">NFC STOPPET – trykk Start NFC</span><button id="nfcStart">Start NFC</button></div>
+        <label class="valg slett"><input type="checkbox" id="nfcSlett"><span><b>SLETT ALT – alle brikker tømmes straks</b><br><span class="hjaelp">Hver brikke som holdes mot telefonen tømmes uten spørsmål og uten oppslag – også DigJim-brikker og registrerte enheter. Slås av når du forlater NFC-fanen.</span></span></label>
         <label class="valg"><input type="checkbox" id="nfcAuto"><span><b>Tøm uten å spørre</b><br><span class="hjaelp">For mange brikker på rad (Demo 1/2, annet innhold). DigJim NFC-brikker spørres det alltid om.</span></span></label>
         <label class="valg"><input type="checkbox" id="nfcAutoOpp"><span><b>Oppdater gamle lenker uten å spørre</b><br><span class="hjaelp">Gamle DigJim-lenker (leifibsen.github.io/nfc/v3) skrives om til digjim-as.github.io/id.</span></span></label>
         <div id="nfcBrikke" class="skjult"></div>
@@ -206,7 +209,7 @@
 <script src="../data.js?v=261201b"></script>
 <script>
   // Alle datakald går gennem datalaget ../data.js (window.datalag). Databasen afviser alle andre end admin.
-  const VERSION = "261201f";
+  const VERSION = "261201k";
   const KUNDESIDE = "https://digjim-as.github.io/id/";
   const $ = (id) => document.getElementById(id);
   const STATUS_TEKST = { produceret:"produsert", paa_lager:"på lager", plukket:"plukket", sendt:"sendt", leveret:"levert",
@@ -256,7 +259,7 @@
     document.querySelectorAll("#faner button").forEach((x) => x.classList.toggle("aktiv", x === b));
     for (const f of ["brukere","brikker","nfc","system","selvtest"]) $("fane-" + f).classList.toggle("skjult", f !== b.dataset.fane);
     if (b.dataset.fane === "system") hentSystem();
-    if (b.dataset.fane === "nfc") { nfcVil = true; startNfc(); } else if (nfcLeser) stopNfc("NFC stoppet – åpne NFC-fanen igjen for å starte"); });
+    if (b.dataset.fane === "nfc") { nfcVil = true; startNfc(); } else { $("nfcSlett").checked = false; if (nfcLeser) stopNfc("NFC stoppet – åpne NFC-fanen igjen for å starte"); } });
 
   // ===================== Brukere =====================
   let valgtEpost = null, aktTabell = null;
@@ -456,6 +459,10 @@
     nfcTravl = true; nfcVis("travl", "Leser " + uid + " …");
     try {
       const b = klassificer(uid, ev.message);
+      if ($("nfcSlett").checked) {             // SLETT ALT: ingen opslag, ingen spørgsmål
+        if (b.tom) nfcLogg(uid, "Allerede tom", true); else await nfcSkriv(b, [{ recordType:"empty" }], "tøm");
+        b.enhet = null; b.beskyttet = false; visBrikke(b); return;
+      }
       b.enhet = await erEnhet(uid); b.beskyttet = b.kategori.startsWith("DigJim NFC") || !!b.enhet;
       if (b.gammel && (nfcKlarOpp === uid || $("nfcAutoOpp").checked)) {
         await nfcSkriv(b, [{ recordType:"url", data:KUNDESIDE + "?id=" + uid.replace(/:/g, "") }], "opdater"); nfcKlarOpp = null;

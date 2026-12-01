@@ -1,4 +1,4 @@
-// DigJim NFC – datalaget for websidene (oversikten /dashboard/ og kundesiden /id/)      version 261130d
+// DigJim NFC – datalaget for websidene (oversikten /dashboard/, kundesiden /id/ og admin /admin/)      version 261201b
 //
 // ALLE kald til databasen samles her. Siderne kender kun funktionerne i `datalag` og de almindelige
 // objekter de returnerer – ikke database, tabeller eller kolonnenavne. Ved skift af database
@@ -73,6 +73,20 @@
   // Svar fra databasefunktion: {ok:false, fejl} -> DataFeil(avvist)
   function svar(d) { if (d && d.ok === false) throw new DataFeil(d.fejl || "Avvist", true); return d; }
 
+  // Admin-kald: "Ingen tilgang" fra databasen -> norsk tekst
+  async function adminRpc(navn, args) {
+    try { return await rpc(navn, args); }
+    catch (e) { throw /ingen tilgang|permission denied/i.test(e.message) ? new DataFeil("Ingen tilgang – kun for administrator") : e; }
+  }
+  async function logg(uid, type, tekst) {
+    const t = tekst == null ? "" : String(tekst).trim();
+    await rpc("d3_log", { p_uid:uid, p_type:type, p_tekst:t || null, p_kilde:"app" });
+  }
+  // Brugerens id fra adgangsbilletten (JWT "sub")
+  function brugerId() {
+    try { return JSON.parse(atob(session.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub || ""; } catch (_) { return ""; }
+  }
+
   // ---------- fra databasens rækker til almindelige objekter ----------
   const en = (x) => Array.isArray(x) ? (x[0] || null) : (x || null);
   const produkt = (p) => p ? { id:p.id, varenr:p.varenr, navn:p.navn, kategori:p.kategori ?? null,
@@ -91,6 +105,8 @@
   const forsendelse = (f) => { const k = f.d3_kundeordrer || {}; return { id:f.id, kundeordreId:f.kundeordre_id,
     ordrenr:k.ordrenr ?? null, kundenr:k.kundenr ?? null, kundenavn:k.kundenavn ?? null,
     sendt:f.sendt ?? null, fraktnr:f.fragtnr ?? null, eksportert:f.eksporteret ?? null }; };
+  const registrering = (r) => ({ uid:r.uid, kundeNavn:r.kunde_navn, epost:r.email ?? null, plassering:r.placering ?? null,
+    garantiStart:r.garanti_start ?? null, garantiSlutt:r.garanti_slut ?? null, opprettet:r.oprettet ?? null });
   const hendelse = (h) => ({ id:h.id, uid:h.uid ?? null, type:h.type, tekst:h.tekst ?? null, kilde:h.kilde, tid:h.tid });
   const importrapport = (r) => ({ nye:r.nye || 0, oppdatert:r.opdateret || 0, uendret:r.uaendret || 0,
     hoppetOver:r.sprunget || 0, linjer:r.linjer || 0, lagret:!!r.gemt,
@@ -147,36 +163,115 @@
         .map((i) => ({ tid:i.tid, filtype:i.filtype, filnavn:i.filnavn ?? null, nye:i.nye, oppdatert:i.opdateret, hoppetOver:i.sprunget, feil:i.fejl }));
     },
 
-    // ===== Brugerstatistik (kun Leif) =====
-    /** Må den indloggede se brugerstatistikken? (Kun visning – databasen kontrollerer selv.) */
-    kanSeStatistikk() { return this.innloggetEpost().toLowerCase() === "leif.ibsen@gmail.com"; },
+    // ===== Admin (kun admin-siden /admin/) =====
+    // Sikkerhed for HELE afsnittet: databasefunktionerne (security definer) kontrollerer selv at den
+    // indloggede står på admin-listen (tabel d3_admin) og afviser alle andre med "Ingen tilgang".
+    // Siden selv viser kun – den giver ingen adgang. Ingen passwords eller nøgler håndteres her.
+
+    /** Er den indloggede administrator? Sikkerhed: databasefunktion d3_er_admin (admin-listen). */
+    async erAdmin() {
+      try { return (await rpc("d3_er_admin", {})) === true; } catch (_) { return false; }
+    },
     /** Én linje pr. bruger: login, aktivitet og antal. Test-brikker (7E:57…) tælles ikke.
-     *  Sikkerhed: databasefunktion d3_brugerstatistik (security definer) – læser på tværs af brugere,
-     *  men afviser alle andre end leif.ibsen@gmail.com. Kun tal, datoer og e-mail. */
+     *  Sikkerhed: d3_brugerstatistik – kun admin. Kun tal, datoer og e-mail. */
     async hentBrugerstatistikk() {
-      let r;
-      try { r = await rpc("d3_brugerstatistik", {}); }
-      catch (e) { throw /ingen tilgang|permission denied/i.test(e.message) ? new DataFeil("Ingen tilgang til brukerstatistikk") : e; }
+      const r = await adminRpc("d3_brugerstatistik", {});
       return (r || []).map((x) => ({ epost:x.epost, opprettet:x.oprettet, sistInnlogget:x.sidst_login,
         sisteAktivitet:x.sidste_aktivitet, enheter:x.enheder, produksjonsordrer:x.prodordrer, kundeordrer:x.kundeordrer,
         hendelser7:x.haendelser_7, hendelser30:x.haendelser_30, kundeside30:x.kundeside_30 }));
     },
-
-    /** Aktivitet for én bruger pr. dag og type de sidste `dager` dage (1–92). Returnerer
-     *  [{dato:"ÅÅÅÅ-MM-DD", type, kilde, antall}]. Kilde "web" = anonym kunde på kundesiden.
-     *  Sikkerhed: databasefunktion d3_brukeraktivitet (security definer) læser aktivitetsloggen,
-     *  som overlever nulstilling og gemmes 3 måneder. Kun leif.ibsen@gmail.com. Kun antal. */
+    /** Aktivitet for én bruger pr. dag og type de sidste `dager` dage (1–92).
+     *  Returnerer [{dato:"ÅÅÅÅ-MM-DD", type, kilde, antall}]. Kilde "web" = anonym kunde på kundesiden.
+     *  Sikkerhed: d3_brukeraktivitet – kun admin. Aktivitetsloggen overlever nulstilling, gemmes 3 måneder. */
     async hentBrukeraktivitet(epost, dager = 30) {
-      let r;
-      try { r = await rpc("d3_brukeraktivitet", { p_epost:epost, p_dager:dager }); }
-      catch (e) { throw /ingen tilgang|permission denied/i.test(e.message) ? new DataFeil("Ingen tilgang til brukerstatistikk") : e; }
+      const r = await adminRpc("d3_brukeraktivitet", { p_epost:epost, p_dager:dager });
       return (r || []).map((x) => ({ dato:x.dato, type:x.type, kilde:x.kilde, antall:Number(x.antall) || 0 }));
+    },
+    /** Nulstiller én brugers data til startdata (4 produkter, 3 prod.ordrer, 2 kundeordrer).
+     *  Aktivitetsloggen bevares. Sikkerhed: d3_nullstill_bruker – kun admin; logges i admin-loggen. */
+    async nullstillBruker(epost) { svar(await adminRpc("d3_nullstill_bruker", { p_epost:epost })); },
+    /** Alle data for én bruger som ét objekt (til fil). Sikkerhed: d3_admin_eksport – kun admin; logges. */
+    async eksporterBruker(epost) {
+      const d = svar(await adminRpc("d3_admin_eksport", { p_epost:epost }));
+      adminRpc("d3_admin_eksport_logg", { p_epost:epost }).catch(() => {});
+      return d;
+    },
+    /** Finder en brik på tværs af alle brugere: ejer, status, produkt, ordrer, registrering, hændelser.
+     *  Returnerer {funnet:false} hvis ukendt. Sikkerhed: d3_finn_brikke – kun admin. */
+    async finnBrikke(id) {
+      const d = await adminRpc("d3_finn_brikke", { p_id:id });
+      if (d && d.fejl) throw new DataFeil(d.fejl, true);
+      return d;
+    },
+    /** Brikker med mange web-skanninger (kundesiden) – mulige kopier. Sikkerhed: d3_mistenkelige – kun admin. */
+    async hentMistenkelige(dager = 30, minimum = 10) {
+      const r = await adminRpc("d3_mistenkelige", { p_dager:dager, p_min:minimum });
+      return (r || []).map((x) => ({ uid:x.uid, eier:x.eier, skanninger:Number(x.skanninger), dager:Number(x.dager_med_skanning),
+        forste:x.forste, siste:x.siste }));
+    },
+    /** Tal for hele systemet. Sikkerhed: d3_systemstatus – kun admin. */
+    async hentSystemstatus() { return adminRpc("d3_systemstatus", {}); },
+    /** Admin-loggen, nyeste først. Sikkerhed: d3_hent_adminlogg – kun admin. */
+    async hentAdminlogg(antall = 200) { return (await adminRpc("d3_hent_adminlogg", { p_antall:antall })) || []; },
+    /** Logger en admin-handling (nfc_toemt, nfc_oppdatert, nfc_laast, selvtest, innlogget). Fejl ignoreres.
+     *  Sikkerhed: d3_admin_logg – kun admin, kun kendte handlinger. */
+    loggAdminhandling(handling, detaljer) {
+      if (!session) return;
+      rpc("d3_admin_logg", { p_handling:handling, p_detaljer:detaljer == null ? null : String(detaljer) }).catch(() => {});
+    },
+
+    // ===== Flow-funktioner (som appen) – bruges af selvtesten på admin-siden =====
+    // Sikkerhed: samme som appen – RLS (kun egne rækker) og reglerne i databasefunktionerne.
+    /** Én enhed med produkt og registrering, eller null. */
+    async hentEnhet(uid) {
+      return en((await hent("d3_enheder", { select:"uid,status,batch,produceret,rettet,detaljer,produkt_id,prodordre_id,kundeordre_id,forsendelse_id,"
+        + "d3_produkter!produkt_id(id,varenr,navn,kategori,pris,aktiv),d3_registreringer(kunde_navn,garanti_slut)", uid:"eq." + uid })).map(enhet));
+    },
+    /** Garantiregistreringen for én enhed, eller null. */
+    async hentRegistrering(uid) { return en((await hent("d3_registreringer", { select:"*", uid:"eq." + uid })).map(registrering)); },
+    /** Alle egne garantiregistreringer. */
+    async hentRegistreringer() { return (await hent("d3_registreringer", { select:"*" })).map(registrering); },
+    /** Antal rækker med en anden ejer, som brugeren kan se (skal være 0). */
+    async antallFremmedeRader() {
+      const mig = brugerId(); let n = 0;
+      for (const t of ["d3_produkter", "d3_kundeordrer", "d3_haendelser"]) n += (await hent(t, { select:"ejer", ejer:"neq." + mig })).length;
+      return n;
+    },
+    /** Producerer en enhed på en produktionsordre. Returnerer {uid, ny, produsert, antall, ferdig}. */
+    async produserEnhet(uid, produksjonsordreId, brikkeinfo) {
+      const s = svar(await rpc("d3_producer", { p_uid:uid, p_prodordre:produksjonsordreId, p_detaljer:brikkeinfo ?? null }));
+      return { uid:s.uid, ny:!!s.ny, produsert:Number(s.produceret), antall:Number(s.antal), ferdig:!!s.faerdig };
+    },
+    /** Lægger en enhed på lager. Returnerer {uid, alleredePaaLager}. */
+    async leggPaaLager(uid) { const s = svar(await rpc("d3_paa_lager", { p_uid:uid })); return { uid:s.uid, alleredePaaLager:!!s.allerede }; },
+    /** Plukker en enhed til en kundeordre. Returnerer {mangler, ferdig}. */
+    async plukkEnhet(kundeordreId, uid) {
+      const s = svar(await rpc("d3_pluk", { p_kundeordre:kundeordreId, p_uid:uid })); return { mangler:Number(s.mangler), ferdig:!!s.faerdig };
+    },
+    /** Fortryder pluk – enheden tilbage på lager. */
+    async angrePlukk(uid) { svar(await rpc("d3_fortryd_pluk", { p_uid:uid })); },
+    /** Skifter en registreret enhed ud med en ny. Returnerer {gammel, ny, kunde}. */
+    async skiftUtEnhet(gammelUid, nyUid) {
+      const s = svar(await rpc("d3_udskift", { p_gammel:gammelUid, p_ny:nyUid })); return { gammel:s.gammel, ny:s.ny, kunde:s.kunde ?? null };
+    },
+    /** Kasserer en enhed og logger årsagen. */
+    async kasserEnhet(uid, aarsag) {
+      await rest("PATCH", `d3_enheder?uid=eq.${encodeURIComponent(uid)}`, { status:"kasseret", rettet:iDag() }, { Prefer:"return=minimal" });
+      await logg(uid, "kasseret", aarsag);
+    },
+    async lagreNotat(uid, tekst) { await logg(uid, "note", tekst); },
+    async registrerBestilling(uid, tekst) { await logg(uid, "bestilt", tekst); },
+    /** Nulstiller den indloggedes egne data til startdata. Sikkerhed: d3_nulstil – kun egne rækker. */
+    async nullstillDemo() { svar(await rpc("d3_nulstil", {})); },
+    /** Kan en anonym bruger læse tabellerne direkte? (skal være false) */
+    async anonymKanLeseTabeller() {
+      try { await rest("GET", "d3_enheder?select=uid&limit=1", undefined, undefined, true); return true; } catch (_) { return false; }
     },
 
     /** Logger åbning/eksport i aktivitetsloggen (til statistikken). Fejl ignoreres – må aldrig
      *  forstyrre brugeren. Typer: dashboard_aapnet, eksport_ferdigmelding, eksport_forsendelser,
      *  eksport_faktura, foelgeseddel. Sikkerhed: databasefunktion d3_logg_aktivitet – kun indloggede,
-     *  kun kendte typer, "åbnet" højst én gang pr. dag. Gemmer kun bruger, tid, type, kilde. */
+     *  kun kendte typer, dubletter inden for få sekunder tælles ikke. Gemmer kun bruger, tid, type, kilde. */
     loggAktivitet(type) {
       if (!session) return;
       rpc("d3_logg_aktivitet", { p_type:type }).catch(() => {});

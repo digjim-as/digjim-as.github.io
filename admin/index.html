@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>DigJim NFC – admin</title>
+<!-- DigJim NFC – admin (web), version 261201b. Kun for administratorer (tabel d3_admin i databasen).
+     Ikke linket fra andre sider. Alle datakald via ../data.js. Databasen afviser alle andre end admin.
+     Faner: Brukere (statistikk, aktivitet, nullstill, eksport) · Brikker (finn brikke, mistenkelige)
+     · NFC (Web NFC – kun Chrome på Android) · System (status, adminlogg) · Selvtest (73 trinn). Norsk. -->
+<style>
+  :root { --bg:#f4f3ef; --kort:#fff; --tekst:#1f1d1a; --svag:#6b665d; --linje:#e2ded6; --aksent:#d9822b; --aksent-mork:#8a5216;
+          --bla:#1565c0; --gron:#2e7d32; --graa:#757575; --rod:#c62828; --gul:#fff3c4; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--tekst); font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header { background:#3a1f1f; color:#fff; padding:10px 18px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header .ver { color:#e0c8c8; font-size:12px; }
+  header .bruger { margin-left:auto; font-size:13px; color:#e0c8c8; display:flex; gap:10px; align-items:center; }
+  header .bruger button { padding:3px 10px; }
+  main { padding:14px 18px 18px; max-width:1400px; margin:0 auto; }
+  .kort { background:var(--kort); border:1px solid var(--linje); border-radius:10px; }
+  button, select, input { font:inherit; }
+  button { padding:6px 14px; border:1px solid #c9c3b8; background:#fff; border-radius:6px; cursor:pointer; }
+  button:hover:not(:disabled) { background:#f7f3ec; }
+  button:disabled { opacity:.5; cursor:default; }
+  button.primaer { background:var(--aksent); border-color:var(--aksent); color:#fff; font-weight:600; }
+  button.fare { background:var(--rod); border-color:var(--rod); color:#fff; font-weight:600; }
+  input[type=text], input[type=email], input[type=password], input[type=number] { padding:7px 10px; border:1px solid #c9c3b8; border-radius:6px; }
+  input[type=email], input[type=password] { width:100%; }
+  .skjult { display:none !important; }
+  #login { max-width:380px; margin:60px auto; padding:24px; }
+  #login h2 { margin:0 0 14px; font-size:20px; }
+  #login label { display:block; color:var(--svag); margin:10px 0 4px; }
+  #login button { width:100%; margin-top:18px; padding:10px; }
+  #loginFejl { color:var(--rod); margin-top:10px; min-height:1em; }
+  .faner { display:flex; gap:2px; flex-wrap:wrap; }
+  .faner button { border-radius:8px 8px 0 0; border-bottom:none; background:#ebe7e0; }
+  .faner button.aktiv { background:#fff; font-weight:600; }
+  .fane { border-top-left-radius:0; padding:12px 14px; }
+  .vaerktoj { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+  .boks { overflow:auto; max-height:60vh; border:1px solid var(--linje); border-radius:6px; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { padding:5px 10px; text-align:left; border-bottom:1px solid #eeebe5; white-space:nowrap; }
+  th { position:sticky; top:0; background:#f0ede7; font-weight:600; z-index:1; }
+  th.h, td.tal { text-align:right; } td.tal { font-variant-numeric:tabular-nums; }
+  tbody tr:hover { background:#faf7f1; }
+  tr.valgt td { background:#fdecd6 !important; }
+  tfoot td { font-weight:700; background:#fbfaf7; }
+  .mono { font-family:ui-monospace,Consolas,monospace; }
+  .hjaelp { color:var(--svag); font-size:12.5px; }
+  .tom { padding:14px; color:var(--svag); }
+  h3 { font-size:15px; margin:16px 0 6px; color:var(--aksent-mork); }
+  dl { display:grid; grid-template-columns:170px 1fr; gap:3px 12px; margin:0; }
+  dt { color:var(--svag); } dd { margin:0; word-break:break-word; }
+  .ok { color:var(--gron); } .feil { color:var(--rod); } .info { color:#0645ad; }
+  .merke { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; background:#eee; }
+  .merke.rod { background:#fde2e2; color:var(--rod); } .merke.gron { background:#e3f3e4; color:var(--gron); } .merke.gul { background:var(--gul); color:#7a5b00; }
+  .tal-stor { display:flex; gap:12px; flex-wrap:wrap; margin:6px 0 12px; }
+  .tal-stor div { border:1px solid var(--linje); border-radius:8px; padding:8px 14px; min-width:120px; }
+  .tal-stor b { display:block; font-size:22px; } .tal-stor span { color:var(--svag); font-size:12px; }
+  #nfcBrikke { border:2px solid var(--linje); border-radius:10px; padding:12px 14px; margin:10px 0; }
+  #nfcBrikke.beskyttet { border-color:var(--aksent); background:#fff8ef; }
+  #nfcLogg, #stLogg { font:12px/1.55 ui-monospace,Consolas,monospace; max-height:40vh; overflow:auto; border:1px solid var(--linje); border-radius:6px; padding:6px 10px; }
+  .stor { font-size:17px; font-weight:700; }
+  .modal { position:fixed; inset:0; z-index:100; background:rgba(0,0,0,.35); display:flex; align-items:center; justify-content:center; padding:20px; }
+  .modal .kort { width:min(1200px,100%); max-height:90vh; overflow:auto; padding:16px 18px; }
+  .modal h2 { margin:0 0 8px; }
+  .knapper { display:flex; gap:10px; justify-content:flex-end; margin-top:14px; flex-wrap:wrap; }
+  label.valg { display:flex; gap:8px; align-items:flex-start; margin:6px 0; }
+  @media (max-width: 700px) {
+    header { padding:8px 12px; } header h1 { font-size:16px; } header .bruger { margin-left:0; width:100%; }
+    main { padding:8px 6px; } .fane { padding:10px 8px; }
+    table { font-size:12px; } th, td { padding:4px 6px; } th { white-space:normal; }
+    dl { grid-template-columns:120px 1fr; }
+    .modal { padding:6px; align-items:flex-start; } .modal .kort { padding:12px 10px; max-height:96vh; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>DigJim NFC – admin</h1><span class="ver" id="ver">v261201b</span>
+  <span class="bruger"><span id="bruger"></span><button id="logud" class="skjult">Logg ut</button></span>
+</header>
+
+<main>
+  <section id="login" class="kort">
+    <h2>Admin – logg inn</h2>
+    <form id="loginForm">
+      <label for="email">E-post</label><input id="email" type="email" autocomplete="username" required>
+      <label for="kode">Passord</label><input id="kode" type="password" autocomplete="current-password" required>
+      <button class="primaer" type="submit">Logg inn</button>
+      <div id="loginFejl"></div>
+    </form>
+  </section>
+
+  <section id="app" class="skjult">
+    <div class="faner" id="faner">
+      <button data-fane="brukere" class="aktiv">Brukere</button>
+      <button data-fane="brikker">Brikker</button>
+      <button data-fane="nfc">NFC</button>
+      <button data-fane="system">System</button>
+      <button data-fane="selvtest">Selvtest</button>
+    </div>
+
+    <!-- ===== Brukere ===== -->
+    <div id="fane-brukere" class="kort fane">
+      <div class="vaerktoj"><button id="bOppdater">Oppdater</button><span id="bTid" class="hjaelp"></span></div>
+      <div class="hjaelp">«Hendelser» = brukerens egne handlinger (app, oversikt, ERP – også åpnet, oppslag og eksport). «Kundesiden» = anonyme skanninger og registreringer på brukerens brikker. Test-brikker (7E:57…) er ikke med. «Sist innlogget» = siste innlogging med passord. Aktiviteten overlever nullstilling (3 måneder). <b>Klikk på en bruker</b> for aktivitet pr. dag, nullstilling og eksport.</div>
+      <div class="boks" style="margin-top:8px"><table>
+        <thead><tr><th>Bruker</th><th>Opprettet</th><th>Sist innlogget</th><th>Siste aktivitet</th><th class="h">Enheter</th><th class="h">Prod.-<br>ordrer</th><th class="h">Kunde-<br>ordrer</th><th class="h">Hendelser<br>7 d</th><th class="h">Hendelser<br>30 d</th><th class="h">Kundesiden<br>30 d</th></tr></thead>
+        <tbody id="tbStat"></tbody><tfoot id="tfStat"></tfoot></table></div>
+
+      <div id="brukerDel" class="skjult">
+        <h3 id="aTitel">Aktivitet</h3>
+        <div class="vaerktoj">
+          <label>Periode <select id="aDager"><option value="7">7 dager</option><option value="30" selected>30 dager</option><option value="90">90 dager</option></select></label>
+          <button id="aCsv">Lagre CSV</button>
+          <button id="bEksport">Eksporter alle data (JSON)</button>
+          <button id="bNullstill" class="fare">Nullstill bruker …</button>
+          <span id="aTid" class="hjaelp"></span>
+        </div>
+        <div class="boks"><table style="width:auto;min-width:50%"><thead id="thAkt"></thead><tbody id="tbAkt"></tbody><tfoot id="tfAkt"></tfoot></table></div>
+      </div>
+    </div>
+
+    <!-- ===== Brikker ===== -->
+    <div id="fane-brikker" class="kort fane skjult">
+      <h3 style="margin-top:0">Finn brikke (alle brukere)</h3>
+      <form id="fForm" class="vaerktoj">
+        <input id="fId" type="text" class="mono" placeholder="Brikke-ID, f.eks. 04:D7:12:… eller 04D712…" style="min-width:280px">
+        <button class="primaer" type="submit">Finn</button><span id="fTid" class="hjaelp"></span>
+      </form>
+      <div id="fRes"></div>
+
+      <h3>Mistenkelige brikker</h3>
+      <div class="hjaelp">Brikker med mange anonyme skanninger på kundesiden – kan være kopierte brikker eller misbruk. Høyst én skanning pr. minutt logges pr. brikke.</div>
+      <div class="vaerktoj" style="margin-top:6px">
+        <label>Siste <select id="mDager"><option>7</option><option selected>30</option><option>90</option><option>365</option></select> dager</label>
+        <label>minst <input id="mMin" type="number" value="10" min="1" style="width:70px"> skanninger</label>
+        <button id="mHent">Hent</button><span id="mTid" class="hjaelp"></span>
+      </div>
+      <div class="boks"><table><thead><tr><th>Brikke-ID</th><th>Eier</th><th class="h">Skanninger</th><th class="h">Dager</th><th>Første</th><th>Siste</th></tr></thead><tbody id="tbMist"></tbody></table></div>
+    </div>
+
+    <!-- ===== NFC ===== -->
+    <div id="fane-nfc" class="kort fane skjult">
+      <div id="nfcIkke" class="hjaelp skjult" style="font-size:14px"><b class="feil">NFC er ikke tilgjengelig i denne nettleseren.</b><br>Web NFC virker kun i <b>Chrome på Android</b> (med NFC slått på). Åpne admin-siden der.</div>
+      <div id="nfcDel">
+        <div class="hjaelp">Les, tøm eller oppdater brikker. Brikkens ID endres aldri. DigJim NFC-brikker og registrerte enheter krever alltid bekreftelse. Låste brikker kan ikke endres.</div>
+        <div class="vaerktoj" style="margin-top:8px"><button id="nfcStart" class="primaer">Start NFC</button><span id="nfcStatus" class="hjaelp">Ikke startet</span></div>
+        <label class="valg"><input type="checkbox" id="nfcAuto"><span><b>Tøm uten å spørre</b><br><span class="hjaelp">For mange brikker på rad (Demo 1/2, annet innhold). DigJim NFC-brikker spørres det alltid om.</span></span></label>
+        <label class="valg"><input type="checkbox" id="nfcAutoOpp"><span><b>Oppdater gamle lenker uten å spørre</b><br><span class="hjaelp">Gamle DigJim-lenker (leifibsen.github.io/nfc/v3) skrives om til digjim-as.github.io/id.</span></span></label>
+        <div id="nfcBrikke" class="skjult"></div>
+        <div class="stor" id="nfcTeller">Tømt: 0 · lenker oppdatert: 0</div>
+        <h3>Logg</h3>
+        <div id="nfcLogg"></div>
+      </div>
+    </div>
+
+    <!-- ===== System ===== -->
+    <div id="fane-system" class="kort fane skjult">
+      <div class="vaerktoj"><button id="sOppdater">Oppdater</button><span id="sTid" class="hjaelp"></span></div>
+      <div id="sTal" class="tal-stor"></div>
+      <dl id="sInfo"></dl>
+      <h3>Adminlogg (12 måneder)</h3>
+      <div class="boks"><table><thead><tr><th>Tid</th><th>Admin</th><th>Handling</th><th>Detaljer</th></tr></thead><tbody id="tbLogg"></tbody></table></div>
+    </div>
+
+    <!-- ===== Selvtest ===== -->
+    <div id="fane-selvtest" class="kort fane skjult">
+      <div>Automatisk test av hele flyten: produksjon, lager, plukking, sending, eksport, kundeside (som anonym bruker), service, historikk og import – 73 trinn. Bruker de samme datafunksjonene som appen og oversikten.</div>
+      <div style="margin:6px 0;color:var(--rod);font-weight:600">Dine egne DigJim NFC-data (<span id="stBruker"></span>) nullstilles til startdata før testen. Andre brukeres data berøres ikke.</div>
+      <label class="valg"><input type="checkbox" id="stEtter" checked><span>Nullstill igjen etter testen<br><span class="hjaelp">Av: testdataene beholdes, så de kan ses i appen og oversikten</span></span></label>
+      <div class="vaerktoj"><button id="stStart" class="primaer">Start selvtest</button><button id="stKopier" disabled>Kopier resultat</button><span id="stStatus" class="stor"></span></div>
+      <div id="stSlut" class="hjaelp"></div>
+      <div id="stLogg"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Bekræft nulstilling -->
+<div id="mNull" class="modal skjult"><div class="kort" style="width:min(520px,100%)">
+  <h2>Nullstill bruker</h2>
+  <p>Alle DigJim NFC-data for <b id="nEpost"></b> slettes og erstattes med startdata (4 produkter, 3 produksjonsordrer, 2 kundeordrer): enheter, hendelser, forsendelser, registreringer og importlogg forsvinner. Aktivitetsloggen beholdes. <b>Kan ikke angres.</b></p>
+  <p class="hjaelp">Tips: eksporter brukerens data først.</p>
+  <label>Skriv <b>NULLSTILL</b> for å bekrefte<br><input id="nOrd" type="text" autocomplete="off" style="width:100%;margin-top:4px"></label>
+  <div class="knapper"><button id="nAvbryt">Avbryt</button><button id="nOk" class="fare" disabled>Nullstill</button></div>
+</div></div>
+
+<!-- Bekræft NFC-handling på beskyttet brikke -->
+<div id="mNfc" class="modal skjult"><div class="kort" style="width:min(520px,100%)">
+  <h2 id="qTitel">DigJim NFC-brikke</h2>
+  <p id="qTekst"></p>
+  <div class="knapper"><button id="qNei">Avbryt</button><button id="qJa" class="fare">Ja</button></div>
+</div></div>
+
+<script src="../data.js?v=261201b"></script>
+<script>
+  // Alle datakald går gennem datalaget ../data.js (window.datalag). Databasen afviser alle andre end admin.
+  const VERSION = "261201b";
+  const KUNDESIDE = "https://digjim-as.github.io/id/";
+  const $ = (id) => document.getElementById(id);
+  const STATUS_TEKST = { produceret:"produsert", paa_lager:"på lager", plukket:"plukket", sendt:"sendt", leveret:"levert",
+    registreret:"registrert", udskiftet:"utskiftet", kasseret:"kassert", aaben:"åpen", faerdig:"ferdig", annulleret:"annullert" };
+  const HAEND_TEKST = { produceret:"produsert", produktion_rettet:"produksjon endret", paa_lager:"på lager", plukket:"plukket",
+    pluk_fortrudt:"plukk angret", sendt:"sendt", udleveret:"utlevert", registreret:"registrert", udskiftet:"utskiftet",
+    kasseret:"kassert", scannet:"skannet", note:"notat", bestilt:"bestilt" };
+  const HANDLING = { nullstilt:"Nullstilt bruker", eksport:"Eksport av bruker", nfc_toemt:"NFC: brikke tømt",
+    nfc_oppdatert:"NFC: lenke oppdatert", nfc_laast:"NFC: brikke låst", selvtest:"Selvtest", innlogget:"Innlogget" };
+  const st = (s) => STATUS_TEKST[s] || s;
+  const to = (n) => String(n).padStart(2, "0");
+  function tid(v) { if (!v) return ""; const d = new Date(v); if (isNaN(d)) return String(v);
+    return `${d.getFullYear()}-${to(d.getMonth()+1)}-${to(d.getDate())} ${to(d.getHours())}:${to(d.getMinutes())}`; }
+  const klokke = () => { const d = new Date(); return `${to(d.getHours())}:${to(d.getMinutes())}:${to(d.getSeconds())}`; };
+  const stempel = () => { const d = new Date(); return `${d.getFullYear()}${to(d.getMonth()+1)}${to(d.getDate())}_${to(d.getHours())}${to(d.getMinutes())}`; };
+  function celle(tr, t, k) { const td = document.createElement("td"); td.textContent = t == null ? "" : String(t); if (k) td.className = k; tr.append(td); return td; }
+  function tom(tb, n, t) { const tr = document.createElement("tr"), td = document.createElement("td"); td.colSpan = n; td.className = "tom"; td.textContent = t; tr.append(td); tb.append(tr); }
+  function el(tag, tekst, k) { const e = document.createElement(tag); if (tekst != null) e.textContent = tekst; if (k) e.className = k; return e; }
+  function lagreFil(navn, innhold, type) {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([innhold], { type })); a.download = navn;
+    document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function csv(linjer) {
+    const felt = (v) => { const s = v == null ? "" : String(v); return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; };
+    return "﻿" + linjer.map((r) => r.map(felt).join(";")).join("\r\n") + "\r\n";
+  }
+  function dlListe(dl, par) { dl.replaceChildren(); for (const [n, v] of par) dl.append(el("dt", n), el("dd", v == null || v === "" ? "–" : String(v))); }
+
+  // ---------- login (kun admin) ----------
+  $("loginForm").addEventListener("submit", async (e) => { e.preventDefault(); $("loginFejl").textContent = "";
+    try { await datalag.loggInn($("email").value, $("kode").value); $("kode").value = "";
+      if (await visApp()) datalag.loggAdminhandling("innlogget", "admin " + VERSION); }
+    catch (x) { $("loginFejl").textContent = "Innlogging feilet: " + x.message; } });
+  $("logud").addEventListener("click", loggUt);
+  function loggUt() { stopNfc(); datalag.loggUt(); $("app").classList.add("skjult"); $("login").classList.remove("skjult");
+    $("bruger").textContent = ""; $("logud").classList.add("skjult"); }
+  async function visApp() {
+    if (!(await datalag.erAdmin())) { const ep = datalag.innloggetEpost(); loggUt();
+      $("loginFejl").textContent = `Ingen tilgang: ${ep} er ikke administrator.`; return false; }
+    $("login").classList.add("skjult"); $("app").classList.remove("skjult"); $("logud").classList.remove("skjult");
+    $("bruger").textContent = datalag.innloggetEpost(); $("stBruker").textContent = datalag.innloggetEpost();
+    hentBrukere(); return true;
+  }
+
+  // ---------- faner ----------
+  $("faner").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
+    document.querySelectorAll("#faner button").forEach((x) => x.classList.toggle("aktiv", x === b));
+    for (const f of ["brukere","brikker","nfc","system","selvtest"]) $("fane-" + f).classList.toggle("skjult", f !== b.dataset.fane);
+    if (b.dataset.fane === "system") hentSystem(); });
+
+  // ===================== Brukere =====================
+  let valgtEpost = null, aktTabell = null;
+  async function hentBrukere() {
+    const tb = $("tbStat"), tf = $("tfStat"); tb.replaceChildren(); tf.replaceChildren(); $("bTid").textContent = "Henter …";
+    try {
+      const r = await datalag.hentBrugerstatistikk(), sum = { enheter:0, produksjonsordrer:0, kundeordrer:0, hendelser7:0, hendelser30:0, kundeside30:0 };
+      for (const b of r) {
+        const tr = document.createElement("tr"); tr.dataset.epost = b.epost;
+        celle(tr, b.epost); celle(tr, tid(b.opprettet).slice(0, 10)); celle(tr, tid(b.sistInnlogget)); celle(tr, tid(b.sisteAktivitet));
+        for (const k of Object.keys(sum)) { celle(tr, b[k], "tal"); sum[k] += Number(b[k]) || 0; }
+        tr.style.cursor = "pointer"; tr.title = "Vis aktivitet pr. dag"; tr.addEventListener("click", () => velgBruker(b.epost));
+        if (b.epost === valgtEpost) tr.classList.add("valgt");
+        tb.append(tr);
+      }
+      const tr = document.createElement("tr"); celle(tr, `Sum (${r.length} brukere)`); celle(tr, ""); celle(tr, ""); celle(tr, "");
+      for (const k of Object.keys(sum)) celle(tr, sum[k], "tal"); tf.append(tr);
+      $("bTid").textContent = "Hentet " + new Date().toLocaleString("nb-NO");
+    } catch (e) { $("bTid").textContent = e.message; }
+  }
+  $("bOppdater").addEventListener("click", () => { hentBrukere(); if (valgtEpost) visAktivitet(); });
+  function velgBruker(epost) {
+    valgtEpost = epost; document.querySelectorAll("#tbStat tr").forEach((t) => t.classList.toggle("valgt", t.dataset.epost === epost));
+    $("brukerDel").classList.remove("skjult"); visAktivitet(); $("brukerDel").scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+
+  const AKT_BRUKER = [["Produsert",["produceret","produktion_rettet"]],["På lager",["paa_lager"]],["Plukket",["plukket"]],["Angret",["pluk_fortrudt"]],
+    ["Sendt",["sendt"]],["Service",["scannet"]],["Utlevert",["udleveret"]],["Utskiftet",["udskiftet"]],["Kassert",["kasseret"]],
+    ["Notat",["note"]],["Bestilt",["bestilt"]],["Garanti (app)",["registreret"]],["Import",["import_"]],
+    ["App åpnet (telefon)",["app_aapnet"]],["App åpnet (web)",["webapp_aapnet"]],["Oppslag (app)",["app_oppslag"]],["Oversikt åpnet",["dashboard_aapnet"]],
+    ["Eksport",["eksport_"]],["Følgeseddel",["foelgeseddel"]],["Nullstilt",["nullstilt"]]];
+  const AKT_KUNDE = [["Kunder: skanning",["scannet"]],["Kunder: garanti",["registreret"]]];
+  function aktKolonne(r) {
+    const liste = r.kilde === "web" ? AKT_KUNDE : AKT_BRUKER;
+    for (const [navn, typer] of liste) if (typer.some((t) => t.endsWith("_") ? r.type.startsWith(t) : r.type === t)) return navn;
+    return (r.kilde === "web" ? "Kunder: " : "") + r.type;
+  }
+  async function visAktivitet() {
+    const epost = valgtEpost; $("aTitel").textContent = "Aktivitet – " + epost;
+    $("thAkt").replaceChildren(); $("tbAkt").replaceChildren(); $("tfAkt").replaceChildren(); $("aTid").textContent = "Henter …";
+    const dager = Number($("aDager").value);
+    try {
+      const rader = await datalag.hentBrukeraktivitet(epost, dager);
+      const pr = {}, brukt = new Set();
+      for (const r of rader) { const k = aktKolonne(r); brukt.add(k); (pr[r.dato] = pr[r.dato] || {})[k] = (pr[r.dato][k] || 0) + r.antall; }
+      const orden = [...AKT_BRUKER, ...AKT_KUNDE].map((x) => x[0]);
+      const kol = [...orden.filter((k) => brukt.has(k)), ...[...brukt].filter((k) => !orden.includes(k)).sort()];
+      const ukedag = ["søn","man","tir","ons","tor","fre","lør"], dagliste = [];
+      for (let i = 0; i < dager; i++) { const d = new Date(); d.setDate(d.getDate() - i);
+        dagliste.push([`${d.getFullYear()}-${to(d.getMonth()+1)}-${to(d.getDate())}`, `${to(d.getDate())}.${to(d.getMonth()+1)} ${ukedag[d.getDay()]}`]); }
+      const iAlt = (o) => kol.filter((k) => k !== "Nullstilt").reduce((s, k) => s + (o[k] || 0), 0);
+      const htr = document.createElement("tr");
+      for (const t of ["Dato", ...kol, "I alt"]) { const th = el("th", t); if (t !== "Dato") th.className = "h"; htr.append(th); }
+      $("thAkt").append(htr);
+      const sum = {}; aktTabell = [["Dato", ...kol, "I alt"]];
+      for (const [dato, vis] of dagliste) {
+        const o = pr[dato] || {}, tr = document.createElement("tr"); celle(tr, vis);
+        for (const k of kol) { const td = celle(tr, o[k] || 0, "tal"); if (!o[k]) td.style.color = "var(--svag)"; sum[k] = (sum[k] || 0) + (o[k] || 0); }
+        celle(tr, iAlt(o), "tal").style.fontWeight = "700"; $("tbAkt").append(tr);
+        aktTabell.push([dato, ...kol.map((k) => o[k] || 0), iAlt(o)]);
+      }
+      const ftr = document.createElement("tr"); celle(ftr, `Sum ${dager} dager`);
+      for (const k of kol) celle(ftr, sum[k] || 0, "tal"); celle(ftr, iAlt(sum), "tal"); $("tfAkt").append(ftr);
+      aktTabell.push(["Sum", ...kol.map((k) => sum[k] || 0), iAlt(sum)]);
+      $("aTid").textContent = kol.length ? "Hentet " + new Date().toLocaleString("nb-NO") : "Ingen aktivitet i perioden";
+    } catch (e) { $("aTid").textContent = e.message; }
+  }
+  $("aDager").addEventListener("change", () => valgtEpost && visAktivitet());
+  $("aCsv").addEventListener("click", () => { if (aktTabell) lagreFil(`aktivitet_${valgtEpost.split("@")[0]}_${stempel()}.csv`, csv(aktTabell), "text/csv;charset=utf-8"); });
+  $("bEksport").addEventListener("click", async () => {
+    try { const d = await datalag.eksporterBruker(valgtEpost);
+      lagreFil(`digjim_${valgtEpost.split("@")[0]}_${stempel()}.json`, JSON.stringify(d, null, 2), "application/json");
+      $("aTid").textContent = "Eksportert " + new Date().toLocaleString("nb-NO"); }
+    catch (e) { alert("Eksport: " + e.message); } });
+  $("bNullstill").addEventListener("click", () => { $("nEpost").textContent = valgtEpost; $("nOrd").value = ""; $("nOk").disabled = true;
+    $("mNull").classList.remove("skjult"); $("nOrd").focus(); });
+  $("nOrd").addEventListener("input", () => { $("nOk").disabled = $("nOrd").value.trim() !== "NULLSTILL"; });
+  $("nAvbryt").addEventListener("click", () => $("mNull").classList.add("skjult"));
+  $("nOk").addEventListener("click", async () => {
+    $("nOk").disabled = true;
+    try { await datalag.nullstillBruker(valgtEpost); $("mNull").classList.add("skjult");
+      hentBrukere(); await visAktivitet(); $("aTid").textContent = `${valgtEpost} er nullstilt til startdata`; }
+    catch (e) { alert("Nullstilling feilet: " + e.message); $("nOk").disabled = false; }
+  });
+
+  // ===================== Brikker =====================
+  $("fForm").addEventListener("submit", (e) => { e.preventDefault(); finnBrikke($("fId").value); });
+  async function finnBrikke(id) {
+    const res = $("fRes"); res.replaceChildren(); $("fTid").textContent = "Henter …";
+    try {
+      const b = await datalag.finnBrikke(id);
+      $("fTid").textContent = "";
+      if (!b.funnet) { res.append(el("p", `${b.uid}: ikke funnet hos noen bruker (ikke produsert i DigJim NFC).`, "feil")); return b; }
+      const r = b.registrering;
+      const dl = el("dl"); dlListe(dl, [
+        ["Brikke-ID", b.uid], ["Eier (bruker)", b.eier], ["Status", st(b.status) + (b.test ? "  (test-brikke)" : "")],
+        ["Produkt", `${b.varenr || ""} ${b.produkt || ""}`.trim()], ["Batch", b.batch], ["Produsert", tid(b.produsert)], ["Sist endret", tid(b.endret)],
+        ["Produksjonsordre", b.prodordre], ["Kundeordre", b.kundeordre ? `${b.kundeordre} – ${b.kunde || ""}` : null],
+        ["Sendt", b.sendt ? `${tid(b.sendt)}${b.fraktnr ? "  fraktnr " + b.fraktnr : ""}` : null],
+        ["Garanti", r ? `${r.kunde_navn}${r.email ? " · " + r.email : ""}${r.placering ? " · " + r.placering : ""} · ${r.garanti_start} – ${r.garanti_slut || ""}` : null],
+        ["Skanninger kundeside", b.web_skanninger], ["Kundeside", KUNDESIDE + "?id=" + b.uid.replace(/:/g, "")]]);
+      res.append(dl);
+      res.append(el("h3", `Hendelser (${b.hendelser.length})`));
+      const boks = el("div", null, "boks"), t = el("table"), tb = el("tbody");
+      t.innerHTML = "<thead><tr><th>Tid</th><th>Hendelse</th><th>Kilde</th><th>Tekst</th></tr></thead>";
+      for (const h of b.hendelser) { const tr = document.createElement("tr");
+        celle(tr, tid(h.tid)); celle(tr, HAEND_TEKST[h.type] || h.type); celle(tr, h.kilde === "web" ? "kundeside" : h.kilde); celle(tr, h.tekst); tb.append(tr); }
+      if (!b.hendelser.length) tom(tb, 4, "Ingen hendelser");
+      t.append(tb); boks.append(t); res.append(boks);
+      return b;
+    } catch (e) { $("fTid").textContent = ""; res.append(el("p", e.message, "feil")); return null; }
+  }
+  $("mHent").addEventListener("click", async () => {
+    const tb = $("tbMist"); tb.replaceChildren(); $("mTid").textContent = "Henter …";
+    try {
+      const r = await datalag.hentMistenkelige(Number($("mDager").value), Number($("mMin").value) || 10);
+      for (const x of r) { const tr = document.createElement("tr");
+        celle(tr, x.uid, "mono"); celle(tr, x.eier); celle(tr, x.skanninger, "tal"); celle(tr, x.dager, "tal"); celle(tr, tid(x.forste)); celle(tr, tid(x.siste));
+        tr.style.cursor = "pointer"; tr.title = "Vis brikken"; tr.addEventListener("click", () => { $("fId").value = x.uid; finnBrikke(x.uid); window.scrollTo({ top:0, behavior:"smooth" }); });
+        tb.append(tr); }
+      if (!r.length) tom(tb, 6, "Ingen brikker over grensen");
+      $("mTid").textContent = `${r.length} brikker`;
+    } catch (e) { $("mTid").textContent = e.message; }
+  });
+
+  // ===================== NFC (Web NFC – Chrome på Android) =====================
+  const NFC_FINDES = "NDEFReader" in window;
+  if (!NFC_FINDES) { $("nfcIkke").classList.remove("skjult"); $("nfcDel").classList.add("skjult"); }
+  let nfcLeser = null, nfcStop = null, nfcTravl = false, nfcKlar = null, nfcKlarOpp = null, nfcAntall = 0, nfcOpp = 0, nfcSidst = null;
+  const enhetCache = {};
+  function nfcLogg(uid, tekst, ok) { const l = el("div", `${klokke()}  ${uid}  ${tekst}`, ok ? "ok" : "feil"); $("nfcLogg").prepend(l); }
+  function nfcTeller() { $("nfcTeller").textContent = `Tømt: ${nfcAntall} · lenker oppdatert: ${nfcOpp}`; }
+  const uidKolon = (s) => String(s || "").toUpperCase().replace(/[^0-9A-F]/g, "").replace(/(..)(?=.)/g, "$1:");
+  const dekoder = new TextDecoder();
+  function postTekst(r) {
+    try {
+      if (r.recordType === "empty") return "";
+      if (r.recordType === "url" || r.recordType === "absolute-url") return dekoder.decode(r.data);
+      if (r.recordType === "text") return new TextDecoder(r.encoding || "utf-8").decode(r.data);
+      if (r.recordType === "mime") return `[${r.mediaType}] ` + dekoder.decode(r.data).slice(0, 200);
+      return `[${r.recordType}] ` + (r.data ? dekoder.decode(r.data).slice(0, 200) : "");
+    } catch (_) { return `[${r.recordType}]`; }
+  }
+  function klassificer(uid, msg) {
+    const poster = (msg && msg.records) ? [...msg.records] : [];
+    const erTom = !poster.length || poster.every((r) => r.recordType === "empty" || (!r.data || r.data.byteLength === 0));
+    const tekst = erTom ? "Tom" : poster.map(postTekst).join("\n");
+    const lav = tekst.toLowerCase();
+    const kategori = erTom ? "Tom" : lav.includes("digjim-as.github.io/id") ? "DigJim NFC"
+      : lav.includes("leifibsen.github.io/nfc/v3") ? "DigJim NFC (gammel lenke)"
+      : lav.includes("leifibsen.github.io/nfc/v2") ? "Demo 2" : lav.includes("leifibsen.github.io/nfc") ? "Demo 1" : "Annet innhold";
+    return { uid, tekst, kategori, tom:erTom, gammel:kategori === "DigJim NFC (gammel lenke)" };
+  }
+  async function erEnhet(uid) {
+    if (uid in enhetCache) return enhetCache[uid];
+    try { const b = await datalag.finnBrikke(uid); enhetCache[uid] = b.funnet ? b : null; } catch (_) { enhetCache[uid] = null; }
+    return enhetCache[uid];
+  }
+  function visBrikke(b) {
+    const d = $("nfcBrikke"); d.classList.remove("skjult"); d.classList.toggle("beskyttet", b.beskyttet); d.replaceChildren();
+    d.append(el("div", b.uid, "stor mono"));
+    d.append(el("div", `Type: ${b.kategori}${b.beskyttet ? "  ·  krever bekreftelse" : ""}`));
+    if (b.enhet) d.append(el("div", `DigJim-enhet hos ${b.enhet.eier} · ${st(b.enhet.status)} · ${b.enhet.varenr || ""} ${b.enhet.produkt || ""}`, "info"));
+    const pre = el("div", b.tekst, "mono hjaelp"); pre.style.whiteSpace = "pre-wrap"; pre.style.margin = "6px 0"; d.append(pre);
+    const kn = el("div", null, "vaerktoj");
+    if (b.gammel) { const o = el("button", "Oppdater lenke ved neste skanning", "primaer");
+      o.addEventListener("click", () => { nfcKlarOpp = b.uid; nfcKlar = null; visKlar(); }); kn.append(o); }
+    if (!b.tom) { const t = el("button", "Tøm ved neste skanning", "fare");
+      t.addEventListener("click", async () => { if (b.beskyttet && !(await spoerg("DigJim NFC-brikke",
+          `${b.uid} har et DigJim NFC-link eller er en registrert enhet.\n\nTømmes den, virker den ikke lenger på kundesiden. Tømme likevel?`, "Ja, tøm"))) return;
+        nfcKlar = b.uid; nfcKlarOpp = null; visKlar(); }); kn.append(t); }
+    const f = el("button", "Vis i Brikker"); f.addEventListener("click", () => { $("fId").value = b.uid; document.querySelector('#faner [data-fane="brikker"]').click(); finnBrikke(b.uid); });
+    kn.append(f); d.append(kn);
+    const k = el("div", null, "stor"); k.id = "nfcKlar"; d.append(k); visKlar();
+  }
+  function visKlar() { const k = $("nfcKlar"); if (!k) return;
+    k.textContent = nfcKlar ? `Hold ${nfcKlar} mot telefonen igjen for å TØMME` : nfcKlarOpp ? `Hold ${nfcKlarOpp} mot telefonen igjen for å OPPDATERE lenken` : "";
+    k.className = nfcKlar ? "stor feil" : "stor info"; }
+  function spoerg(titel, tekst, ja) {
+    return new Promise((ok) => { $("qTitel").textContent = titel; $("qTekst").textContent = tekst; $("qTekst").style.whiteSpace = "pre-wrap";
+      $("qJa").textContent = ja; $("mNfc").classList.remove("skjult");
+      const luk = (v) => { $("mNfc").classList.add("skjult"); $("qJa").onclick = $("qNei").onclick = null; ok(v); };
+      $("qJa").onclick = () => luk(true); $("qNei").onclick = () => luk(false); });
+  }
+  async function nfcSkriv(b, poster, handling) {
+    await nfcLeser.write({ records:poster }, { overwrite:true });
+    if (handling === "tøm") { nfcAntall++; nfcLogg(b.uid, `Tømt (var: ${b.kategori})`, true); datalag.loggAdminhandling("nfc_toemt", `${b.uid} (${b.kategori})`); }
+    else { nfcOpp++; nfcLogg(b.uid, `Lenke oppdatert til ${poster[0].data}`, true); datalag.loggAdminhandling("nfc_oppdatert", b.uid); }
+    nfcTeller(); b.tom = handling === "tøm"; b.tekst = handling === "tøm" ? "Tom" : poster[0].data; b.kategori = handling === "tøm" ? "Tom" : "DigJim NFC"; b.gammel = false;
+  }
+  async function nfcLest(ev) {
+    if (nfcTravl) return;
+    const uid = uidKolon(ev.serialNumber);
+    if (!uid) { nfcLogg("?", "Brikkens ID kunne ikke leses", false); return; }
+    if (nfcSidst && nfcSidst.uid === uid && Date.now() - nfcSidst.t < 1500) return;   // samme brikke lige skrevet / læst
+    nfcTravl = true;
+    try {
+      const b = klassificer(uid, ev.message);
+      b.enhet = await erEnhet(uid); b.beskyttet = b.kategori.startsWith("DigJim NFC") || !!b.enhet;
+      if (b.gammel && (nfcKlarOpp === uid || $("nfcAutoOpp").checked)) {
+        await nfcSkriv(b, [{ recordType:"url", data:KUNDESIDE + "?id=" + uid.replace(/:/g, "") }], "opdater"); nfcKlarOpp = null;
+      } else if (!b.tom && (nfcKlar === uid || ($("nfcAuto").checked && !b.beskyttet))) {
+        await nfcSkriv(b, [{ recordType:"empty" }], "tøm"); nfcKlar = null;
+      } else if (b.tom) nfcLogg(uid, "Allerede tom", true);
+      visBrikke(b);
+    } catch (e) {
+      nfcLogg(uid, (e && e.name === "NotAllowedError") ? "Ikke tillatt – brikken er låst eller tillatelse mangler" : (e && e.message) || String(e), false);
+    } finally { nfcSidst = { uid, t:Date.now() }; nfcTravl = false; }
+  }
+  $("nfcStart").addEventListener("click", async () => {
+    if (nfcLeser) { stopNfc(); return; }
+    try {
+      nfcLeser = new NDEFReader(); nfcStop = new AbortController();
+      nfcLeser.onreading = nfcLest;
+      nfcLeser.onreadingerror = () => nfcLogg("?", "Brikken kunne ikke leses (ikke NDEF-formatert eller for kort kontakt)", false);
+      await nfcLeser.scan({ signal:nfcStop.signal });
+      $("nfcStatus").textContent = "Klar – hold en brikke mot telefonen"; $("nfcStart").textContent = "Stopp NFC";
+    } catch (e) { nfcLeser = null; $("nfcStatus").textContent = "Kunne ikke starte NFC: " + ((e && e.message) || e); }
+  });
+  function stopNfc() { if (nfcStop) nfcStop.abort(); nfcLeser = null; nfcStop = null; $("nfcStatus").textContent = "Stoppet"; $("nfcStart").textContent = "Start NFC"; }
+
+  // ===================== System =====================
+  async function hentSystem() {
+    $("sTid").textContent = "Henter …";
+    try {
+      const s = await datalag.hentSystemstatus();
+      const tal = [["Brukere", s.brukere], ["Enheter", s.enheter], ["Registreringer", s.registreringer], ["Hendelser", s.hendelser],
+        ["Web-skanninger 24 t", s.web_skanninger_24t], ["Garantireg. siste time", s.registreringer_1t]];
+      $("sTal").replaceChildren(...tal.map(([n, v]) => { const d = el("div"); d.append(el("b", v), el("span", n)); return d; }));
+      dlListe($("sInfo"), [["Administratorer", (s.administratorer || []).join(", ")], ["Produkter", s.produkter], ["Test-enheter (7E:57…)", s.testenheter],
+        ["Aktivitetslogg", `${s.aktivitetslinjer} linjer, eldste ${tid(s.eldste_aktivitet)}`], ["Admin-side", "v" + VERSION],
+        ["Web NFC", NFC_FINDES ? "tilgjengelig" : "ikke tilgjengelig i denne nettleseren"], ["Serverens tid", tid(s.tid)],
+        ["Merk", "Grense på kundesiden: høyst 30 garantiregistreringer pr. time i alt."]]);
+      const lg = await datalag.hentAdminlogg(200), tb = $("tbLogg"); tb.replaceChildren();
+      for (const l of lg) { const tr = document.createElement("tr"); celle(tr, tid(l.tid)); celle(tr, l.admin); celle(tr, HANDLING[l.handling] || l.handling); celle(tr, l.detaljer); tb.append(tr); }
+      if (!lg.length) tom(tb, 4, "Tom");
+      $("sTid").textContent = "Hentet " + new Date().toLocaleString("nb-NO");
+    } catch (e) { $("sTid").textContent = e.message; }
+  }
+  $("sOppdater").addEventListener("click", hentSystem);
+
+  // ===================== Selvtest (samme 73 trinn som app-versionen 261130h) =====================
+  // Bruger KUN datalagets funktioner. Kundesiden testes som ægte anonym bruger.
+  const SELVTEST_VERSION = VERSION;
+  let stRes = [], stStart = 0, stTekstSlut = "", stKoerer = false;
+  const n_ = (s) => s == null ? "(tom)" : (STATUS_TEKST[s] || String(s));
+  const v_ = (x) => x == null ? "(tom)" : String(x);
+  const kr_ = (x) => x == null ? "(tom)" : Number(x).toFixed(2);
+  async function avvisning(f) { try { await f(); return "(ikke avvist)"; } catch (e) { if (e instanceof DataFeil && e.avvist) return e.melding; throw e; } }
+  function stT(omr, trinn, forv, fakt) {
+    forv = String(forv); fakt = String(fakt); const ok = forv === fakt; stRes.push({ omr, trinn, forv, fakt, ok });
+    const l = el("div", `${String(stRes.length).padStart(2)}  ${ok ? "OK  " : "FEIL"}  ${omr} · ${trinn}`, ok ? "ok" : "feil");
+    if (!ok) { l.style.whiteSpace = "pre-wrap"; l.textContent += `\n          forventet: ${forv}\n          faktisk:   ${fakt}`; }
+    $("stLogg").append(l); $("stLogg").scrollTop = 1e9;
+    $("stStatus").textContent = `Kjører … ${stRes.length} trinn`;
+  }
+
+  async function selvtest() {
+    const d = datalag, t = stT;
+    const status = async (uid) => n_((await d.hentEnhet(uid))?.status);
+    const poStatus = async (nr) => n_((await d.hentProduksjonsordrer()).find((o) => o.ordrenr === nr)?.status);
+    const koStatus = async (nr) => n_((await d.hentKundeordrer()).find((o) => o.ordrenr === nr)?.status);
+    const hendelser = async (uid) => (await d.hentHendelser(uid)).sort((a, b) => a.id - b.id).map((x) => x.type).join(", ");
+    const u1 = "7E:57:00:00:00:00:01", u2 = "7E:57:00:00:00:00:02", u3 = "7E:57:00:00:00:00:03", u4 = "7E:57:00:00:00:00:04", u9 = "7E:57:00:00:00:00:99";
+    const nettleser = "selvtest " + SELVTEST_VERSION;
+
+    // ---------- A. Nullstilling ----------
+    const kA = "A Nullstilling";
+    await d.nullstillDemo();
+    t(kA, "Nullstill til startdata", "true", "true");
+    const po0 = await d.hentProduksjonsordrer(), ko0 = await d.hentKundeordrer();
+    t(kA, "Startdata: produkter / prod.ordrer / kundeordrer / ordrelinjer", "4 / 3 / 2 / 3",
+      `${(await d.hentProdukter()).length} / ${po0.filter((o) => o.status === "aaben").length} / ${ko0.filter((o) => o.status === "aaben").length} / ${ko0.reduce((s, o) => s + o.linjer.length, 0)}`);
+    t(kA, "Tomt: enheter / hendelser / forsendelser / registreringer / importlogg", "0 / 0 / 0 / 0 / 0",
+      `${(await d.hentEnheter()).length} / ${(await d.hentSisteHendelser()).length} / ${(await d.hentForsendelser()).length} / ${(await d.hentRegistreringer()).length} / ${(await d.hentImportlogg()).length}`);
+    t(kA, "Ser bare egne data (alle rader har brukeren som eier)", "0", await d.antallFremmedeRader());
+    const poId = (nr) => po0.find((o) => o.ordrenr === nr).id, koId = (nr) => ko0.find((o) => o.ordrenr === nr).id;
+    const po1 = poId("PO-1001"), po2 = poId("PO-1002"), po3 = poId("PO-1003"), ko1 = koId("KO-5001"), ko2 = koId("KO-5002");
+
+    // ---------- B. Produksjon ----------
+    const kB = "B Produksjon";
+    let p = await d.produserEnhet("7E5700000000 01", po1, { selvtest:true });
+    t(kB, "PO-1001 enhet 1 (ID med mellomrom renses)", `true / ${u1} / 1/3`, `true / ${p.uid} / ${p.produsert}/${p.antall}`);
+    p = await d.produserEnhet(u2, po1, null);
+    t(kB, "PO-1001 enhet 2", "true / 2/3", `true / ${p.produsert}/${p.antall}`);
+    p = await d.produserEnhet(u3, po1, null);
+    t(kB, "PO-1001 enhet 3 – ordren ferdig", "true / 3/3 / ferdig", `true / ${p.produsert}/${p.antall} / ${p.ferdig ? "ferdig" : "ikke ferdig"}`);
+    t(kB, "PO-1001 status", "ferdig", await poStatus("PO-1001"));
+    t(kB, "Avvis: enhet nr. 4 på ferdig ordre", "Produksjonsordren er ferdig", await avvisning(() => d.produserEnhet(u9, po1, null)));
+    t(kB, "Avvis: ugyldig brikke-ID", "Ugyldig enhets-ID", await avvisning(() => d.produserEnhet("XYZ", po2, null)));
+    p = await d.produserEnhet(u4, po3, null);
+    t(kB, "PO-1003 én enhet (P-200) – ordren ferdig", "true / 1/1 / ferdig", `true / ${p.produsert}/${p.antall} / ${await poStatus("PO-1003")}`);
+    const enh = await d.hentEnheter(), grp = {};
+    for (const e of enh) { const k = `${e.produkt?.varenr} ${e.batch}`; grp[k] = (grp[k] || 0) + 1; }
+    t(kB, "Enhetene har produkt og batch fra ordren", "P-100 B2612-01 ×3, P-200 B2612-03 ×1",
+      Object.entries(grp).map(([k, v]) => `${k} ×${v}`).sort().join(", "));
+    t(kB, "Status «produsert» på alle 4", "4", enh.filter((e) => e.status === "produceret").length);
+
+    // ---------- C. Lager ----------
+    const kC = "C Lager";
+    let n = 0; for (const x of [u1, u2, u3, u4]) { await d.leggPaaLager(x); n++; }
+    t(kC, "Skann inn 4 enheter på lager", "4 ok", `${n} ok`);
+    t(kC, "Status «på lager» på alle 4", "4", (await d.hentEnheter()).filter((e) => e.status === "paa_lager").length);
+    const l = await d.leggPaaLager(u1);
+    t(kC, "Samme enhet igjen – godtas som «allerede på lager»", "true / true", `true / ${l.alleredePaaLager}`);
+    t(kC, "Avvis: ukjent enhet", "Ukjent enhet – ikke produsert", await avvisning(() => d.leggPaaLager(u9)));
+
+    // ---------- D. Plukk ----------
+    const kD = "D Plukk";
+    t(kD, "Avvis: sende før ordren er plukket", "Ordren må være ferdig plukket før sending (status: åpen)", await avvisning(() => d.sendOrdre(ko1, "FR-0")));
+    let pk = await d.plukkEnhet(ko1, u1);
+    t(kD, "KO-5001 plukk P-100 nr. 1", "true / mangler 2", `true / mangler ${pk.mangler}`);
+    pk = await d.plukkEnhet(ko1, u2);
+    t(kD, "KO-5001 plukk P-100 nr. 2", "true / mangler 1", `true / mangler ${pk.mangler}`);
+    t(kD, "Avvis: samme enhet en gang til", "Allerede plukket til KO-5001", await avvisning(() => d.plukkEnhet(ko1, u1)));
+    t(kD, "Avvis: tredje P-100 (ordren vil ha 2)", "Det er allerede plukket nok av dette produktet", await avvisning(() => d.plukkEnhet(ko1, u3)));
+    t(kD, "Avvis: P-100 på KO-5002 (som vil ha P-110)", "Produktet er ikke på ordren", await avvisning(() => d.plukkEnhet(ko2, u3)));
+    pk = await d.plukkEnhet(ko1, u4);
+    t(kD, "KO-5001 plukk P-200 – ordren ferdig plukket", "true / mangler 0 / plukket", `true / mangler ${pk.mangler} / ${await koStatus("KO-5001")}`);
+    t(kD, "Avvis: enhet plukket til en annen ordre", "Allerede plukket til en annen ordre (KO-5001)", await avvisning(() => d.plukkEnhet(ko2, u2)));
+    await d.angrePlukk(u2);
+    t(kD, "Angre plukk: enheten tilbake på lager, ordren åpen igjen", "true / på lager / åpen", `true / ${await status(u2)} / ${await koStatus("KO-5001")}`);
+    t(kD, "Avvis: angre på enhet som ikke er plukket", "Enheten er ikke plukket", await avvisning(() => d.angrePlukk(u2)));
+    await d.plukkEnhet(ko1, u2);
+    t(kD, "Plukk på nytt – ordren ferdig plukket igjen", "true / plukket", `true / ${await koStatus("KO-5001")}`);
+
+    // ---------- E. Sending ----------
+    const kE = "E Sending";
+    const sendt = await d.sendOrdre(ko1, " FR-1 "), fs1 = sendt.forsendelseId;
+    t(kE, "Send KO-5001 med fraktnr FR-1", "true / 3 enheter", `true / ${sendt.antallEnheter} enheter`);
+    t(kE, "Kundeordre og enheter har status sendt", "sendt / 3 sendt",
+      `${await koStatus("KO-5001")} / ${(await d.hentEnheter()).filter((e) => e.status === "sendt").length} sendt`);
+    const fs = (await d.hentForsendelser()).find((f) => f.id === fs1);
+    t(kE, "Forsendelsen: fraktnr (renset) og kunde", "FR-1 / Test AS", fs ? `${fs.fraktnr} / ${fs.kundenavn}` : "(tom)");
+    const iFs = (await d.hentEnheter()).filter((e) => e.forsendelseId === fs1).map((e) => e.uid).sort();
+    t(kE, "Følgeseddel: brikke-ID-ene i forsendelsen", `${u1}, ${u2}, ${u4}`, iFs.join(", "));
+    t(kE, "Avvis: sende samme ordre to ganger", "Ordren må være ferdig plukket før sending (status: sendt)", await avvisning(() => d.sendOrdre(ko1, "FR-2")));
+
+    // ---------- F. Eksport (som oversikten) ----------
+    const kF = "F Eksport";
+    const faktura = async () => {
+      const ant = {}, pris = {}; let sum = 0;
+      for (const e of (await d.hentEnheter()).filter((e) => e.forsendelseId === fs1)) {
+        const v = e.produkt?.varenr ?? "?"; ant[v] = (ant[v] || 0) + 1; pris[v] = e.produkt?.pris; sum += e.produkt?.pris ?? 0; }
+      return [Object.keys(ant).sort().map((k) => `${k} ${ant[k]} × ${kr_(pris[k])}`).join(", "), kr_(sum)];
+    };
+    const [fl, fsum] = await faktura();
+    t(kF, "Fakturagrunnlag: linjer", "P-100 2 × 540.00, P-200 1 × 1250.50", fl);
+    t(kF, "Fakturagrunnlag: beløp i alt", "2330.50", fsum);
+    await d.merkForsendelserEksportert((await d.hentForsendelser()).filter((f) => f.eksportert == null).map((f) => f.id));
+    t(kF, "Forsendelser markert som eksportert", "0 ikke eksportert", `${(await d.hentForsendelser()).filter((f) => f.eksportert == null).length} ikke eksportert`);
+    const klar = (await d.hentProduksjonsordrer()).filter((o) => o.status === "faerdig" && o.eksportert == null).sort((a, b) => a.ordrenr.localeCompare(b.ordrenr));
+    t(kF, "Ferdigmelding: ferdige ordrer klar til eksport", "PO-1001, PO-1003", klar.map((o) => o.ordrenr).join(", "));
+    await d.merkFerdigmeldingEksportert(klar.map((o) => o.id));
+    t(kF, "Ferdigmelding markert – ingen igjen", "0", (await d.hentProduksjonsordrer()).filter((o) => o.status === "faerdig" && o.eksportert == null).length);
+
+    // ---------- G. Kundesiden (ekte anonym bruger) ----------
+    const kG = "G Kundeside";
+    t(kG, "Anonym: ingen direkte lesing av tabeller", "avvist", (await d.anonymKanLeseTabeller()) ? "kan lese" : "avvist");
+    let ks = await d.slaaOppEnhet(u1, nettleser);
+    t(kG, "Anonym: oppslag sendt enhet – ekte, solgt, ikke registrert", "true / P-100 / true / false", `${ks.funnet} / ${ks.varenr} / ${ks.solgt} / ${ks.registrert}`);
+    const reg = await avvisning(() => d.registrerGarantiSomKunde(u1, "Selvtest Kunde", "selvtest@example.com", "Gravemaskin 7"));
+    if (reg === "For mange registreringer – prøv igjen senere") {
+      t(kG, "Registrer garanti (OBS: grensen 30/time er nådd – ikke en systemfeil)", "true", "grense nådd");
+    } else {
+      const r1 = await d.hentRegistrering(u1); let forvSlut = "(ingen registrering)";
+      if (r1?.garantiStart) { const [y, m, dd] = r1.garantiStart.slice(0, 10).split("-").map(Number);
+        forvSlut = `${y + 1}-${to(m)}-${to(m === 2 && dd === 29 ? 28 : dd)}`; }
+      t(kG, "Anonym: registrer garanti – 12 måneder", `true / ${forvSlut}`, `${reg === "(ikke avvist)"} / ${r1?.garantiSlutt}`);
+    }
+    ks = await d.slaaOppEnhet(u1, nettleser);
+    t(kG, "Oppslag etter registrering: garanti aktiv, navn forkortet", "true / true / S… / Gravemaskin 7", `${ks.registrert} / ${ks.garantiAktiv} / ${ks.kunde} / ${ks.plassering}`);
+    t(kG, "Avvis: registrere samme enhet to ganger", "Produktet er allerede registrert (status: registrert)",
+      await avvisning(() => d.registrerGarantiSomKunde(u1, "Annen Kunde", null, null)));
+    ks = await d.slaaOppEnhet(u3, nettleser);
+    t(kG, "Enhet på lager: ekte, men ikke solgt ennå", "true / false / paa_lager", `${ks.funnet} / ${ks.solgt} / ${ks.status}`);
+    t(kG, "Avvis: registrere enhet som ikke er solgt", "Produktet er ikke registrert som solgt fra produsent – kontakt forhandler",
+      await avvisning(() => d.registrerGarantiSomKunde(u3, "Selvtest Kunde", null, null)));
+    ks = await d.slaaOppEnhet(u9, nettleser);
+    t(kG, "Ukjent brikke: ikke funnet", "false", `${ks.funnet}`);
+    t(kG, "Avvis: ugyldig e-postadresse", "Ugyldig e-postadresse", await avvisning(() => d.registrerGarantiSomKunde(u2, "Selvtest", "ikke-en-epost", null)));
+    t(kG, "Avvis: navn mangler", "Navn mangler (maks. 100 tegn)", await avvisning(() => d.registrerGarantiSomKunde(u2, "  ", null, null)));
+
+    // ---------- H. Service (som appen) ----------
+    const kH = "H Service";
+    t(kH, "Avvis: skift ut med samme enhet", "Det er den samme enheten – skann den NYE", await avvisning(() => d.skiftUtEnhet(u1, u1)));
+    const ut = await d.skiftUtEnhet(u1, u3);
+    t(kH, "Skift ut registrert enhet med enhet fra lager", "true / Selvtest Kunde", `true / ${ut.kunde}`);
+    t(kH, "Gammel enhet utskiftet, ny registrert", "utskiftet / registrert", `${await status(u1)} / ${await status(u3)}`);
+    const r3 = await d.hentRegistrering(u3), r1b = await d.hentRegistrering(u1);
+    t(kH, "Ny enhet overtar kunde, plassering og garantitid", `Selvtest Kunde / Gravemaskin 7 / ${v_(r1b?.garantiSlutt)}`,
+      r3 ? `${r3.kundeNavn} / ${r3.plassering} / ${r3.garantiSlutt}` : "(tom)");
+    t(kH, "Ny enhet fra lager får hendelse «utlevert»", "1", (await d.hentHendelser(u3)).filter((h) => h.type === "udleveret").length);
+    ks = await d.slaaOppEnhet(u1, nettleser);
+    t(kH, "Kundesiden: gammel enhet har ikke lenger aktiv garanti", "udskiftet / false", `${ks.status} / ${ks.garantiAktiv}`);
+    t(kH, "Avvis: skifte ut en enhet som allerede er utskiftet", "Den gamle enheten er allerede utskiftet", await avvisning(() => d.skiftUtEnhet(u1, u2)));
+    await d.lagreNotat(u3, "Selvtest: notat");
+    await d.registrerBestilling(u3, "1 × P-100 Slitedel standard – Selvtest Kunde");
+    await d.kasserEnhet(u2, "Selvtest: kassert");
+    const alleH = await d.hentSisteHendelser(), typ = (x) => alleH.filter((h) => h.type === x).length;
+    t(kH, "Notat, Bestill ny og Kasser registrert som hendelser", "note 1 / bestilt 1 / kasseret 1",
+      `note ${alleH.filter((h) => h.type === "note" && h.tekst === "Selvtest: notat").length} / bestilt ${typ("bestilt")} / kasseret ${typ("kasseret")}`);
+    t(kH, "Kassert enhet har status kassert", "kassert", await status(u2));
+    t(kH, "Avvis: garanti på kassert enhet", "Produktet er allerede registrert (status: kassert)", await avvisning(() => d.registrerGarantiSomKunde(u2, "Selvtest Kunde", null, null)));
+
+    // ---------- I. Historikk ----------
+    const kI = "I Historikk";
+    t(kI, "Hendelsesforløp for enhet 1", "produceret, paa_lager, plukket, sendt, scannet, registreret, udskiftet", await hendelser(u1));
+    t(kI, "Hendelsesforløp for erstatningsenheten", "produceret, paa_lager, scannet, udleveret, registreret, note, bestilt", await hendelser(u3));
+    t(kI, "Alle hendelser har brukeren som eier", "0", await d.antallFremmedeRader());
+    const pr = {}; for (const x of await d.hentEnheter()) pr[n_(x.status)] = (pr[n_(x.status)] || 0) + 1;
+    t(kI, "Enheter pr. status", "kassert 1, registrert 1, sendt 1, utskiftet 1", Object.keys(pr).sort().map((k) => `${k} ${pr[k]}`).join(", "));
+
+    // ---------- J. Import (samme indhold som eksempelfilene) ----------
+    const kJ = "J Import";
+    const varer = [
+      { varenr:"P-120", navn:"Slitedel smal", kategori:"Slitedel", pris:"610,00", aktiv:"1" },
+      { varenr:"P-400", navn:"Slitedel ekstra lang", kategori:"Slitedel", pris:"820,00", aktiv:"1" },
+      { varenr:"P-100", navn:"Slitedel standard", kategori:"Slitedel", pris:"560,00", aktiv:"1" }];
+    let ir = await d.importer("produkter", varer, true, "selvtest_1_varer_nye.csv");
+    t(kJ, "1_varer_nye – prøve: 2 nye, 1 oppdateres, intet lagret", "2 / 1 / 0 feil / false / 4 produkter",
+      `${ir.nye} / ${ir.oppdatert} / ${ir.feil.length} feil / ${ir.lagret} / ${(await d.hentProdukter()).length} produkter`);
+    ir = await d.importer("produkter", varer, false, "selvtest_1_varer_nye.csv");
+    const prod = await d.hentProdukter();
+    t(kJ, "1_varer_nye – lagret: 6 produkter, P-100 ny pris (desimalkomma)", "true / 6 / 560.00",
+      `${ir.lagret} / ${prod.length} / ${kr_(prod.find((x) => x.varenr === "P-100").pris)}`);
+    t(kJ, "Kjent begrensning: fakturagrunnlag regnes med dagens pris (560 i stedet for 540)", "2370.50", (await faktura())[1]);
+    const po45 = [
+      { ordrenr:"PO-1004", varenr:"P-120", antall:"2", batch:"B2612-04", leveringsdato:"2026-12-15" },
+      { ordrenr:"PO-1005", varenr:"P-400", antall:"1", batch:"B2612-05", leveringsdato:"2026-12-17" }];
+    ir = await d.importer("produksjonsordrer", po45, false, "selvtest_2_produksjonsordrer_nye.csv");
+    t(kJ, "2_produksjonsordrer_nye: 2 nye", "2 / 0 / 0 feil", `${ir.nye} / ${ir.hoppetOver} / ${ir.feil.length} feil`);
+    ir = await d.importer("produksjonsordrer", po45, false, "selvtest_2_produksjonsordrer_nye.csv");
+    t(kJ, "Samme fil igjen: kjente ordrer hoppes over (ingen dubletter)", "0 / 2 / 5 ordrer",
+      `${ir.nye} / ${ir.hoppetOver} / ${(await d.hentProduksjonsordrer()).length} ordrer`);
+    ir = await d.importer("kundeordrer", [
+      { ordrenr:"KO-5003", kundenr:"K-30", kundenavn:"Vest Anlegg AS", varenr:"P-120", antall:"2", leveringsdato:"2026-12-20" },
+      { ordrenr:"KO-5003", kundenr:"K-30", kundenavn:"Vest Anlegg AS", varenr:"P-400", antall:"1", leveringsdato:"2026-12-20" }], false, "selvtest_3_kundeordrer_nye.csv");
+    const ko3 = (await d.hentKundeordrer()).find((x) => x.ordrenr === "KO-5003");
+    const koLinjer = ko3 ? ko3.linjer.map((x) => `${x.produkt?.varenr} ×${x.antall}`).sort().join(", ") : "(tom)";
+    t(kJ, "3_kundeordrer_nye: 1 ordre med 2 linjer", "1 / 2 / Vest Anlegg AS / P-120 ×2, P-400 ×1", `${ir.nye} / ${ir.linjer} / ${ko3?.kundenavn} / ${koLinjer}`);
+    ir = await d.importer("produkter", [
+      { varenr:"P-500", navn:"Slitedel kort", kategori:"Slitedel", pris:"480,00", aktiv:"1" },
+      { varenr:"", navn:"Mangler varenr", kategori:"Slitedel", pris:"100,00", aktiv:"1" },
+      { varenr:"P-510", navn:"Feil pris", kategori:"Slitedel", pris:"abc", aktiv:"1" },
+      { varenr:"P-300", navn:"Låsesett", kategori:"Tilbehør", pris:"85,00", aktiv:"0" }], false, "selvtest_4_varer_med_feil.csv");
+    t(kJ, "4_varer_med_feil: 1 ny, 1 oppdateres, 2 feil", "1 / 1 / 2 feil", `${ir.nye} / ${ir.oppdatert} / ${ir.feil.length} feil`);
+    t(kJ, "Feilmeldinger med linjenummer", "linje 2: Varenr og navn må fylles ut | linje 3: Ugyldig pris: abc", ir.feil.map((f) => `linje ${f.linje}: ${f.tekst}`).join(" | "));
+    t(kJ, "P-300 er deaktivert (Aktiv=0)", "false", `${(await d.hentProdukter()).find((x) => x.varenr === "P-300").aktiv}`);
+    ir = await d.importer("produksjonsordrer", [
+      { ordrenr:"PO-1006", varenr:"P-300", antall:"1" },
+      { ordrenr:"PO-1007", varenr:"P-100", antall:"0" },
+      { ordrenr:"PO-1008", varenr:"P-100", antall:"1", leveringsdato:"15.12.2026" }], true);
+    t(kJ, "Avvis i prod.ordrer: inaktivt varenr, antall 0, feil datoformat",
+      "Ukjent eller inaktivt varenr: P-300 | Ugyldig antall | Ugyldig dato (bruk ÅÅÅÅ-MM-DD)", ir.feil.map((f) => f.tekst).join(" | "));
+    t(kJ, "Importlogg: 5 lagrede importer (prøver logges ikke)", "5", (await d.hentImportlogg()).length);
+  }
+
+  async function koerSelvtest() {
+    if (stKoerer) return;
+    if (!(await spoerg("Start selvtest?", `Dine DigJim NFC-data (${datalag.innloggetEpost()}) – produkter, ordrer, enheter, hendelser, importlogg – nullstilles til startdata før testen.\n\nAndre brukeres data berøres ikke.`, "Nullstill og start"))) return;
+    stKoerer = true; stRes = []; stStart = Date.now(); $("stLogg").replaceChildren(); $("stSlut").textContent = "";
+    $("stStart").disabled = true; $("stKopier").disabled = true; $("stStatus").className = "stor";
+    try { await selvtest(); }
+    catch (e) { stT("Stopp", "Uventet feil – testen ble avbrutt her", "(ingen feil)", (e && e.message) || String(e)); }
+    if ($("stEtter").checked) {
+      try { await datalag.nullstillDemo(); stTekstSlut = "Dataene er nullstilt til startdata igjen."; }
+      catch (e) { stTekstSlut = "Nullstilling feilet: " + e.message; }
+    } else stTekstSlut = "Testdataene er beholdt – se dem i appen og i oversikten. Nullstill med en ny test.";
+    const ok = stRes.filter((x) => x.ok).length, sek = ((Date.now() - stStart) / 1000).toFixed(1);
+    $("stStatus").textContent = `${ok} av ${stRes.length} trinn bestått · ${sek} s`;
+    $("stStatus").className = "stor " + (ok === stRes.length ? "ok" : "feil");
+    $("stSlut").textContent = stTekstSlut;
+    datalag.loggAdminhandling("selvtest", `${ok}/${stRes.length} bestått, ${sek} s`);
+    stKoerer = false; $("stStart").disabled = false; $("stStart").textContent = "Kjør igjen"; $("stKopier").disabled = false;
+  }
+  function selvtestTekst() {
+    const ok = stRes.filter((x) => x.ok).length, d = new Date();
+    const linjer = [`DigJim NFC – selvtest ${SELVTEST_VERSION} (admin-side) · ${tid(d)}`,
+      `${ok} av ${stRes.length} trinn bestått · ${((Date.now() - stStart) / 1000).toFixed(1)} s`, stTekstSlut, ""];
+    stRes.forEach((x, i) => { linjer.push(`${String(i + 1).padStart(2)}  ${x.ok ? "OK  " : "FEIL"}  ${x.omr} · ${x.trinn}`);
+      if (!x.ok) linjer.push(`          forventet: ${x.forv}`, `          faktisk:   ${x.fakt}`); });
+    return linjer.join("\n");
+  }
+  $("stStart").addEventListener("click", koerSelvtest);
+  $("stKopier").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(selvtestTekst()); $("stSlut").textContent = stTekstSlut + "  ·  Resultatet er kopiert."; }
+    catch (_) { lagreFil(`selvtest_${stempel()}.txt`, selvtestTekst(), "text/plain;charset=utf-8"); }
+  });
+
+  if (datalag.gjenopprettInnlogging()) visApp();
+</script>
+</body>
+</html>

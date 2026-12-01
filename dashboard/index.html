@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DigJim NFC – oversikt</title>
-<!-- DigJim NFC – oversikt (web), version 261130f (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
+<!-- DigJim NFC – oversikt (web), version 261201b (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
 <style>
   :root { --bg:#f4f3ef; --kort:#fff; --tekst:#1f1d1a; --svag:#6b665d; --linje:#e2ded6; --aksent:#d9822b; --aksent-mork:#8a5216;
           --bla:#1565c0; --gron:#2e7d32; --graa:#757575; --rod:#c62828; --lilla:#6a1b9a; --tyrkis:#00838f; --gul:#fff3c4; }
@@ -12,15 +12,12 @@
   body { margin:0; background:var(--bg); color:var(--tekst); font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
   header { background:#2b2722; color:#fff; padding:10px 18px; display:flex; align-items:center; gap:14px; }
   header h1 { font-size:18px; margin:0; font-weight:600; }
-  #mStat th.h, #mAkt th.h { text-align:right; }
-  header .ver { color:#cfc8bd; font-size:12px; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:manipulation; }
-  /* Telefon: header brydes, mindre luft, statistikvinduer kan scrolles sidelæns */
+  header .ver { color:#cfc8bd; font-size:12px; }
+  /* Telefon: header brydes, mindre luft */
   @media (max-width: 700px) {
     header { flex-wrap:wrap; gap:4px 10px; padding:8px 12px; } header h1 { font-size:16px; } header .bruger { margin-left:0; width:100%; }
     main { padding:10px 8px; }
     .modal { padding:6px; align-items:flex-start; } .modal .kort { padding:12px 10px; max-height:94vh; }
-    #mStat table, #mAkt table { font-size:12px; } #mStat th, #mAkt th { white-space:normal; }
-    #mStat td, #mStat th, #mAkt td, #mAkt th { padding:4px 6px; }
   }
   header .bruger { margin-left:auto; font-size:13px; color:#cfc8bd; }
   main { padding:14px 18px 18px; max-width:1500px; margin:0 auto; }
@@ -79,7 +76,7 @@
 </head>
 <body>
 <header>
-  <h1>DigJim NFC – oversikt</h1><span class="ver" id="ver">v261130f · ordreflyt med ERP</span>
+  <h1>DigJim NFC – oversikt</h1><span class="ver" id="ver">v261201b · ordreflyt med ERP</span>
   <span class="bruger" id="bruger"></span>
 </header>
 
@@ -212,34 +209,10 @@
   <div class="knapper"><button id="dLuk" class="primaer">Lukk</button></div>
 </div></div>
 
-<!-- Brukerstatistikk (skjult: dobbeltklikk på versjonsnummeret – kun Leif) -->
-<div id="mStat" class="modal skjult"><div class="kort" style="width:min(1200px,100%)">
-  <h2>Brukerstatistikk</h2>
-  <div class="hjaelp">Én linje pr. bruker. «Hendelser» = brukerens egne handlinger og bruk (app, oversikt, ERP – også åpnet, oppslag og eksport). «Kundesiden» = anonyme skanninger og registreringer på brukerens brikker. Selvtestens test-brikker (7E:57…) er ikke med. «Sist innlogget» = siste innlogging med passord (ikke når appen/oversikten husker innloggingen). Aktiviteten hentes fra aktivitetsloggen (3 måneder) og overlever nullstilling. <b>Klikk på en bruker</b> for aktivitet pr. dag.</div>
-  <div style="overflow:auto;margin-top:10px"><table>
-    <thead><tr><th>Bruker</th><th>Opprettet</th><th>Sist innlogget</th><th>Siste aktivitet</th><th class="h">Enheter</th><th class="h">Prod.-<br>ordrer</th><th class="h">Kunde-<br>ordrer</th><th class="h">Hendelser<br>7 d</th><th class="h">Hendelser<br>30 d</th><th class="h">Kundesiden<br>30 d</th></tr></thead>
-    <tbody id="tbStat"></tbody><tfoot id="tfStat"></tfoot></table></div>
-  <div id="sTid" class="hjaelp"></div>
-  <div class="knapper"><button id="sOppdater">Oppdater</button><button id="sLuk" class="primaer">Lukk</button></div>
-</div></div>
-
-<!-- Brukeraktivitet pr. dag (skjult – åpnes fra brukerstatistikk) -->
-<div id="mAkt" class="modal skjult"><div class="kort" style="width:min(1200px,100%)">
-  <h2 id="aTitel">Aktivitet</h2>
-  <div class="hjaelp">Antall pr. dag og type. «Kunder» = anonyme på kundesiden (brukerens brikker). Bare typer med aktivitet i perioden vises.</div>
-  <div style="display:flex;gap:10px;align-items:center;margin-top:8px">
-    <label>Periode <select id="aDager"><option value="7">7 dager</option><option value="30" selected>30 dager</option><option value="90">90 dager</option></select></label>
-    <span id="aTid" class="hjaelp"></span>
-  </div>
-  <div style="overflow:auto;margin-top:8px;max-height:60vh"><table style="width:auto;min-width:50%">
-    <thead id="thAkt"></thead><tbody id="tbAkt"></tbody><tfoot id="tfAkt"></tfoot></table></div>
-  <div class="knapper"><button id="aCsv">Lagre CSV</button><button id="aLuk" class="primaer">Lukk</button></div>
-</div></div>
-
-<script src="../data.js?v=261130d"></script>
+<script src="../data.js?v=261201b"></script>
 <script>
   // Alle datakald går gennem datalaget ../data.js (window.datalag)
-  const VERSION = "261130f";
+  const VERSION = "261201b";
   const KUNDESIDE = "https://digjim-as.github.io/id/";
   const $ = (id) => document.getElementById(id);
   const STATUS_TEKST = { produceret:"produsert", paa_lager:"på lager", plukket:"plukket", sendt:"sendt", leveret:"levert",
@@ -580,88 +553,6 @@
     $("mDet").classList.remove("skjult");
   }
   $("dLuk").addEventListener("click", () => $("mDet").classList.add("skjult"));
-
-  // ---------- brukerstatistikk (skjult – kun Leif) ----------
-  async function visStatistikk() {
-    const tb = $("tbStat"), tf = $("tfStat"); tb.replaceChildren(); tf.replaceChildren();
-    $("sTid").textContent = "Henter …"; $("mStat").classList.remove("skjult");
-    try {
-      const r = await datalag.hentBrugerstatistikk(), sum = { enheter:0, produksjonsordrer:0, kundeordrer:0, hendelser7:0, hendelser30:0, kundeside30:0 };
-      for (const b of r) {
-        const tr = document.createElement("tr");
-        celle(tr, b.epost); celle(tr, tid(b.opprettet).slice(0, 10)); celle(tr, tid(b.sistInnlogget)); celle(tr, tid(b.sisteAktivitet));
-        for (const k of Object.keys(sum)) { celle(tr, b[k], "tal"); sum[k] += Number(b[k]) || 0; }
-        tr.style.cursor = "pointer"; tr.title = "Vis aktivitet pr. dag"; tr.addEventListener("click", () => visAktivitet(b.epost));
-        tb.append(tr);
-      }
-      const tr = document.createElement("tr"); tr.style.fontWeight = "700";
-      celle(tr, `Sum (${r.length} brukere)`); celle(tr, ""); celle(tr, ""); celle(tr, "");
-      for (const k of Object.keys(sum)) celle(tr, sum[k], "tal");
-      tf.append(tr);
-      $("sTid").textContent = "Hentet " + new Date().toLocaleString("nb-NO");
-      log(`Brukerstatistikk: ${r.length} brukere`, "info");
-    } catch (e) { $("sTid").textContent = e.message; log("Brukerstatistikk: " + e.message, "fejl"); }
-  }
-  // Åbnes med dobbeltklik (pc) eller langt tryk (telefon) på versionsnummeret – kun Leif
-  const aabnStatistikk = () => { if (datalag.erInnlogget() && datalag.kanSeStatistikk()) visStatistikk(); };
-  $("ver").addEventListener("dblclick", aabnStatistikk);
-  let langtTryk = null;
-  const stopTryk = () => { clearTimeout(langtTryk); langtTryk = null; };
-  $("ver").addEventListener("pointerdown", () => { stopTryk(); langtTryk = setTimeout(() => { langtTryk = null; aabnStatistikk(); }, 700); });
-  for (const h of ["pointerup", "pointerleave", "pointercancel", "pointermove"]) $("ver").addEventListener(h, (e) => {
-    if (h === "pointermove" && Math.abs(e.movementX) + Math.abs(e.movementY) < 6) return; stopTryk(); });
-  $("ver").addEventListener("contextmenu", (e) => e.preventDefault());
-  $("sOppdater").addEventListener("click", visStatistikk);
-
-  // ---------- aktivitet pr. bruger pr. dag og type ----------
-  const AKT_BRUKER = [["Produsert",["produceret","produktion_rettet"]],["På lager",["paa_lager"]],["Plukket",["plukket"]],["Angret",["pluk_fortrudt"]],
-    ["Sendt",["sendt"]],["Service",["scannet"]],["Utlevert",["udleveret"]],["Utskiftet",["udskiftet"]],["Kassert",["kasseret"]],
-    ["Notat",["note"]],["Bestilt",["bestilt"]],["Garanti (app)",["registreret"]],["Import",["import_"]],
-    ["App åpnet (telefon)",["app_aapnet"]],["App åpnet (web)",["webapp_aapnet"]],["Oppslag (app)",["app_oppslag"]],["Oversikt åpnet",["dashboard_aapnet"]],
-    ["Eksport",["eksport_"]],["Følgeseddel",["foelgeseddel"]],["Nullstilt",["nullstilt"]]];
-  const AKT_KUNDE = [["Kunder: skanning",["scannet"]],["Kunder: garanti",["registreret"]]];
-  function aktKolonne(r) {
-    const liste = r.kilde === "web" ? AKT_KUNDE : AKT_BRUKER;
-    for (const [navn, typer] of liste) if (typer.some((t) => t.endsWith("_") ? r.type.startsWith(t) : r.type === t)) return navn;
-    return (r.kilde === "web" ? "Kunder: " : "") + r.type;
-  }
-  let aktEpost = null, aktTabell = null;
-  async function visAktivitet(epost) {
-    aktEpost = epost; $("aTitel").textContent = "Aktivitet – " + epost;
-    $("thAkt").replaceChildren(); $("tbAkt").replaceChildren(); $("tfAkt").replaceChildren();
-    $("aTid").textContent = "Henter …"; $("mAkt").classList.remove("skjult");
-    const dager = Number($("aDager").value);
-    try {
-      const rader = await datalag.hentBrukeraktivitet(epost, dager);
-      const pr = {}, brukt = new Set();
-      for (const r of rader) { const k = aktKolonne(r); brukt.add(k); (pr[r.dato] = pr[r.dato] || {})[k] = (pr[r.dato][k] || 0) + r.antall; }
-      const orden = [...AKT_BRUKER, ...AKT_KUNDE].map((x) => x[0]);
-      const kol = [...orden.filter((k) => brukt.has(k)), ...[...brukt].filter((k) => !orden.includes(k)).sort()];
-      const to = (n) => String(n).padStart(2, "0"), ukedag = ["søn","man","tir","ons","tor","fre","lør"];
-      const dagliste = [];
-      for (let i = 0; i < dager; i++) { const d = new Date(); d.setDate(d.getDate() - i);
-        dagliste.push([`${d.getFullYear()}-${to(d.getMonth()+1)}-${to(d.getDate())}`, `${to(d.getDate())}.${to(d.getMonth()+1)} ${ukedag[d.getDay()]}`]); }
-      const iAlt = (o) => kol.filter((k) => k !== "Nullstilt").reduce((s, k) => s + (o[k] || 0), 0);
-      const htr = document.createElement("tr");
-      for (const t of ["Dato", ...kol, "I alt"]) { const th = document.createElement("th"); th.textContent = t; if (t !== "Dato") th.style.textAlign = "right"; htr.append(th); }
-      $("thAkt").append(htr);
-      const sum = {}; aktTabell = [["Dato", ...kol, "I alt"]];
-      for (const [dato, vis] of dagliste) {
-        const o = pr[dato] || {}, tr = document.createElement("tr"); celle(tr, vis);
-        for (const k of kol) { const td = celle(tr, o[k] || 0, "tal"); if (!o[k]) td.style.color = "var(--svag)"; sum[k] = (sum[k] || 0) + (o[k] || 0); }
-        const t = celle(tr, iAlt(o), "tal"); t.style.fontWeight = "700"; $("tbAkt").append(tr);
-        aktTabell.push([dato, ...kol.map((k) => o[k] || 0), iAlt(o)]);
-      }
-      const ftr = document.createElement("tr"); ftr.style.fontWeight = "700"; celle(ftr, `Sum ${dager} dager`);
-      for (const k of kol) celle(ftr, sum[k] || 0, "tal"); celle(ftr, iAlt(sum), "tal"); $("tfAkt").append(ftr);
-      aktTabell.push(["Sum", ...kol.map((k) => sum[k] || 0), iAlt(sum)]);
-      $("aTid").textContent = kol.length ? "Hentet " + new Date().toLocaleString("nb-NO") : "Ingen aktivitet i perioden";
-    } catch (e) { $("aTid").textContent = e.message; log("Brukeraktivitet: " + e.message, "fejl"); }
-  }
-  $("aDager").addEventListener("change", () => aktEpost && visAktivitet(aktEpost));
-  $("aCsv").addEventListener("click", () => { if (aktTabell) hentFil(`aktivitet_${aktEpost.split("@")[0]}_${stempel()}.csv`, aktTabell); });
-  $("aLuk").addEventListener("click", () => $("mAkt").classList.add("skjult"));
-  $("sLuk").addEventListener("click", () => $("mStat").classList.add("skjult"));
 
   // ---------- faner, auto ----------
   $("faner").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>DigJim NFC – admin</title>
-<!-- DigJim NFC – admin (web), version 261201b. Kun for administratorer (tabel d3_admin i databasen).
+<!-- DigJim NFC – admin (web), version 261201f. Kun for administratorer (tabel d3_admin i databasen).
      Ikke linket fra andre sider. Alle datakald via ../data.js. Databasen afviser alle andre end admin.
      Faner: Brukere (statistikk, aktivitet, nullstill, eksport) · Brikker (finn brikke, mistenkelige)
      · NFC (Web NFC – kun Chrome på Android) · System (status, adminlogg) · Selvtest (73 trinn). Norsk. -->
@@ -25,7 +25,8 @@
   button { padding:6px 14px; border:1px solid #c9c3b8; background:#fff; border-radius:6px; cursor:pointer; }
   button:hover:not(:disabled) { background:#f7f3ec; }
   button:disabled { opacity:.5; cursor:default; }
-  button.primaer { background:var(--aksent); border-color:var(--aksent); color:#fff; font-weight:600; }
+  button.primaer, button.primaer:hover:not(:disabled) { background:var(--aksent); border-color:var(--aksent); color:#fff; font-weight:600; }
+  button.fare:hover:not(:disabled) { background:var(--rod); }
   button.fare { background:var(--rod); border-color:var(--rod); color:#fff; font-weight:600; }
   input[type=text], input[type=email], input[type=password], input[type=number] { padding:7px 10px; border:1px solid #c9c3b8; border-radius:6px; }
   input[type=email], input[type=password] { width:100%; }
@@ -60,6 +61,12 @@
   .tal-stor { display:flex; gap:12px; flex-wrap:wrap; margin:6px 0 12px; }
   .tal-stor div { border:1px solid var(--linje); border-radius:8px; padding:8px 14px; min-width:120px; }
   .tal-stor b { display:block; font-size:22px; } .tal-stor span { color:var(--svag); font-size:12px; }
+  .nfcbar { display:flex; align-items:center; gap:10px; margin:10px 0; padding:12px 14px; border-radius:10px; font-weight:700; font-size:16px; color:#fff; }
+  .nfcbar button { margin-left:auto; background:#fff; color:#222; font-weight:600; white-space:nowrap; }
+  .nfcbar .prik { width:14px; height:14px; border-radius:50%; background:#fff; flex:none; }
+  .nfcbar.aktiv { background:var(--gron); } .nfcbar.aktiv .prik { animation:puls 1.2s infinite; }
+  .nfcbar.travl { background:#1565c0; } .nfcbar.starter { background:#8d8478; } .nfcbar.stoppet { background:var(--rod); }
+  @keyframes puls { 0%,100% { opacity:1; } 50% { opacity:.25; } }
   #nfcBrikke { border:2px solid var(--linje); border-radius:10px; padding:12px 14px; margin:10px 0; }
   #nfcBrikke.beskyttet { border-color:var(--aksent); background:#fff8ef; }
   #nfcLogg, #stLogg { font:12px/1.55 ui-monospace,Consolas,monospace; max-height:40vh; overflow:auto; border:1px solid var(--linje); border-radius:6px; padding:6px 10px; }
@@ -80,7 +87,7 @@
 </head>
 <body>
 <header>
-  <h1>DigJim NFC – admin</h1><span class="ver" id="ver">v261201b</span>
+  <h1>DigJim NFC – admin</h1><span class="ver" id="ver">v261201f</span>
   <span class="bruger"><span id="bruger"></span><button id="logud" class="skjult">Logg ut</button></span>
 </header>
 
@@ -149,7 +156,7 @@
       <div id="nfcIkke" class="hjaelp skjult" style="font-size:14px"><b class="feil">NFC er ikke tilgjengelig i denne nettleseren.</b><br>Web NFC virker kun i <b>Chrome på Android</b> (med NFC slått på). Åpne admin-siden der.</div>
       <div id="nfcDel">
         <div class="hjaelp">Les, tøm eller oppdater brikker. Brikkens ID endres aldri. DigJim NFC-brikker og registrerte enheter krever alltid bekreftelse. Låste brikker kan ikke endres.</div>
-        <div class="vaerktoj" style="margin-top:8px"><button id="nfcStart" class="primaer">Start NFC</button><span id="nfcStatus" class="hjaelp">Ikke startet</span></div>
+        <div id="nfcBar" class="nfcbar stoppet"><span class="prik"></span><span id="nfcBarTekst">NFC STOPPET – trykk Start NFC</span><button id="nfcStart">Start NFC</button></div>
         <label class="valg"><input type="checkbox" id="nfcAuto"><span><b>Tøm uten å spørre</b><br><span class="hjaelp">For mange brikker på rad (Demo 1/2, annet innhold). DigJim NFC-brikker spørres det alltid om.</span></span></label>
         <label class="valg"><input type="checkbox" id="nfcAutoOpp"><span><b>Oppdater gamle lenker uten å spørre</b><br><span class="hjaelp">Gamle DigJim-lenker (leifibsen.github.io/nfc/v3) skrives om til digjim-as.github.io/id.</span></span></label>
         <div id="nfcBrikke" class="skjult"></div>
@@ -199,7 +206,7 @@
 <script src="../data.js?v=261201b"></script>
 <script>
   // Alle datakald går gennem datalaget ../data.js (window.datalag). Databasen afviser alle andre end admin.
-  const VERSION = "261201b";
+  const VERSION = "261201f";
   const KUNDESIDE = "https://digjim-as.github.io/id/";
   const $ = (id) => document.getElementById(id);
   const STATUS_TEKST = { produceret:"produsert", paa_lager:"på lager", plukket:"plukket", sendt:"sendt", leveret:"levert",
@@ -248,7 +255,8 @@
   $("faner").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
     document.querySelectorAll("#faner button").forEach((x) => x.classList.toggle("aktiv", x === b));
     for (const f of ["brukere","brikker","nfc","system","selvtest"]) $("fane-" + f).classList.toggle("skjult", f !== b.dataset.fane);
-    if (b.dataset.fane === "system") hentSystem(); });
+    if (b.dataset.fane === "system") hentSystem();
+    if (b.dataset.fane === "nfc") { nfcVil = true; startNfc(); } else if (nfcLeser) stopNfc("NFC stoppet – åpne NFC-fanen igjen for å starte"); });
 
   // ===================== Brukere =====================
   let valgtEpost = null, aktTabell = null;
@@ -379,7 +387,7 @@
   if (!NFC_FINDES) { $("nfcIkke").classList.remove("skjult"); $("nfcDel").classList.add("skjult"); }
   let nfcLeser = null, nfcStop = null, nfcTravl = false, nfcKlar = null, nfcKlarOpp = null, nfcAntall = 0, nfcOpp = 0, nfcSidst = null;
   const enhetCache = {};
-  function nfcLogg(uid, tekst, ok) { const l = el("div", `${klokke()}  ${uid}  ${tekst}`, ok ? "ok" : "feil"); $("nfcLogg").prepend(l); }
+  function nfcLogg(uid, tekst, ok) { $("nfcLogg").prepend(el("div", `${klokke()}  ${uid}  ${tekst}`, ok ? "ok" : "feil")); }
   function nfcTeller() { $("nfcTeller").textContent = `Tømt: ${nfcAntall} · lenker oppdatert: ${nfcOpp}`; }
   const uidKolon = (s) => String(s || "").toUpperCase().replace(/[^0-9A-F]/g, "").replace(/(..)(?=.)/g, "$1:");
   const dekoder = new TextDecoder();
@@ -434,6 +442,7 @@
       $("qJa").onclick = () => luk(true); $("qNei").onclick = () => luk(false); });
   }
   async function nfcSkriv(b, poster, handling) {
+    nfcVis("travl", (handling === "tøm" ? "Tømmer " : "Oppdaterer ") + b.uid + " – hold brikken stille …");
     await nfcLeser.write({ records:poster }, { overwrite:true });
     if (handling === "tøm") { nfcAntall++; nfcLogg(b.uid, `Tømt (var: ${b.kategori})`, true); datalag.loggAdminhandling("nfc_toemt", `${b.uid} (${b.kategori})`); }
     else { nfcOpp++; nfcLogg(b.uid, `Lenke oppdatert til ${poster[0].data}`, true); datalag.loggAdminhandling("nfc_oppdatert", b.uid); }
@@ -444,7 +453,7 @@
     const uid = uidKolon(ev.serialNumber);
     if (!uid) { nfcLogg("?", "Brikkens ID kunne ikke leses", false); return; }
     if (nfcSidst && nfcSidst.uid === uid && Date.now() - nfcSidst.t < 1500) return;   // samme brikke lige skrevet / læst
-    nfcTravl = true;
+    nfcTravl = true; nfcVis("travl", "Leser " + uid + " …");
     try {
       const b = klassificer(uid, ev.message);
       b.enhet = await erEnhet(uid); b.beskyttet = b.kategori.startsWith("DigJim NFC") || !!b.enhet;
@@ -456,19 +465,48 @@
       visBrikke(b);
     } catch (e) {
       nfcLogg(uid, (e && e.name === "NotAllowedError") ? "Ikke tillatt – brikken er låst eller tillatelse mangler" : (e && e.message) || String(e), false);
-    } finally { nfcSidst = { uid, t:Date.now() }; nfcTravl = false; }
+    } finally { nfcSidst = { uid, t:Date.now() }; nfcTravl = false; if (nfcLeser) nfcVis("aktiv", "NFC AKTIV – hold en brikke mot telefonen"); }
   }
-  $("nfcStart").addEventListener("click", async () => {
-    if (nfcLeser) { stopNfc(); return; }
+  // NFC startes automatisk når NFC-fanen åbnes (trykket på fanen tæller som brugerhandling) og stoppes
+  // når fanen forlades. Statuslinjen viser altid tydeligt om siden lytter. Skærmen holdes tændt imens.
+  let nfcVil = false, vaagen = null;
+  function nfcVis(tilstand, tekst) {
+    const b = $("nfcBar"); b.className = "nfcbar " + tilstand;
+    $("nfcBarTekst").textContent = tekst;
+    $("nfcStart").textContent = tilstand === "aktiv" || tilstand === "travl" ? "Stopp NFC" : "Start NFC";
+  }
+  async function holdVaagen(paa) {
+    try { if (paa && !vaagen && "wakeLock" in navigator) { vaagen = await navigator.wakeLock.request("screen"); vaagen.addEventListener("release", () => { vaagen = null; }); }
+          if (!paa && vaagen) { await vaagen.release(); vaagen = null; } } catch (_) { vaagen = null; }
+  }
+  async function startNfc() {
+    if (!NFC_FINDES || nfcLeser) return;
+    nfcVil = true; nfcVis("starter", "Starter NFC …");
     try {
       nfcLeser = new NDEFReader(); nfcStop = new AbortController();
       nfcLeser.onreading = nfcLest;
       nfcLeser.onreadingerror = () => nfcLogg("?", "Brikken kunne ikke leses (ikke NDEF-formatert eller for kort kontakt)", false);
       await nfcLeser.scan({ signal:nfcStop.signal });
-      $("nfcStatus").textContent = "Klar – hold en brikke mot telefonen"; $("nfcStart").textContent = "Stopp NFC";
-    } catch (e) { nfcLeser = null; $("nfcStatus").textContent = "Kunne ikke starte NFC: " + ((e && e.message) || e); }
+      nfcVis("aktiv", "NFC AKTIV – hold en brikke mot telefonen"); holdVaagen(true);
+    } catch (e) {
+      nfcLeser = null; nfcStop = null;
+      const t = e && e.name === "NotAllowedError" ? "NFC ikke tillatt – trykk Start NFC og tillat NFC for siden"
+              : e && e.name === "NotReadableError" ? "NFC er slått av på telefonen – slå på NFC og trykk Start NFC"
+              : "NFC STOPPET – " + ((e && e.message) || e);
+      nfcVis("stoppet", t);
+    }
+  }
+  function stopNfc(tekst) {
+    if (nfcStop) nfcStop.abort(); nfcLeser = null; nfcStop = null; holdVaagen(false);
+    nfcVis("stoppet", tekst || "NFC STOPPET – trykk Start NFC");
+  }
+  $("nfcStart").addEventListener("click", () => { if (nfcLeser) { nfcVil = false; stopNfc(); } else startNfc(); });
+  // Tilbage til siden (skærm låst op, skiftet app): start igen hvis NFC-fanen er åben
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { if (nfcLeser) nfcVis("starter", "NFC pauset – siden er ikke synlig"); return; }
+    if (!nfcLeser && nfcVil && !$("fane-nfc").classList.contains("skjult")) startNfc();
+    else if (nfcLeser) { nfcVis("aktiv", "NFC AKTIV – hold en brikke mot telefonen"); holdVaagen(true); }
   });
-  function stopNfc() { if (nfcStop) nfcStop.abort(); nfcLeser = null; nfcStop = null; $("nfcStatus").textContent = "Stoppet"; $("nfcStart").textContent = "Start NFC"; }
 
   // ===================== System =====================
   async function hentSystem() {

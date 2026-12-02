@@ -1,1 +1,20 @@
-3_GitHub_digjim-as.github.io\.github\workflows\hold_vaagen.yml
+# DigJim NFC – hold Supabase-databasen vågen (gratisplan pauser efter 7 dage uden aktivitet)
+# Version 261202h. Kalder d3_hold_vaagen() hver 3. dag kl. ca. 07:17 dansk tid.
+name: Hold Supabase vågen
+
+on:
+  schedule:
+    - cron: '17 6 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kald databasen
+        run: |
+          svar=$(curl -fsS -X POST "https://yctucjpdhpxyhsdxrxow.supabase.co/rest/v1/rpc/d3_hold_vaagen" \
+            -H "apikey: sb_publishable_qTQTBe4enPihWMrL8PnaUA_ZtiRAyvM" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+          echo "Databasen svarede: $svar"

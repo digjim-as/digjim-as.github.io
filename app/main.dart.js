@@ -8418,10 +8418,10 @@ if(a instanceof A.qV){s=a.b
 r=B.d.eu(B.c.ga_((s==null?a.a:s).split("\n")))
 return"Kontakten med brikken ble brutt \u2013 hold brikken stille mot telefonen og pr\xf8v igjen ("+(r.length>120?B.d.X(r,0,120)+"\u2026":r)+")"}q=J.cb(a)
 return q.length>300?B.d.X(q,0,300)+"\u2026":q},
-dy(a,b){var s,r=null,q=b instanceof A.k_?b.a:J.cb(b),p=a.a9(t.Pu).f
+dy(a,b,c){var s,r=null,q=b instanceof A.k_?b.a:J.cb(b),p=a.a9(t.Pu).f
 p.nW()
-s=A.b1(A.aGs(b),r,r,r,r,r,r)
-p.oH(A.alu(A.aF6("Kopier",new A.aDb(q),B.l),r,r,B.dP,r,B.P,r,s,r,B.hH,r,r,r,r,r,r,r,r,!0,r))},
+s=A.b1(c+A.aGs(b),r,r,r,r,r,r)
+p.oH(A.alu(A.aF6("Kopier",new A.aDb(c+q),B.l),r,r,B.dP,r,B.P,r,s,r,B.hH,r,r,r,r,r,r,r,r,!0,r))},
 jQ(a,b){var s=null,r=a.a9(t.Pu).f
 r.nW()
 r.oH(A.alu(s,s,s,s,s,B.P,s,A.b1(b,s,s,s,s,s,s),s,B.f3,s,s,s,s,s,s,s,s,s,s))},
@@ -8452,7 +8452,7 @@ a1n(a,b){var s=0,r=A.C(t.H)
 var $async$a1n=A.D(function(c,d){if(c===1)return A.z(d,r)
 for(;;)switch(s){case 0:s=2
 return A.m(A.aGB(A.dp("https://digjim-as.github.io/id/?id="+A.et(b,":",""),0,null),B.Lq,"_blank"),$async$a1n)
-case 2:if(!d&&a.e!=null)A.dy(a,"Kunne ikke \xe5pne "+("https://digjim-as.github.io/id/?id="+A.et(b,":","")))
+case 2:if(!d&&a.e!=null)A.dy(a,"Kunne ikke \xe5pne "+("https://digjim-as.github.io/id/?id="+A.et(b,":","")),"")
 return A.A(null,r)}})
 return A.B($async$a1n,r)},
 a1y(a,b){var s=0,r=A.C(t.H)
@@ -8463,7 +8463,7 @@ case 2:if(a.e!=null)A.jQ(a,"Lenke kopiert: "+("https://digjim-as.github.io/id/?i
 return A.A(null,r)}})
 return A.B($async$a1y,r)},
 b2Q(a,b){var s=null
-return A.ng(s,A.aFe(B.q3,B.a05,new A.aCJ(a,b)),B.aw,!1,s,s,s,s,s,s,s,new A.aCK(a,b),s,s,s,s,s,s,s,s,s,s,s,s,s)},
+return A.ng(s,A.aFe(B.q3,B.a04,new A.aCJ(a,b)),B.aw,!1,s,s,s,s,s,s,s,new A.aCK(a,b),s,s,s,s,s,s,s,s,s,s,s,s,s)},
 aD8(a){var s,r,q,p,o=null,n=B.PU.h(0,a)
 if(n==null)n=B.m
 s=n.u3(0.12)
@@ -47095,7 +47095,7 @@ case 3:q=2
 j=p.pop()
 m=A.X(j)
 k=n.c
-if(k!=null)A.dy(k,m)
+if(k!=null)A.dy(k,m,"")
 o.push(5)
 s=4
 break
@@ -47115,7 +47115,7 @@ s.R$=r
 s.K$=0
 this.aE()},
 I(a){var s=this,r=null,q=A.a2d(r,B.a0g),p=A.ok(!1,s.d,B.qb,B.mS,!1,r,r,B.cP),o=A.ok(!1,s.e,B.KQ,r,!0,new A.avj(s),r,B.cP),n=s.f,m=n?r:s.gajb()
-return A.aiJ(q,A.lw(A.b([p,B.fV,o,B.VD,A.nb(n?B.VA:B.a0s,m,r),B.VF,B.a02],t.p),B.pk,r,r,!1),r,r)}}
+return A.aiJ(q,A.lw(A.b([p,B.fV,o,B.VD,A.nb(n?B.VA:B.a0s,m,r),B.VF,B.a05],t.p),B.pk,r,r,!1),r,r)}}
 A.avh.prototype={
 $0(){return this.a.f=!0},
 $S:0}
@@ -47159,7 +47159,7 @@ case 4:p=3
 h=o.pop()
 k=A.X(h)
 j=m.c
-if(j!=null)A.dy(j,k)
+if(j!=null)A.dy(j,k,"")
 n.push(6)
 s=5
 break
@@ -47227,7 +47227,7 @@ case 7:o=p.c
 if(o==null){s=1
 break}if(p.cx)A.jQ(o,"Ekte NFC \u2013 hold brikkene mot telefonen")
 else{n=$.jS().c
-A.dy(o,n==null?"NFC kunne ikke startes":n)}case 4:case 1:return A.A(q,r)}})
+A.dy(o,n==null?"NFC kunne ikke startes":n,"")}case 4:case 1:return A.A(q,r)}})
 return A.B($async$vK,r)},
 nr(){var s=0,r=A.C(t.H),q,p=this,o
 var $async$nr=A.D(function(a,b){if(a===1)return A.z(b,r)
@@ -47471,7 +47471,7 @@ break}s=3
 return A.m(p.nr(),$async$ra)
 case 3:o=p.c
 if(o!=null&&!p.cx){n=$.jS().c
-A.dy(o,n==null?"NFC kunne ikke startes":n)}q=p.c!=null&&p.cx
+A.dy(o,n==null?"NFC kunne ikke startes":n,"")}q=p.c!=null&&p.cx
 s=1
 break
 case 1:return A.A(q,r)}})
@@ -47497,7 +47497,7 @@ p7(){var s=0,r=A.C(t.H),q,p=2,o=[],n=[],m=this,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2,
 var $async$p7=A.D(function(a6,a7){if(a6===1){o.push(a7)
 s=p}for(;;)switch(s){case 0:if(m.gIh()==null){d=m.c
 d.toString
-A.dy(d,"Velg en produksjonsordre")
+A.dy(d,"Velg en produksjonsordre","")
 s=1
 break}l=m.fr
 a5=!l
@@ -47528,7 +47528,7 @@ case 11:j=a7
 a=m.c
 if(a==null||j==null){n=[1]
 s=7
-break}if(!c.b(j)){A.dy(a,"Ikke lagret: "+A.j(j))
+break}if(!c.b(j)){A.dy(a,j,"Ikke lagret: ")
 n=[1]
 s=7
 break}b.a=null
@@ -47553,7 +47553,7 @@ a4=o.pop()
 g=A.X(a4)
 f=g instanceof A.k_&&g.b
 d=m.c
-if(d!=null)A.dy(d,f?"Ikke lagret: "+A.aGs(g):"Skrevet, men ikke lagret: "+A.aGs(g))
+if(d!=null)A.dy(d,f?"Ikke lagret: "+A.aGs(g):"Skrevet, men ikke lagret: "+A.aGs(g),"")
 n=[1]
 s=7
 break
@@ -47627,7 +47627,7 @@ case 9:j=a3
 c=m.c
 if(c==null||j==null){n=[1]
 s=5
-break}if(!(j instanceof A.nt)){A.dy(c,j)
+break}if(!(j instanceof A.nt)){A.dy(c,j,"")
 n=[1]
 s=5
 break}m.dx=j.a
@@ -47647,7 +47647,7 @@ a1=o.pop()
 g=A.X(a1)
 if(g instanceof A.k_&&g.b)h=g.a
 else{d=m.c
-if(d!=null)A.dy(d,g)
+if(d!=null)A.dy(d,g,"")
 n=[1]
 s=5
 break}s=13
@@ -47700,7 +47700,7 @@ ni(){var s=0,r=A.C(t.H),q,p=2,o=[],n=[],m=this,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2,
 var $async$ni=A.D(function(a7,a8){if(a7===1){o.push(a8)
 s=p}for(;;)switch(s){case 0:if(m.gHF()==null){i=m.c
 i.toString
-A.dy(i,"Velg en kundeordre")
+A.dy(i,"Velg en kundeordre","")
 s=1
 break}s=3
 return A.m(m.ra(),$async$ni)
@@ -47737,7 +47737,7 @@ case 9:f=a8
 a0=m.c
 if(a0==null||f==null){n=[1]
 s=5
-break}if(!(f instanceof A.nt)){A.dy(a0,f)
+break}if(!(f instanceof A.nt)){A.dy(a0,f,"")
 n=[1]
 s=5
 break}m.dx=f.a
@@ -47757,7 +47757,7 @@ a6=o.pop()
 c=A.X(a6)
 if(c instanceof A.k_&&c.b)d=c.a
 else{i=m.c
-if(i!=null)A.dy(i,c)
+if(i!=null)A.dy(i,c,"")
 n=[1]
 s=5
 break}s=13
@@ -47817,7 +47817,7 @@ case 5:p=4
 j=o.pop()
 m=A.X(j)
 k=n.c
-if(k!=null)A.dy(k,m)
+if(k!=null)A.dy(k,m,"")
 s=7
 break
 case 4:s=2
@@ -47854,7 +47854,7 @@ case 4:p=3
 f=o.pop()
 i=A.X(f)
 h=m.c
-if(h!=null)A.dy(h,i)
+if(h!=null)A.dy(h,i,"")
 n.push(6)
 s=5
 break
@@ -47873,7 +47873,7 @@ return A.m(n.U0(B.pV,"Hold enheten mot telefonen","Service \u2013 oppslag",n.e),
 case 3:l=b
 k=n.c
 if(k==null||l==null){s=1
-break}if(!(l instanceof A.nt)){A.dy(k,l)
+break}if(!(l instanceof A.nt)){A.dy(k,l,"")
 s=1
 break}n.ay=l.a
 n.ch=new A.ce(Date.now(),0,!1)
@@ -47933,7 +47933,7 @@ case 5:p=4
 c=o.pop()
 i=A.X(c)
 f=n.c
-if(f!=null)A.dy(f,i)
+if(f!=null)A.dy(f,i,"")
 s=7
 break
 case 4:s=2
@@ -47958,7 +47958,7 @@ return A.m(n.U0(B.q1,"Hold den NYE enheten mot telefonen","Erstatter "+f,g),$asy
 case 4:m=b
 g=n.c
 if(g==null||m==null){s=1
-break}if(!(m instanceof A.nt)){A.dy(g,m)
+break}if(!(m instanceof A.nt)){A.dy(g,m,"")
 s=1
 break}p=6
 n.ay=m.a
@@ -47982,7 +47982,7 @@ case 6:p=5
 e=o.pop()
 k=A.X(e)
 g=n.c
-if(g!=null)A.dy(g,k)
+if(g!=null)A.dy(g,k,"")
 s=8
 break
 case 5:s=2
@@ -48018,7 +48018,7 @@ case 5:p=4
 h=o.pop()
 l=A.X(h)
 j=n.c
-if(j!=null)A.dy(j,l)
+if(j!=null)A.dy(j,l,"")
 s=7
 break
 case 4:s=2
@@ -48068,7 +48068,7 @@ case 5:p=4
 a=o.pop()
 k=A.X(a)
 c=n.c
-if(c!=null)A.dy(c,k)
+if(c!=null)A.dy(c,k,"")
 s=7
 break
 case 4:s=2
@@ -48291,7 +48291,7 @@ case 3:q=2
 k=p.pop()
 n=A.X(k)
 l=o.c
-if(l!=null)A.dy(l,n)
+if(l!=null)A.dy(l,n,"")
 s=5
 break
 case 2:s=1
@@ -48309,7 +48309,7 @@ r=s==null?"":s}else r=""
 s=A.bx(a,B.h5,t.w).w
 q=k.fr?"  \xb7  SIMULERT BRIKKE":""
 p=t.p
-q=A.dY(A.b([B.a01,A.b1("261202b"+q+"  \xb7  "+r,1,B.aQ,j,A.M(a).ok.Q,j,j)],p),B.aJ,B.K,B.ac)
+q=A.dY(A.b([B.a01,A.b1("261202s"+q+"  \xb7  "+r,1,B.aQ,j,A.M(a).ok.Q,j,j)],p),B.aJ,B.K,B.ac)
 o=A.b([],p)
 n=$.jS().gpQ()
 if(n){n=k.fr
@@ -48380,7 +48380,7 @@ s.fr=!r||!$.jS().gpQ()},
 $S:0}
 A.atW.prototype={
 $1(a){var s=this.a.c
-if(s!=null)A.dy(s,a)},
+if(s!=null)A.dy(s,a,"")},
 $S:40}
 A.aub.prototype={
 $0(){return this.a.fy=this.b},
@@ -48764,7 +48764,7 @@ case 4:p=3
 f=o.pop()
 i=A.X(f)
 h=m.c
-if(h!=null)A.dy(h,i)
+if(h!=null)A.dy(h,i,"")
 n.push(6)
 s=5
 break
@@ -48797,7 +48797,7 @@ case 5:p=4
 h=o.pop()
 l=A.X(h)
 j=n.c
-if(j!=null)A.dy(j,l)
+if(j!=null)A.dy(j,l,"")
 s=7
 break
 case 4:s=2
@@ -48824,7 +48824,7 @@ try{r=A.aT7(q)
 return r}catch(s){return null}},
 I(a1){var s,r,q,p,o,n,m,l=this,k=null,j="\u2013",i=A.M(a1),h=l.d,g=l.gacf(),f=h==null,e=f?k:h.b,d=e==="udskiftet"||e==="kasseret",c=A.fE(k,k,k,B.q3,k,k,new A.aru(l,a1),k,k,k,"\xc5pne kundeside"),b=A.fE(k,k,k,B.Ky,k,k,new A.arv(l,a1),k,k,k,"Kopier lenke til kundeside"),a=g==null,a0=t.p
 b=A.a2d(A.b([c,b,A.fE(k,k,k,B.lu,k,k,a?k:new A.arw(a1,g),k,k,k,"Brikkedetaljer")],a0),B.a0k)
-c=f?k:new A.uN(B.KE,l.gaoE(),B.a04,k)
+c=f?k:new A.uN(B.KE,l.gaoE(),B.a03,k)
 if(l.r)f=B.jX
 else if(f)f=B.G_
 else{f=i.ax
@@ -48871,7 +48871,7 @@ p=q+"  "+p
 q=p}f.push(A.mU(new A.aZ(B.kJ,A.dY(A.b([a,s,A.dd("Sendt",q)],a0),B.a2,B.K,B.ac),k),k))
 f.push(A.aCT(a1,"Kunde / garanti"))
 a=l.e
-if(a==null)a=B.a03
+if(a==null)a=B.a02
 else{s=A.dd("Kunde",a.b)
 q=a.c
 q=A.dd("E-mail",q==null?j:q)
@@ -105863,11 +105863,11 @@ B.a_Z=new A.bz("Serie",null,null,null,null,null,null,null,null)
 B.a0_=new A.bz("Antall",null,null,null,null,null,null,null,null)
 B.a00=new A.bz("Skann ny enhet",null,null,null,null,null,null,null,null)
 B.a01=new A.bz("DigJim NFC",null,null,null,null,null,null,null,null)
+B.a02=new A.bz("Ikke registrert hos kunde enn\xe5",null,null,null,null,null,null,null,null)
+B.a03=new A.bz("Notat",null,null,null,null,null,null,null,null)
+B.a04=new A.bz("Kundeside",null,null,null,null,null,null,null,null)
 B.a_k=new A.p(!0,B.lS,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.a02=new A.bz("Version 261202b",null,B.a_k,B.by,null,null,null,null,null)
-B.a03=new A.bz("Ikke registrert hos kunde enn\xe5",null,null,null,null,null,null,null,null)
-B.a04=new A.bz("Notat",null,null,null,null,null,null,null,null)
-B.a05=new A.bz("Kundeside",null,null,null,null,null,null,null,null)
+B.a05=new A.bz("Version 261202s",null,B.a_k,B.by,null,null,null,null,null)
 B.a06=new A.bz("Kasser enhet",null,null,null,null,null,null,null,null)
 B.Cz=new A.bz("Skift ut",null,null,null,null,null,null,null,null)
 B.a0c=new A.bz("Bruk ID",null,null,null,null,null,null,null,null)

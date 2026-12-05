@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DigJim NFC – oversikt</title>
-<!-- DigJim NFC – oversikt (web), version 261205k (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
+<!-- DigJim NFC – oversikt (web), version 261205p (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
 <style>
   :root { --bg:#f4f3ef; --kort:#fff; --tekst:#1f1d1a; --svag:#6b665d; --linje:#e2ded6; --aksent:#d9822b; --aksent-mork:#8a5216;
           --bla:#1565c0; --gron:#2e7d32; --graa:#757575; --rod:#c62828; --lilla:#6a1b9a; --tyrkis:#00838f; --gul:#fff3c4; }
@@ -76,7 +76,7 @@
 </head>
 <body>
 <header>
-  <h1>DigJim NFC – oversikt</h1><span class="ver" id="ver">v261205k · ordreflyt med ERP</span>
+  <h1>DigJim NFC – oversikt</h1><span class="ver" id="ver">v261205p · ordreflyt med ERP</span>
   <span class="bruger" id="bruger"></span>
 </header>
 
@@ -239,10 +239,10 @@
   <div class="knapper"><button id="nAvbryt">Avbryt</button><button id="nOk" class="primaer" style="background:var(--rod);border-color:var(--rod)" disabled>Nullstill</button></div>
 </div></div>
 
-<script src="../data.js?v=261205i"></script>
+<script src="../data.js?v=261205p"></script>
 <script>
   // Alle datakald går gennem datalaget ../data.js (window.datalag)
-  const VERSION = "261205k";
+  const VERSION = "261205p";
   const KUNDESIDE = "https://digjim-as.github.io/id/";
   const $ = (id) => document.getElementById(id);
   const STATUS_TEKST = { produceret:"produsert", paa_lager:"på lager", plukket:"plukket", sendt:"sendt", leveret:"levert",

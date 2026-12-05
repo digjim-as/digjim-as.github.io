@@ -47294,7 +47294,7 @@ A.api.prototype={
 $1(a){var s=this.a
 if(s.c==null)return
 s.a5(new A.aph(s,a))
-if(a)$.da().a1t("innlogget","admin web 261205a")},
+if(a)$.da().a1t("innlogget","admin web 261205p")},
 $S:79}
 A.aph.prototype={
 $0(){return this.a.d=this.b},
@@ -47316,7 +47316,7 @@ case 3:s=B.Wa
 break
 default:s=B.Ti
 break}r=t.p
-q=A.fD(A.b([B.Cs,A.aC("261205a  \xb7  "+$.da().gtf(),1,B.aM,p,A.Q(a).ok.Q,p,p)],r),B.aP,B.R,B.aq)
+q=A.fD(A.b([B.Cs,A.aC("261205p  \xb7  "+$.da().gtf(),1,B.aM,p,A.Q(a).ok.Q,p,p)],r),B.aP,B.R,B.aq)
 return A.Dp(A.yU(A.b([A.B3(p,p,B.q1,p,p,new A.ape(),p,p,"Logg ut")],r),q),A.ih(new A.eK(B.DK,s,p),p,p),new A.P_(this.d,B.MN,new A.apf(this),p))}}
 A.ape.prototype={
 $0(){return $.da().Mk()},
@@ -48046,7 +48046,7 @@ b0=A.f(a5.h(0,"rader"))
 a5=a5.h(0,"bytes")
 a5=a5==null?"\u2013":B.e.ac(A.bh(a5)/1048576,1)+" MB"
 a3.push(A.ke(!1,b2,!0,b2,!0,b2,b2,b2,!0,b2,b2,b2,b2,b2,b2,b2,!1,b2,b2,b2,b2,b2,b2,b2,a9,b2,A.aC(b0+" rader \xb7 "+a5,b2,b2,b2,b2,b2,b2),B.eA))}f=f.a(c1.h(0,"administratorer"))
-c2=A.b([a0,c2,k,m,h,B.cr,new A.AG(a2,a3,B.ad,b2),A.eX("Administratorer",J.aIC(f==null?B.cH:f,", ")),A.eX("Test-enheter",A.f(c1.h(0,"testenheter"))+" (7E:57\u2026)"),A.eX("Aktivitetslogg",A.f(c1.h(0,"aktivitetslinjer"))+" linjer, eldste "+A.fw(c1.h(0,"eldste_aktivitet"))),A.eX("Admin-app","261205a (web)"),A.eX("Serverens tid",A.fw(c1.h(0,b9))),A.eX("Ikke m\xe5lt her","Datatrafikk (5 GB/mnd) og pause-status \u2013 se Supabase \u2192 Usage. Websidene ligger p\xe5 GitHub Pages (ingen m\xe5linger)."),B.I8,A.aC("Adminlogg (12 m\xe5neder)",b2,b2,b2,A.Q(c3).ok.w,b2,b2)],c)
+c2=A.b([a0,c2,k,m,h,B.cr,new A.AG(a2,a3,B.ad,b2),A.eX("Administratorer",J.aIC(f==null?B.cH:f,", ")),A.eX("Test-enheter",A.f(c1.h(0,"testenheter"))+" (7E:57\u2026)"),A.eX("Aktivitetslogg",A.f(c1.h(0,"aktivitetslinjer"))+" linjer, eldste "+A.fw(c1.h(0,"eldste_aktivitet"))),A.eX("Admin-app","261205p (web)"),A.eX("Serverens tid",A.fw(c1.h(0,b9))),A.eX("Ikke m\xe5lt her","Datatrafikk (5 GB/mnd) og pause-status \u2013 se Supabase \u2192 Usage. Websidene ligger p\xe5 GitHub Pages (ingen m\xe5linger)."),B.I8,A.aC("Adminlogg (12 m\xe5neder)",b2,b2,b2,A.Q(c3).ok.w,b2,b2)],c)
 m=b1.e
 if(J.kP(m==null?B.qu:m))c2.push(B.R4)
 m=b1.e
@@ -48106,7 +48106,7 @@ $0(){var s=0,r=A.w(t.H),q=this
 var $async$$0=A.x(function(a,b){if(a===1)return A.t(b,r)
 for(;;)switch(s){case 0:s=2
 return A.k(A.fK(q.a,!1).jT(A.aeb(new A.ake(),null,t.z)),$async$$0)
-case 2:$.da().a1t("selvtest","\xe5pnet i web 261205a")
+case 2:$.da().a1t("selvtest","\xe5pnet i web 261205p")
 return A.u(null,r)}})
 return A.v($async$$0,r)},
 $S:7}
@@ -48930,7 +48930,7 @@ return A.k(d1.a0x(),$async$av)
 case 104:q.aR("J Import",d6,"5",""+d7.bH(e2))
 return A.u(null,r)}})
 return A.v($async$av,r)},
-aok(){var s,r,q,p,o,n,m,l,k=this,j=k.d,i="DigJim NFC \u2013 selvtest 261201c, app-datalag (app 261205a) \xb7 "+B.d.Y(new A.cd(Date.now(),0,!1).k(0),0,16)+"\n"+(""+k.gI9()+" av "+j.length+" trinn best\xe5tt \xb7 "+B.e.ac(B.h.cZ(k.y.a,1000)/1000,1)+" s\n")+(k.w+"\n")+"\n"
+aok(){var s,r,q,p,o,n,m,l,k=this,j=k.d,i="DigJim NFC \u2013 selvtest 261201c, app-datalag (app 261205p) \xb7 "+B.d.Y(new A.cd(Date.now(),0,!1).k(0),0,16)+"\n"+(""+k.gI9()+" av "+j.length+" trinn best\xe5tt \xb7 "+B.e.ac(B.h.cZ(k.y.a,1000)/1000,1)+" s\n")+(k.w+"\n")+"\n"
 for(s=j.length,r=0;r<s;){q=j[r];++r
 p=B.d.azf(B.h.k(r),2)
 o=q.c
@@ -106035,7 +106035,7 @@ B.a07=new A.bC("Krever d3_16_siste_aktivitet.sql",null,B.j6,null,null,null,null,
 B.a08=new A.bC("Nullstill og start",null,null,null,null,null,null,null,null)
 B.a09=new A.bC("Kj\xf8r igjen",null,null,null,null,null,null,null,null)
 B.a_o=new A.p(!0,B.wI,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.a0a=new A.bC("Kun for administratorer \xb7 versjon 261205a",null,B.a_o,B.dy,null,null,null,null,null)
+B.a0a=new A.bC("Kun for administratorer \xb7 versjon 261205p",null,B.a_o,B.dy,null,null,null,null,null)
 B.a0b=new A.bC("Finn",null,null,null,null,null,null,null,null)
 B.a0c=new A.bC("DigJim NFC Admin \u2013 logg inn",null,null,null,null,null,null,null,null)
 B.a0d=new A.bC("Ingen linjer",null,null,null,null,null,null,null,null)

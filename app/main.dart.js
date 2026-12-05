@@ -47177,8 +47177,8 @@ s=this.e
 s.R$=r
 s.K$=0
 this.aE()},
-I(a){var s=this,r=null,q=A.a2e(r,B.a0p),p=A.m9(!1,s.d,B.qc,B.mS,!1,r,r,r,B.cu),o=A.m9(!1,s.e,B.KW,r,!0,r,new A.avw(s),r,B.cu),n=s.f,m=n?r:s.gajd()
-return A.aiL(q,A.lz(A.b([p,B.et,o,B.VK,A.ll(n?B.VH:B.a0C,m,r),B.VM,B.a0e],t.p),B.pk,r,r,!1),r,r)}}
+I(a){var s=this,r=null,q=A.a2e(r,B.a0o),p=A.m9(!1,s.d,B.qc,B.mS,!1,r,r,r,B.cu),o=A.m9(!1,s.e,B.KW,r,!0,r,new A.avw(s),r,B.cu),n=s.f,m=n?r:s.gajd()
+return A.aiL(q,A.lz(A.b([p,B.et,o,B.VK,A.ll(n?B.VH:B.a0C,m,r),B.VM,B.a0s],t.p),B.pk,r,r,!1),r,r)}}
 A.avu.prototype={
 $0(){return this.a.f=!0},
 $S:0}
@@ -48313,7 +48313,7 @@ l=q!=="udskiftet"
 k=A.pY(B.q9,B.CC,!l||q==="kasseret"?e:f.gaoW())
 j=A.pY(B.q8,B.mU,f.gaan())
 c.push(A.aod(B.cX,A.b([m,k,j,A.pY(B.qb,B.mT,!l||q==="kasseret"?e:f.gaiS())],p),8,8))
-m=A.aFs(B.KM,B.a0o,new A.atT(f,d))
+m=A.aFs(B.KM,B.a0n,new A.atT(f,d))
 k=f.c
 k.toString
 c.push(A.aod(B.CT,A.b([m,A.b34(k,n)],p),0,0))
@@ -48406,7 +48406,7 @@ r=s==null?"":s}else r=""
 s=A.by(a,B.h5,t.w).w
 q=k.fr?"  \xb7  SIMULERT BRIKKE":""
 p=t.p
-q=A.dB(A.b([B.a0a,A.b6("261205j"+q+"  \xb7  "+r,1,B.aQ,j,A.M(a).ok.Q,j,j)],p),B.aF,B.J,B.ac)
+q=A.dB(A.b([B.a0a,A.b6("261205p"+q+"  \xb7  "+r,1,B.aQ,j,A.M(a).ok.Q,j,j)],p),B.aF,B.J,B.ac)
 o=A.b([],p)
 n=$.jS().gpS()
 if(n){n=k.fr
@@ -48512,7 +48512,7 @@ if(h==null)h=k.a(h)
 r=A.b6(h.a,o,o,o,B.cg,o,o)
 q=h.z
 s.push(A.v9(!1,B.ab,!0,o,!0,o,o,o,!0,o,o,o,o,o,o,new A.atY(a,h),!1,o,o,o,o,A.b6(q==null?"ukjent produkt":q.b+" "+q.c,o,o,o,o,o,o),o,r,A.aDl(h.b),o))}B.c.N(n,A.b([B.BZ,i,new A.k6(1,B.e5,A.lz(s,o,o,o,!0),o)],g))}n=A.eF(A.dB(n,B.aF,B.J,B.b2),o,17976931348623157e292)
-return A.mR(A.b([A.kC(B.cR,new A.atZ(a),o),A.ll(B.a0l,new A.au_(m,j),o)],g),n,o,!1,B.Te)},
+return A.mR(A.b([A.kC(B.cR,new A.atZ(a),o),A.ll(B.a0k,new A.au_(m,j),o)],g),n,o,!1,B.Te)},
 $S:111}
 A.au1.prototype={
 $1(a){var s,r=this
@@ -48656,7 +48656,7 @@ $0(){return this.a.k4=!1},
 $S:0}
 A.atS.prototype={
 $1(a){var s=this,r=null,q=t.p,p=A.R2(A.dB(A.b([A.b6("Registrerer "+s.a+" for kunden (som kundesiden gj\xf8r). Garanti 12 m\xe5neder fra i dag.",r,r,r,r,r,r),A.m9(!1,s.b,B.KZ,r,!1,r,r,r,B.cu),A.m9(!1,s.c,B.qc,B.mS,!1,r,r,r,B.cu),A.m9(!1,s.d,B.KX,r,!1,r,r,r,B.cu)],q),B.a2,B.J,B.b2),r,B.ai)
-return A.mR(A.b([A.kC(B.cR,new A.atQ(a),r),A.ll(B.a0r,new A.atR(a),r)],q),p,r,!1,B.mV)},
+return A.mR(A.b([A.kC(B.cR,new A.atQ(a),r),A.ll(B.a0q,new A.atR(a),r)],q),p,r,!1,B.mV)},
 $S:55}
 A.atQ.prototype={
 $0(){A.c8(this.a,!1).ef(!1)
@@ -48683,7 +48683,7 @@ $1(a){return B.c.n(A.b(["produceret","paa_lager","plukket","sendt"],t.s),a.b)&&a
 $S:26}
 A.ati.prototype={
 $1(a){var s=null,r=t.p,q=A.dB(A.b([A.b6(this.a+" merkes som kassert. Garantien avsluttes.",s,s,s,s,s,s),A.m9(!1,this.b,B.KR,s,!1,s,s,s,B.cu)],r),B.a2,B.J,B.b2)
-return A.mR(A.b([A.kC(B.cR,new A.atg(a),s),A.ll(B.mT,new A.ath(a),A.aEr(B.cD,s,s,s,s))],r),q,s,!1,B.a0f)},
+return A.mR(A.b([A.kC(B.cR,new A.atg(a),s),A.ll(B.mT,new A.ath(a),A.aEr(B.cD,s,s,s,s))],r),q,s,!1,B.a0e)},
 $S:55}
 A.atg.prototype={
 $0(){A.c8(this.a,!1).ef(!1)
@@ -48710,7 +48710,7 @@ k=A.m9(!1,this.c,B.KT,n,!1,n,n,n,B.cu)
 s=m.b
 r=t.p
 m=A.dB(A.b([l,k,B.et,A.fp(A.b([B.a08,B.VZ,A.fF(n,n,n,B.Kx,n,n,s>1?new A.asR(m,b):n,n,n,n,n),A.b6(""+s,n,n,n,B.j9,n,n),A.fF(n,n,n,B.Kw,n,n,new A.asS(m,b),n,n,n,n)],r),B.a2,B.J,B.ac,0),B.a06],r),B.a2,B.J,B.b2)
-return A.mR(A.b([A.kC(B.cR,new A.asT(a),n),A.ll(B.a0m,new A.asU(a),n)],r),m,n,!1,B.mU)},
+return A.mR(A.b([A.kC(B.cR,new A.asT(a),n),A.ll(B.a0l,new A.asU(a),n)],r),m,n,!1,B.mU)},
 $S:111}
 A.asQ.prototype={
 $1(a){return this.b.$1(new A.asP(this.a,a))},
@@ -49053,7 +49053,7 @@ $0(){return this.a.r=!1},
 $S:0}
 A.art.prototype={
 $1(a){var s=null,r=this.a,q=A.m9(!0,r,B.KY,s,!1,s,s,s,B.Wo)
-return A.mR(A.b([A.kC(B.cR,new A.arr(a),s),A.ll(B.a05,new A.ars(a,r),s)],t.p),q,s,!1,B.a0q)},
+return A.mR(A.b([A.kC(B.cR,new A.arr(a),s),A.ll(B.a05,new A.ars(a,r),s)],t.p),q,s,!1,B.a0p)},
 $S:55}
 A.arr.prototype={
 $0(){A.c8(this.a,!1).ef(null)
@@ -103863,8 +103863,8 @@ B.Ly=new A.qw(1,"titleHeight")
 B.qp=new A.qw(2,"top")
 B.qq=new A.qw(3,"center")
 B.Lz=new A.qw(4,"bottom")
-B.a0n=new A.bv("Sist skannede brikke",null,null,null,null,null,null,null,null)
-B.LB=new A.kh(B.lu,B.a0n,null,null,null,null,null,null,null,null,!0,null,null,!1,null,null,!1,null,null,null,null,null,null,null,!0,null,null)
+B.a0m=new A.bv("Sist skannede brikke",null,null,null,null,null,null,null,null)
+B.LB=new A.kh(B.lu,B.a0m,null,null,null,null,null,null,null,null,!0,null,null,!1,null,null,!1,null,null,null,null,null,null,null,!0,null,null)
 B.a2b=new A.ov(0,"auto")
 B.a2c=new A.ov(1,"contain")
 B.CS=new A.ov(2,"cover")
@@ -103877,8 +103877,8 @@ B.qr=s(["text","multiline","number","phone","datetime","emailAddress","url","vis
 B.LI=s([239,191,189],t.t)
 B.VI=new A.dw(null,120,null,null)
 B.by=new A.m8(2,"center")
-B.a0h=new A.bv("Ingen enheter.\nBruk Produksjon.",null,null,B.by,null,null,null,null,null)
-B.G4=new A.j2(B.Y,null,null,B.a0h,null)
+B.a0g=new A.bv("Ingen enheter.\nBruk Produksjon.",null,null,B.by,null,null,null,null,null)
+B.G4=new A.j2(B.Y,null,null,B.a0g,null)
 B.LK=s([B.VI,B.G4],t.p)
 B.M8=s([4,9,14,19],t.t)
 B.np=new A.HX(0,"named")
@@ -105263,19 +105263,19 @@ B.Ry=new A.P2(1,"end")
 B.Rz=new A.P3(0,"nearestOverlay")
 B.RA=new A.P3(1,"rootOverlay")
 B.h0=new A.p(!0,B.Q,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.a0j=new A.bv("Send og skriv ut f\xf8lgeseddel i weboversikten.",null,B.h0,null,null,null,null,null,null)
-B.RB=new A.aZ(B.kH,B.a0j,null)
+B.a0i=new A.bv("Send og skriv ut f\xf8lgeseddel i weboversikten.",null,B.h0,null,null,null,null,null,null)
+B.RB=new A.aZ(B.kH,B.a0i,null)
 B.Jk=new A.ai(0,24,0,0)
-B.a0s=new A.bv("Skann en enhet for \xe5 se historikk og garanti,\nregistrere, skifte ut eller bestille ny.",null,B.h0,B.by,null,null,null,null,null)
-B.RC=new A.aZ(B.Jk,B.a0s,null)
-B.a0k=new A.bv("Skann enhetene \xe9n etter \xe9n. Trykk \xabAvbryt / ferdig\xbb n\xe5r du er ferdig.",null,B.h0,null,null,null,null,null,null)
-B.RD=new A.aZ(B.kH,B.a0k,null)
+B.a0r=new A.bv("Skann en enhet for \xe5 se historikk og garanti,\nregistrere, skifte ut eller bestille ny.",null,B.h0,B.by,null,null,null,null,null)
+B.RC=new A.aZ(B.Jk,B.a0r,null)
+B.a0j=new A.bv("Skann enhetene \xe9n etter \xe9n. Trykk \xabAvbryt / ferdig\xbb n\xe5r du er ferdig.",null,B.h0,null,null,null,null,null,null)
+B.RD=new A.aZ(B.kH,B.a0j,null)
 B.a0u=new A.bv("Ingen hendelser",null,null,null,null,null,null,null,null)
 B.RF=new A.aZ(B.kJ,B.a0u,null)
 B.Jn=new A.ai(0,4,0,4)
 B.YU=new A.p(!0,B.ik,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.a0g=new A.bv("Ikke sendt fra produsent \u2013 garanti kan f\xf8rst registreres etter forsendelse.",null,B.YU,null,null,null,null,null,null)
-B.RG=new A.aZ(B.Jn,B.a0g,null)
+B.a0f=new A.bv("Ikke sendt fra produsent \u2013 garanti kan f\xf8rst registreres etter forsendelse.",null,B.YU,null,null,null,null,null,null)
+B.RG=new A.aZ(B.Jn,B.a0f,null)
 B.bT=new A.P9(0,"fill")
 B.bl=new A.P9(1,"stroke")
 B.RH=new A.nN(1/0)
@@ -105307,8 +105307,8 @@ B.fE=new A.vC(0,"none")
 B.Sp=new A.vC(1,"scroll")
 B.Sq=new A.vC(3,"scale")
 B.Sr=new A.vC(4,"unknown")
-B.a0i=new A.bv("Logg ut",null,null,null,null,null,null,null,null)
-B.LC=new A.kh(B.q7,B.a0i,null,null,null,null,null,null,null,null,!0,null,null,!1,null,null,!1,null,null,null,null,null,null,null,!0,null,null)
+B.a0h=new A.bv("Logg ut",null,null,null,null,null,null,null,null)
+B.LC=new A.kh(B.q7,B.a0h,null,null,null,null,null,null,null,null,!0,null,null,!1,null,null,!1,null,null,null,null,null,null,null,!0,null,null)
 B.Ss=new A.nU("logud",!0,B.LC,null,t.wI)
 B.a04=new A.bv("Oppdater",null,null,null,null,null,null,null,null)
 B.LD=new A.kh(B.q5,B.a04,null,null,null,null,null,null,null,null,!0,null,null,!1,null,null,!1,null,null,null,null,null,null,null,!0,null,null)
@@ -106039,19 +106039,19 @@ B.a0a=new A.bv("DigJim NFC",null,null,null,null,null,null,null,null)
 B.a0b=new A.bv("Ikke registrert hos kunde enn\xe5",null,null,null,null,null,null,null,null)
 B.a0c=new A.bv("Notat",null,null,null,null,null,null,null,null)
 B.a0d=new A.bv("Kundeside",null,null,null,null,null,null,null,null)
-B.a_s=new A.p(!0,B.lS,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.a0e=new A.bv("Version 261205j",null,B.a_s,B.by,null,null,null,null,null)
-B.a0f=new A.bv("Kasser enhet",null,null,null,null,null,null,null,null)
+B.a0e=new A.bv("Kasser enhet",null,null,null,null,null,null,null,null)
 B.CC=new A.bv("Skift ut",null,null,null,null,null,null,null,null)
-B.a0l=new A.bv("Bruk ID",null,null,null,null,null,null,null,null)
-B.a0m=new A.bv("Bestill",null,null,null,null,null,null,null,null)
-B.a0o=new A.bv("Vis alt / legg til notat",null,null,null,null,null,null,null,null)
-B.a0p=new A.bv("DigJim NFC \u2013 logg inn",null,null,null,null,null,null,null,null)
+B.a0k=new A.bv("Bruk ID",null,null,null,null,null,null,null,null)
+B.a0l=new A.bv("Bestill",null,null,null,null,null,null,null,null)
+B.a0n=new A.bv("Vis alt / legg til notat",null,null,null,null,null,null,null,null)
+B.a0o=new A.bv("DigJim NFC \u2013 logg inn",null,null,null,null,null,null,null,null)
 B.mT=new A.bv("Kasser",null,null,null,null,null,null,null,null)
-B.a0q=new A.bv("Notat til enheten",null,null,null,null,null,null,null,null)
+B.a0p=new A.bv("Notat til enheten",null,null,null,null,null,null,null,null)
 B.cR=new A.bv("Avbryt",null,null,null,null,null,null,null,null)
 B.mU=new A.bv("Bestill ny",null,null,null,null,null,null,null,null)
-B.a0r=new A.bv("Registrer",null,null,null,null,null,null,null,null)
+B.a0q=new A.bv("Registrer",null,null,null,null,null,null,null,null)
+B.a_s=new A.p(!0,B.lS,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.a0s=new A.bv("Version 261205p",null,B.a_s,B.by,null,null,null,null,null)
 B.a0t=new A.bv("Enhet",null,null,null,null,null,null,null,null)
 B.a0w=new A.bv("Skift ut enhet",null,null,null,null,null,null,null,null)
 B.mV=new A.bv("Registrer garanti",null,null,null,null,null,null,null,null)

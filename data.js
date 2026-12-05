@@ -1,4 +1,4 @@
-// DigJim NFC – datalaget for websidene (oversikten /dashboard/, kundesiden /id/ og admin /admin/)      version 261205a
+// DigJim NFC – datalaget for websidene (oversikten /dashboard/, kundesiden /id/ og admin /admin/)      version 261205i
 //
 // ALLE kald til databasen samles her. Siderne kender kun funktionerne i `datalag` og de almindelige
 // objekter de returnerer – ikke database, tabeller eller kolonnenavne. Ved skift af database
@@ -262,6 +262,10 @@
     async lagreNotat(uid, tekst) { await logg(uid, "note", tekst); },
     async registrerBestilling(uid, tekst) { await logg(uid, "bestilt", tekst); },
     /** Nulstiller den indloggedes egne data til startdata. Sikkerhed: d3_nulstil – kun egne rækker. */
+    /** Demo-ERP (d3_18): gemmer en eksporteret CSV som "modtaget i ERP". linjer = [[kolonner], [værdier] ...] */
+    async erpMotta(type, filnavn, linjer) { svar(await rpc("d3_erp_motta", { p_type:type, p_filnavn:filnavn, p_linjer:linjer })); },
+    /** Demo-ERP: brugerens modtagne filer, nyeste først: [{id, tid, type, filnavn, antall, linjer}] */
+    async hentErpInnboks() { return (await rpc("d3_hent_erp_innboks", {})) || []; },
     async nullstillDemo(kilde = "pc") { svar(await rpc("d3_nulstil", { p_kilde:kilde })); },
     /** Må den indloggede selv nulstille? (admin-indstilling, d3_17). false ved fejl. */
     async demoNullstillTillatt() { try { return (await rpc("d3_demo_nullstill_tillatt", {})) === true; } catch (_) { return false; } },

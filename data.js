@@ -1,4 +1,4 @@
-// DigJim NFC – datalaget for websidene (oversikten /dashboard/, kundesiden /id/ og admin /admin/)      version 261201b
+// DigJim NFC – datalaget for websidene (oversikten /dashboard/, kundesiden /id/ og admin /admin/)      version 261205a
 //
 // ALLE kald til databasen samles her. Siderne kender kun funktionerne i `datalag` og de almindelige
 // objekter de returnerer – ikke database, tabeller eller kolonnenavne. Ved skift af database
@@ -262,7 +262,11 @@
     async lagreNotat(uid, tekst) { await logg(uid, "note", tekst); },
     async registrerBestilling(uid, tekst) { await logg(uid, "bestilt", tekst); },
     /** Nulstiller den indloggedes egne data til startdata. Sikkerhed: d3_nulstil – kun egne rækker. */
-    async nullstillDemo() { svar(await rpc("d3_nulstil", {})); },
+    async nullstillDemo(kilde = "pc") { svar(await rpc("d3_nulstil", { p_kilde:kilde })); },
+    /** Må den indloggede selv nulstille? (admin-indstilling, d3_17). false ved fejl. */
+    async demoNullstillTillatt() { try { return (await rpc("d3_demo_nullstill_tillatt", {})) === true; } catch (_) { return false; } },
+    /** Admin: slå "brugerne kan nulstille selv" til/fra. Sikkerhed: kun admin (d3_sett_demo_nullstill). */
+    async settDemoNullstill(tillatt) { svar(await adminRpc("d3_sett_demo_nullstill", { p_tillatt:!!tillatt })); },
     /** Kan en anonym bruger læse tabellerne direkte? (skal være false) */
     async anonymKanLeseTabeller() {
       try { await rest("GET", "d3_enheder?select=uid&limit=1", undefined, undefined, true); return true; } catch (_) { return false; }

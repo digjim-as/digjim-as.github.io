@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DigJim NFC – oversikt</title>
-<!-- DigJim NFC – oversikt (web), version 261201b (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
+<!-- DigJim NFC – oversikt (web), version 261205a (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
 <style>
   :root { --bg:#f4f3ef; --kort:#fff; --tekst:#1f1d1a; --svag:#6b665d; --linje:#e2ded6; --aksent:#d9822b; --aksent-mork:#8a5216;
           --bla:#1565c0; --gron:#2e7d32; --graa:#757575; --rod:#c62828; --lilla:#6a1b9a; --tyrkis:#00838f; --gul:#fff3c4; }
@@ -76,7 +76,7 @@
 </head>
 <body>
 <header>
-  <h1>DigJim NFC – oversikt</h1><span class="ver" id="ver">v261201b · ordreflyt med ERP</span>
+  <h1>DigJim NFC – oversikt</h1><span class="ver" id="ver">v261205a · ordreflyt med ERP</span>
   <span class="bruger" id="bruger"></span>
 </header>
 
@@ -96,7 +96,7 @@
       <span id="overblik">–</span>
       <div class="hojre">
         <label><input type="checkbox" id="auto" checked> Oppdater automatisk hvert 10. sek.</label>
-        <button id="opdater">Oppdater</button><button id="logud">Logg ut</button>
+        <button id="opdater">Oppdater</button><button id="nullstill" class="skjult" title="Slett dine data og legg inn startdataene igjen">Nullstill demodata</button><button id="logud">Logg ut</button>
       </div>
     </div>
 
@@ -209,10 +209,25 @@
   <div class="knapper"><button id="dLuk" class="primaer">Lukk</button></div>
 </div></div>
 
-<script src="../data.js?v=261201b"></script>
+<!-- Nullstill demodata (brugeren selv, d3_17) -->
+<div id="mNull" class="modal skjult"><div class="kort">
+  <h2 style="color:var(--rod)">Nullstill demodata</h2>
+  <p>Alle dine enheter, hendelser, ordrer, forsendelser og importer slettes, og startdataene legges inn igjen:</p>
+  <ul style="margin:0 0 8px 18px;padding:0">
+    <li>produktene P-100, P-110, P-200 og P-300</li>
+    <li>produksjonsordrene PO-1001, PO-1002 og PO-1003</li>
+    <li>kundeordrene KO-5001 og KO-5002</li>
+  </ul>
+  <p class="hjaelp">Brikkene trenger ikke tømmes – de kan produseres på nytt. Andre brukeres data berøres ikke.</p>
+  <label>Skriv <b>NULLSTILL</b> for å bekrefte<br><input id="nOrd" type="text" autocomplete="off" style="width:100%;margin-top:4px"></label>
+  <div id="nFejl" class="fejlliste" style="margin-top:6px"></div>
+  <div class="knapper"><button id="nAvbryt">Avbryt</button><button id="nOk" class="primaer" style="background:var(--rod);border-color:var(--rod)" disabled>Nullstill</button></div>
+</div></div>
+
+<script src="../data.js?v=261205a"></script>
 <script>
   // Alle datakald går gennem datalaget ../data.js (window.datalag)
-  const VERSION = "261201b";
+  const VERSION = "261205a";
   const KUNDESIDE = "https://digjim-as.github.io/id/";
   const $ = (id) => document.getElementById(id);
   const STATUS_TEKST = { produceret:"produsert", paa_lager:"på lager", plukket:"plukket", sendt:"sendt", leveret:"levert",
@@ -242,7 +257,25 @@
     catch (x) { $("loginFejl").textContent = "Innlogging feilet: " + x.message; } });
   $("logud").addEventListener("click", () => { stopAuto(); datalag.loggUt(); $("app").classList.add("skjult"); $("login").classList.remove("skjult"); $("bruger").textContent = ""; });
   function visApp() { $("login").classList.add("skjult"); $("app").classList.remove("skjult"); $("bruger").textContent = "Logget inn: " + datalag.innloggetEpost();
-    $("log").replaceChildren(); log(`DigJim NFC – oversikt (web) versjon ${VERSION}`, "info"); log("Logget inn som " + datalag.innloggetEpost(), "ok"); datalag.loggAktivitet("dashboard_aapnet"); hentAlt(false); }
+    $("log").replaceChildren(); log(`DigJim NFC – oversikt (web) versjon ${VERSION}`, "info"); log("Logget inn som " + datalag.innloggetEpost(), "ok"); datalag.loggAktivitet("dashboard_aapnet"); hentAlt(false);
+    datalag.demoNullstillTillatt().then((ja) => $("nullstill").classList.toggle("skjult", !ja)); }
+
+  // ---------- nullstill demodata (NULLSTILL - store/små bogstaver ligegyldigt) ----------
+  $("nullstill").addEventListener("click", () => { $("nOrd").value = ""; $("nFejl").textContent = ""; $("nOk").disabled = true;
+    $("mNull").classList.remove("skjult"); $("nOrd").focus(); });
+  $("nAvbryt").addEventListener("click", () => $("mNull").classList.add("skjult"));
+  $("nOrd").addEventListener("input", () => { $("nOk").disabled = $("nOrd").value.trim().toUpperCase() !== "NULLSTILL"; });
+  $("nOrd").addEventListener("keydown", (e) => { if (e.key === "Enter" && !$("nOk").disabled) $("nOk").click(); });
+  $("nOk").addEventListener("click", async () => {
+    $("nOk").disabled = true; $("nFejl").textContent = "";
+    try {
+      await datalag.nullstillDemo("pc");
+      $("mNull").classList.add("skjult");
+      valgtUid = null; valgtKO = null; sidsteH = null;
+      log("Nullstilt – startdataene er lagt inn igjen. Du kan starte på Produksjon i appen.", "ok");
+      await hentAlt(false);
+    } catch (e) { $("nFejl").textContent = "Ikke nullstilt: " + e.message; log("Nullstill: " + e.message, "fejl"); $("nOk").disabled = false; }
+  });
 
   // ---------- hent ----------
   async function hentAlt(auto) {

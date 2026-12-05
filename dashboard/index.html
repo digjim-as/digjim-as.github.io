@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DigJim NFC – oversikt</title>
-<!-- DigJim NFC – oversikt (web), version 261205i (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
+<!-- DigJim NFC – oversikt (web), version 261205k (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
 <style>
   :root { --bg:#f4f3ef; --kort:#fff; --tekst:#1f1d1a; --svag:#6b665d; --linje:#e2ded6; --aksent:#d9822b; --aksent-mork:#8a5216;
           --bla:#1565c0; --gron:#2e7d32; --graa:#757575; --rod:#c62828; --lilla:#6a1b9a; --tyrkis:#00838f; --gul:#fff3c4; }
@@ -76,7 +76,7 @@
 </head>
 <body>
 <header>
-  <h1>DigJim NFC – oversikt</h1><span class="ver" id="ver">v261205i · ordreflyt med ERP</span>
+  <h1>DigJim NFC – oversikt</h1><span class="ver" id="ver">v261205k · ordreflyt med ERP</span>
   <span class="bruger" id="bruger"></span>
 </header>
 
@@ -143,7 +143,7 @@
       <div class="vaerktoj">
         <button class="primaer" data-import="prodordrer">Importer produksjonsordrer (CSV) …</button>
         <select class="eksempel" data-type="prodordrer" title="Eksempelfiler fra ERP – importeres som om de var valgt fra PC-en"><option value="">Eksempelfil fra ERP …</option><option value="2_produksjonsordrer_nye.csv">2 · nye produksjonsordrer (PO-1004, PO-1005)</option></select>
-        <button id="eksFaerdig">Eksporter ferdigmelding (CSV) …</button>
+        <button id="eksFaerdig">Send ferdigmelding til ERP</button>
         <span class="hjaelp">Kolonner: <code>Ordrenr;Varenr;Antall;Batch;Leveringsdato</code></span>
       </div>
       <div class="tabelboks" style="max-height:70vh"><table><thead><tr><th>ordrenr</th><th>varenr</th><th>produkt</th><th>produsert</th><th>antall</th>
@@ -170,8 +170,8 @@
     <!-- Forsendelser -->
     <div class="kort fane skjult" id="fane-fors">
       <div class="vaerktoj">
-        <button id="eksFors">Eksporter forsendelser (CSV) …</button>
-        <button id="eksFakt" class="primaer">Eksporter fakturagrunnlag (CSV) …</button>
+        <button id="eksFors">Send forsendelser til ERP</button>
+        <button id="eksFakt" class="primaer">Send fakturagrunnlag til ERP</button>
         <label><input type="checkbox" id="kunNye" checked> bare ikke-eksporterte</label>
       </div>
       <div class="tabelboks" style="max-height:70vh"><table><thead><tr><th>nr</th><th>kundeordre</th><th>kunde</th><th>sendt</th><th>fraktnr</th>
@@ -192,7 +192,7 @@
       <div class="vaerktoj">
         <span class="hjaelp">Demo: slik «mottar» ERP filene som eksporteres (ferdigmelding, forsendelser, fakturagrunnlag).
           I en ferdig løsning sendes de direkte til deres ERP-system. Klikk på en fil for å se innholdet.</span>
-        <span style="margin-left:auto"></span><button id="erpOpd">Oppdater</button>
+        <span style="margin-left:auto"></span><button id="erpCsv" disabled>Last ned som CSV</button><button id="erpOpd">Oppdater</button>
       </div>
       <div class="tabelboks"><table><thead><tr><th>mottatt</th><th>type</th><th>fil</th><th>linjer</th></tr></thead><tbody id="tbERP"></tbody></table></div>
       <div class="underhoved" id="erpTitel">Velg en fil i listen ovenfor</div>
@@ -242,7 +242,7 @@
 <script src="../data.js?v=261205i"></script>
 <script>
   // Alle datakald går gennem datalaget ../data.js (window.datalag)
-  const VERSION = "261205i";
+  const VERSION = "261205k";
   const KUNDESIDE = "https://digjim-as.github.io/id/";
   const $ = (id) => document.getElementById(id);
   const STATUS_TEKST = { produceret:"produsert", paa_lager:"på lager", plukket:"plukket", sendt:"sendt", leveret:"levert",
@@ -439,12 +439,13 @@
   }
   function visErp() {
     const tb = $("tbERP"); tb.replaceChildren();
-    if (!erpFiler.length) tom(tb, 4, "Ingen filer mottatt ennå – eksporter ferdigmelding eller fakturagrunnlag");
+    if (!erpFiler.length) tom(tb, 4, "Ingen filer mottatt ennå – send ferdigmelding eller fakturagrunnlag til ERP");
     for (const f of erpFiler) { const tr = document.createElement("tr"); tr.style.cursor = "pointer";
       if (f.id === erpValgt) tr.classList.add("valgt");
       celle(tr, tid(f.tid)); celle(tr, ERPTYPE[f.type] || f.type); celle(tr, f.filnavn); celle(tr, f.antall, "tal");
       tr.addEventListener("click", () => { erpValgt = f.id; visErp(); }); tb.append(tr); }
     const v = erpFiler.find((f) => f.id === erpValgt), th = $("thERPL"), tl = $("tbERPL"); th.replaceChildren(); tl.replaceChildren();
+    $("erpCsv").disabled = !v;
     if (!v) { $("erpTitel").textContent = "Velg en fil i listen ovenfor"; return; }
     $("erpTitel").textContent = `${ERPTYPE[v.type] || v.type} · ${v.filnavn} · mottatt ${tid(v.tid)} · ${v.antall} linje(r)`;
     const [hoved, ...rader] = v.linjer || [];
@@ -452,6 +453,7 @@
     for (const r of rader) { const tr = document.createElement("tr"); for (const x of r) celle(tr, x); tl.append(tr); }
   }
   $("erpOpd").addEventListener("click", hentErp);
+  $("erpCsv").addEventListener("click", () => { const v = erpFiler.find((f) => f.id === erpValgt); if (v) hentFil(v.filnavn, v.linjer || []); });
 
   // ---------- CSV ----------
   function parseCsv(tekst) {
@@ -545,14 +547,24 @@
     catch (e) { log("Import: " + e.message, "fejl"); alert(e.message); }
   });
 
-  function hentFil(navn, linjer, erpType) {
-    if (erpType) datalag.erpMotta(erpType, navn, linjer)
-      .then(() => { log(`Demo-ERP: ${navn} mottatt (se fanen «ERP (demo)»)`, "ok"); if (!$("fane-erp").classList.contains("skjult")) hentErp(); })
-      .catch((e) => log("Demo-ERP: " + (/d3_erp_motta|404|not find/i.test(e.message) ? "krever d3_18_erp_demo.sql" : e.message), "fejl"));
+  // Lagrer linjer som CSV-fil på PC-en
+  function hentFil(navn, linjer) {
     const felt = (v) => { const s = v == null ? "" : String(v); return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; };
-    const blob = new Blob(["﻿" + linjer.map((r) => r.map(felt).join(";")).join("\r\n") + "\r\n"], { type:"text/csv;charset=utf-8" });
+    const blob = new Blob(["\ufeff" + linjer.map((r) => r.map(felt).join(";")).join("\r\n") + "\r\n"], { type:"text/csv;charset=utf-8" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = navn; document.body.append(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  // Eksport = "send til ERP": i demoen havner filen i fanen ERP (demo) (d3_18). Ingen nedlasting -
+  // den kan lastes ned derfra. Mangler d3_18, lagres filen på PC-en som før.
+  async function sendTilErp(type, navn, linjer) {
+    try { await datalag.erpMotta(type, navn, linjer); }
+    catch (e) {
+      if (/d3_erp_motta|404|not find/i.test(e.message)) { hentFil(navn, linjer); log(`Demo-ERP mangler (d3_18_erp_demo.sql) – ${navn} lagret på PC-en`, "info"); return true; }
+      log("Send til ERP: " + e.message, "fejl"); alert("Send til ERP: " + e.message); return false;
+    }
+    log(`${navn} sendt til ERP – se fanen «ERP (demo)»`, "ok");
+    if (!$("fane-erp").classList.contains("skjult")) hentErp();
+    return true;
   }
   const stempel = () => { const d = new Date(), to = (n) => String(n).padStart(2,"0"); return `${d.getFullYear()}${to(d.getMonth()+1)}${to(d.getDate())}_${to(d.getHours())}${to(d.getMinutes())}`; };
   const ddato = (v) => tid(v);
@@ -564,18 +576,18 @@
     const linjer = [["Ordrenr","Varenr","Batch","BrikkeID","Produsert"]];
     for (const o of ordrer) for (const e of data.enh.filter((x) => x.produksjonsordreId === o.id))
       linjer.push([o.ordrenr, (o.produkt || {}).varenr || "", o.batch || "", e.uid, ddato(e.produsert)]);
-    hentFil(`ferdigmelding_${stempel()}.csv`, linjer, "ferdigmelding"); datalag.loggAktivitet("eksport_ferdigmelding");
+    if (!await sendTilErp("ferdigmelding", `ferdigmelding_${stempel()}.csv`, linjer)) return; datalag.loggAktivitet("eksport_ferdigmelding");
     try { await datalag.merkFerdigmeldingEksportert(ordrer.map((o) => o.id));
-      log(`Ferdigmelding eksportert: ${ordrer.length} ordre(r), ${linjer.length - 1} enhet(er)`, "ok"); hentAlt(true); }
+      log(`Ferdigmelding: ${ordrer.length} ordre(r), ${linjer.length - 1} enhet(er) merket som eksportert`, "ok"); hentAlt(true); }
     catch (e) { log("Eksport: " + e.message, "fejl"); }
   });
-  $("eksFors").addEventListener("click", () => {
+  $("eksFors").addEventListener("click", async () => {
     const fs = data.fs.filter((f) => !$("kunNye").checked || !f.eksportert);
     if (!fs.length) { alert("Ingen forsendelser å eksportere."); return; }
     const linjer = [["Ordrenr","Kundenr","Varenr","BrikkeID","Sendt","Fraktnr"]];
     for (const f of fs) { const { ko, linjer:li } = fsLinjer(f);
       for (const l of li) for (const u of l.uids) linjer.push([ko ? ko.ordrenr : "", ko ? ko.kundenr || "" : "", l.p.varenr, u, ddato(f.sendt), f.fraktnr || ""]); }
-    hentFil(`forsendelser_${stempel()}.csv`, linjer, "forsendelser"); datalag.loggAktivitet("eksport_forsendelser"); log(`Forsendelser eksportert: ${fs.length}`, "ok");
+    if (!await sendTilErp("forsendelser", `forsendelser_${stempel()}.csv`, linjer)) return; datalag.loggAktivitet("eksport_forsendelser");
   });
   $("eksFakt").addEventListener("click", async () => {
     const fs = data.fs.filter((f) => !$("kunNye").checked || !f.eksportert);
@@ -585,9 +597,9 @@
       for (const l of li) { const pris = l.p.pris == null ? null : Number(l.p.pris);
         linjer.push([ko ? ko.ordrenr : "", ko ? ko.kundenr || "" : "", ko ? ko.kundenavn || "" : "", l.p.varenr, l.p.navn, l.uids.length,
                      komma(pris), komma(pris == null ? null : pris * l.uids.length), ddato(f.sendt), f.fraktnr || ""]); } }
-    hentFil(`fakturagrunnlag_${stempel()}.csv`, linjer, "faktura"); datalag.loggAktivitet("eksport_faktura");
+    if (!await sendTilErp("faktura", `fakturagrunnlag_${stempel()}.csv`, linjer)) return; datalag.loggAktivitet("eksport_faktura");
     try { await datalag.merkForsendelserEksportert(fs.map((f) => f.id));
-      log(`Fakturagrunnlag eksportert: ${fs.length} forsendelse(r) – merket som eksportert`, "ok"); hentAlt(true); }
+      log(`Fakturagrunnlag: ${fs.length} forsendelse(r) merket som eksportert`, "ok"); hentAlt(true); }
     catch (e) { log("Eksport: " + e.message, "fejl"); }
   });
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DemoERP – DigJim</title>
-<!-- DemoERP (web), version 261206f – ERP-simulator til evaluering. Kunder, varer, produksjons- og kundeordrer,
+<!-- DemoERP (web), version 261206g – ERP-simulator til evaluering. Kunder, varer, produksjons- og kundeordrer,
      lager, innboks og faktura. Alle datakald via ../data.js (d3_21). Kun under evaluering. Norsk. -->
 <style>
   :root { --bg:#eef2f5; --kort:#fff; --tekst:#1c2733; --svag:#5f6b77; --linje:#d9e0e6; --aksent:#1f5f8b; --aksent2:#d9822b;
@@ -71,7 +71,7 @@
 <header>
   <img class="logo" src="../digjim_logo.png" alt="DigJim" onerror="this.remove(); document.getElementById('ordmerke').classList.remove('skjult')">
   <span id="ordmerke" class="ordmerke skjult">DIG JIM</span>
-  <h1>DemoERP</h1><span class="merke">EVALUERING</span><span class="ver">v261206f · ERP-simulator</span>
+  <h1>DemoERP</h1><span class="merke">EVALUERING</span><span class="ver">v261206g · ERP-simulator</span>
   <span class="bruger"><span id="bruger"></span><button id="logud" class="skjult">Logg ut</button></span>
 </header>
 
@@ -195,7 +195,7 @@
   </section>
 </main>
 
-<script src="../data.js?v=261206f"></script>
+<script src="../data.js?v=261206g"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -229,8 +229,19 @@
   document.querySelectorAll("#faner button").forEach((b) => b.addEventListener("click", () => {
     document.querySelectorAll("#faner button").forEach((x) => x.classList.toggle("aktiv", x === b));
     document.querySelectorAll(".fane").forEach((f) => f.classList.toggle("skjult", f.id !== "fane-" + b.dataset.fane));
-    if (b.dataset.fane === "lager") visLager(); if (b.dataset.fane === "meld") visMeldinger(); if (b.dataset.fane === "faktura") visFaktura();
+    opdaterFane();
   }));
+  // Opdatering ved faneskift og når vinduet/browserfanen bliver aktiv igen (fx efter arbejde i appen eller oversikten).
+  // Valgt række og udfyldte felter bevares. Ingen fast timer.
+  let sidst = 0;
+  async function opdaterFane() {
+    if ($("app").classList.contains("skjult")) return;
+    sidst = Date.now(); await hentAlt();
+    const f = (document.querySelector("#faner button.aktiv") || {}).dataset || {};
+    if (f.fane === "lager") visLager(); if (f.fane === "meld") visMeldinger(); if (f.fane === "faktura") visFaktura();
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - sidst > 2000) opdaterFane(); });
+  window.addEventListener("focus", () => { if (Date.now() - sidst > 2000) opdaterFane(); });
 
   async function hentAlt() {
     try {

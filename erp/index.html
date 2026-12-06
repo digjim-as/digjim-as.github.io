@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DemoERP – DigJim</title>
-<!-- DemoERP (web), version 261206b – ERP-simulator til evaluering. Kunder, varer, produksjons- og kundeordrer,
+<!-- DemoERP (web), version 261206c – ERP-simulator til evaluering. Kunder, varer, produksjons- og kundeordrer,
      lager, innboks og faktura. Alle datakald via ../data.js (d3_21). Kun under evaluering. Norsk. -->
 <style>
   :root { --bg:#eef2f5; --kort:#fff; --tekst:#1c2733; --svag:#5f6b77; --linje:#d9e0e6; --aksent:#1f5f8b; --aksent2:#d9822b;
@@ -70,7 +70,7 @@
 <header>
   <img class="logo" src="../digjim_logo.png" alt="DigJim" onerror="this.remove(); document.getElementById('ordmerke').classList.remove('skjult')">
   <span id="ordmerke" class="ordmerke skjult">DIG JIM</span>
-  <h1>DemoERP</h1><span class="merke">EVALUERING</span><span class="ver">v261206b · ERP-simulator</span>
+  <h1>DemoERP</h1><span class="merke">EVALUERING</span><span class="ver">v261206c · ERP-simulator</span>
   <span class="bruger"><span id="bruger"></span><button id="logud" class="skjult">Logg ut</button></span>
 </header>
 
@@ -91,7 +91,8 @@
 
   <section id="app" class="skjult">
     <p class="intro">DemoERP simulerer deres ERP-system: her opprettes kunder, varer og ordrer, som DigJim NFC (appen og
-      oversikten) arbeider videre med. Tilbake kommer ferdigmeldinger og fakturagrunnlag, som faktureres her.
+      oversikten) arbeider videre med. Tilbake kommer automatisk ferdigmeldinger, forsendelser og fakturagrunnlag (Innboks),
+      og sendte ordrer faktureres her. Ingen CSV-filer.
       I en ferdig løsning er dette deres eget ERP-system.</p>
     <div class="faner" id="faner">
       <button data-fane="kunder" class="aktiv">Kunder</button>
@@ -170,7 +171,7 @@
     <!-- FAKTURA -->
     <div class="kort fane skjult" id="fane-faktura">
       <h4 style="margin-top:0">Klar til fakturering</h4>
-      <p class="hjaelp">Forsendelser hvis fakturagrunnlag er sendt fra oversikten (Forsendelser → «Send fakturagrunnlag til ERP»).</p>
+      <p class="hjaelp">Forsendelser som er sendt i oversikten – fakturagrunnlaget kommer automatisk.</p>
       <div class="tabelboks" style="max-height:26vh"><table><thead><tr><th>sendt</th><th>kundeordre</th><th>kunde</th><th>fraktnr</th><th class="tal">enheter</th><th class="tal">sum eks. mva</th><th></th></tr></thead><tbody id="tbFb"></tbody></table></div>
       <h4>Fakturaer</h4>
       <div class="tabelboks" style="max-height:32vh"><table><thead><tr><th>fakturanr</th><th>dato</th><th>forfall</th><th>kunde</th><th>kundeordre</th><th class="tal">eks. mva</th><th class="tal">mva</th><th class="tal">totalt</th></tr></thead><tbody id="tbFakt"></tbody></table></div>
@@ -181,7 +182,7 @@
   </section>
 </main>
 
-<script src="../data.js?v=261206b"></script>
+<script src="../data.js?v=261206c"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -361,7 +362,7 @@
   async function visInnboks() {
     try { filer = await datalag.hentErpInnboks(); } catch (e) { return feil(e); }
     if (!filer.some((f) => f.id === valgtF)) valgtF = filer.length ? filer[0].id : null;
-    const tb = $("tbInn"); tb.replaceChildren(); if (!filer.length) tom(tb, 4, "Ingenting mottatt ennå – send fra oversikten");
+    const tb = $("tbInn"); tb.replaceChildren(); if (!filer.length) tom(tb, 4, "Ingenting mottatt ennå – meldinger kommer automatisk når en produksjonsordre er ferdig eller en ordre sendes");
     for (const f of filer) { const tr = document.createElement("tr"); if (f.id === valgtF) tr.className = "valgt";
       celle(tr, tid(f.tid)); celle(tr, TYPE[f.type] || f.type); celle(tr, f.filnavn); celle(tr, f.antall, "tal");
       tr.addEventListener("click", () => { valgtF = f.id; visInnboks(); }); tb.append(tr); }

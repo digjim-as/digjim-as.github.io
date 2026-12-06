@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DigJim NFC – oversikt</title>
-<!-- DigJim NFC – oversikt (web), version 261206b (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
+<!-- DigJim NFC – oversikt (web), version 261206c (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
 <style>
   :root { --bg:#f4f3ef; --kort:#fff; --tekst:#1f1d1a; --svag:#6b665d; --linje:#e2ded6; --aksent:#d9822b; --aksent-mork:#8a5216;
           --bla:#1565c0; --gron:#2e7d32; --graa:#757575; --rod:#c62828; --lilla:#6a1b9a; --tyrkis:#00838f; --gul:#fff3c4; }
@@ -77,7 +77,7 @@
 <body>
 <header>
   <img src="../digjim_logo.png" alt="DigJim" onerror="this.remove()" style="height:28px;background:#fff;border-radius:4px;padding:2px 6px">
-  <h1>DigJim NFC – oversikt</h1><span id="evalMerke" class="skjult" title="Evalueringsversjon – begrensninger er aktive" style="background:#d9822b;color:#fff;border-radius:4px;padding:2px 7px;font-size:12px;font-weight:700;letter-spacing:.5px;margin-left:8px">EVALUERING</span><span class="ver" id="ver">v261206b · ordreflyt med ERP</span>
+  <h1>DigJim NFC – oversikt</h1><span id="evalMerke" class="skjult" title="Evalueringsversjon – begrensninger er aktive" style="background:#d9822b;color:#fff;border-radius:4px;padding:2px 7px;font-size:12px;font-weight:700;letter-spacing:.5px;margin-left:8px">EVALUERING</span><span class="ver" id="ver">v261206c · ordreflyt med ERP</span>
   <a id="erpLenke" class="skjult" href="../erp/" target="_blank" style="color:#ffd8ad;font-size:13px;margin-left:8px">DemoERP ↗</a>
   <span class="bruger" id="bruger"></span>
 </header>
@@ -134,7 +134,7 @@
       <div class="vaerktoj">
         <button class="primaer" data-import="produkter">Importer produkter (CSV) …</button>
         <select class="eksempel" data-type="produkter" title="Eksempelfiler fra ERP – importeres som om de var valgt fra PC-en"><option value="">Eksempelfil fra ERP …</option><option value="1_varer_nye.csv">1 · nye varer (P-120, P-400)</option><option value="4_varer_med_feil.csv">4 · varer med feil (viser feilrapport)</option></select>
-        <span class="hjaelp">Kolonner: <code>Varenr;Navn;Kategori;Pris;Aktiv</code> – kjent varenr oppdateres, Aktiv=0 deaktiverer.</span>
+        <span class="hjaelp csvhjelp">Kolonner: <code>Varenr;Navn;Kategori;Pris;Aktiv</code> – kjent varenr oppdateres, Aktiv=0 deaktiverer.</span>
       </div>
       <div class="tabelboks" style="max-height:70vh"><table><thead><tr><th>varenr</th><th>navn</th><th>kategori</th><th>pris</th><th>aktiv</th>
         <th>enheter</th><th>på lager</th><th>oppdatert</th></tr></thead><tbody id="tbProd"></tbody></table></div>
@@ -146,7 +146,7 @@
         <button class="primaer" data-import="prodordrer">Importer produksjonsordrer (CSV) …</button>
         <select class="eksempel" data-type="prodordrer" title="Eksempelfiler fra ERP – importeres som om de var valgt fra PC-en"><option value="">Eksempelfil fra ERP …</option><option value="2_produksjonsordrer_nye.csv">2 · nye produksjonsordrer (PO-1004, PO-1005)</option></select>
         <button id="eksFaerdig">Send ferdigmelding til ERP</button>
-        <span class="hjaelp">Kolonner: <code>Ordrenr;Varenr;Antall;Batch;Leveringsdato</code></span>
+        <span class="hjaelp csvhjelp">Kolonner: <code>Ordrenr;Varenr;Antall;Batch;Leveringsdato</code></span>
       </div>
       <div class="tabelboks" style="max-height:70vh"><table><thead><tr><th>ordrenr</th><th>varenr</th><th>produkt</th><th>produsert</th><th>antall</th>
         <th>batch</th><th>levering</th><th>status</th><th>ferdig</th><th>eksportert</th></tr></thead><tbody id="tbPO"></tbody></table></div>
@@ -157,7 +157,7 @@
       <div class="vaerktoj">
         <button class="primaer" data-import="kundeordrer">Importer kundeordrer (CSV) …</button>
         <select class="eksempel" data-type="kundeordrer" title="Eksempelfiler fra ERP – importeres som om de var valgt fra PC-en"><option value="">Eksempelfil fra ERP …</option><option value="3_kundeordrer_nye.csv">3 · ny kundeordre (KO-5003)</option></select>
-        <span class="hjaelp">Kolonner: <code>Ordrenr;Kundenr;Kundenavn;Varenr;Antall;Leveringsdato</code> – én linje per ordrelinje</span>
+        <span class="hjaelp csvhjelp">Kolonner: <code>Ordrenr;Kundenr;Kundenavn;Varenr;Antall;Leveringsdato</code> – én linje per ordrelinje</span>
       </div>
       <div class="tabelboks"><table><thead><tr><th>ordrenr</th><th>kundenr</th><th>kunde</th><th>levering</th><th>status</th><th>plukket</th><th>linjer</th></tr></thead>
         <tbody id="tbKO"></tbody></table></div>
@@ -241,10 +241,10 @@
   <div class="knapper"><button id="nAvbryt">Avbryt</button><button id="nOk" class="primaer" style="background:var(--rod);border-color:var(--rod)" disabled>Nullstill</button></div>
 </div></div>
 
-<script src="../data.js?v=261206b"></script>
+<script src="../data.js?v=261206c"></script>
 <script>
   // Alle datakald går gennem datalaget ../data.js (window.datalag)
-  const VERSION = "261206b";
+  const VERSION = "261206c";
   const KUNDESIDE = "https://digjim-as.github.io/id/";
   const $ = (id) => document.getElementById(id);
   const STATUS_TEKST = { produceret:"produsert", paa_lager:"på lager", plukket:"plukket", sendt:"sendt", leveret:"levert",
@@ -279,15 +279,34 @@
 
   // ---------- evalueringsflag (d3_20): styrer demo-funktioner og begrensninger ----------
   let EVAL = true;
+  // Under evaluering: ingen CSV. Varer/ordrer oprettes i DemoERP, og meldinger til ERP sendes automatisk (d3_22).
+  // Ved live: CSV-import og CSV-eksport (nedlasting) som enkel kobling til deres eget ERP.
   function settEvaluering(ja) {
     EVAL = ja;
     $("evalMerke").classList.toggle("skjult", !ja);
     $("erpLenke").classList.toggle("skjult", !ja);
     $("nullstill").classList.toggle("skjult", !ja);
-    document.querySelectorAll("select.eksempel").forEach((x) => x.classList.toggle("skjult", !ja));
-    document.querySelector('#faner button[data-fane="erp"]').classList.toggle("skjult", !ja);
-    ["eksFaerdig", "eksFors", "eksFakt"].forEach((id) => { $(id).textContent = $(id).textContent.replace(ja ? /^Eksporter (.*) \(CSV\)$/ : /^Send (.*) til ERP$/, ja ? "Send $1 til ERP" : "Eksporter $1 (CSV)"); });
-    if (!ja && !$("fane-erp").classList.contains("skjult")) document.querySelector('#faner button[data-fane="enheder"]').click();
+    document.querySelectorAll("select.eksempel").forEach((x) => x.classList.add("skjult"));
+    document.querySelector('#faner button[data-fane="erp"]').classList.add("skjult");
+    document.querySelectorAll("[data-import]").forEach((b) => {
+      b.classList.toggle("skjult", ja);
+      let info = b.parentElement.querySelector(".erpinfo");
+      if (!info) { info = document.createElement("span"); info.className = "hjaelp erpinfo";
+        info.innerHTML = 'Opprettes i <a href="../erp/" target="_blank">DemoERP</a> (ERP-simulatoren)'; b.after(info); }
+      info.classList.toggle("skjult", !ja);
+    });
+    ["eksFaerdig", "eksFors", "eksFakt"].forEach((id) => {
+      const b = $(id); b.classList.toggle("skjult", ja);
+      b.textContent = b.textContent.replace(/^Send (.*) til ERP$/, "Eksporter $1 (CSV)");
+      let info = b.parentElement.querySelector(".erpinfo2");
+      if (!info) { info = document.createElement("span"); info.className = "hjaelp erpinfo2";
+        info.textContent = "Meldinger til ERP sendes automatisk (se DemoERP → Innboks)"; b.before(info); }
+      info.classList.toggle("skjult", !ja);
+    });
+    document.querySelectorAll(".csvhjelp").forEach((x) => x.classList.toggle("skjult", ja));
+    document.querySelector('#faner button[data-fane="importlog"]').classList.toggle("skjult", ja);
+    if (!$("fane-erp").classList.contains("skjult") || (ja && !$("fane-importlog").classList.contains("skjult")))
+      document.querySelector('#faner button[data-fane="enheder"]').click();
   }
   const evalNavn = (navn) => (EVAL ? "EVAL_" : "") + navn;
 
@@ -574,7 +593,7 @@
   // den kan lastes ned derfra. Mangler d3_18, lagres filen på PC-en som før.
   async function sendTilErp(type, navn, linjer) {
     navn = evalNavn(navn);
-    if (!EVAL) { hentFil(navn, linjer); log(`${navn} lagret på PC-en`, "ok"); return true; }
+    hentFil(navn, linjer); log(`${navn} lagret på PC-en`, "ok"); return true;
     try { await datalag.erpMotta(type, navn, linjer); }
     catch (e) {
       if (/d3_erp_motta|404|not find/i.test(e.message)) { hentFil(navn, linjer); log(`Demo-ERP mangler (d3_18_erp_demo.sql) – ${navn} lagret på PC-en`, "info"); return true; }

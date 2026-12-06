@@ -1,4 +1,4 @@
-// DigJim NFC – datalaget for websidene (oversikten /dashboard/, kundesiden /id/ og admin /admin/)      version 261206a
+// DigJim NFC – datalaget for websidene (oversikten /dashboard/, kundesiden /id/ og admin /admin/)      version 261206b
 //
 // ALLE kald til databasen samles her. Siderne kender kun funktionerne i `datalag` og de almindelige
 // objekter de returnerer – ikke database, tabeller eller kolonnenavne. Ved skift af database
@@ -262,6 +262,20 @@
     async lagreNotat(uid, tekst) { await logg(uid, "note", tekst); },
     async registrerBestilling(uid, tekst) { await logg(uid, "bestilt", tekst); },
     /** Nulstiller den indloggedes egne data til startdata. Sikkerhed: d3_nulstil – kun egne rækker. */
+    // ===== DemoERP (/erp/, d3_21) – kun under evaluering. Sikkerhed: databasefunktionerne afviser ved live. =====
+    /** Kundekartotek + kunder der kun findes på ordrer (fra_ordre = true). */
+    async erpKunder() { return svar(await rpc("d3_erp_kunder", {})).kunder || []; },
+    async erpLagreKunde(k) { svar(await rpc("d3_erp_lagre_kunde", { p_kundenr:k.kundenr, p_navn:k.navn, p_adresse:k.adresse || null,
+      p_postnr:k.postnr || null, p_sted:k.sted || null, p_epost:k.epost || null, p_telefon:k.telefon || null })); },
+    async erpSlettKunde(kundenr) { svar(await rpc("d3_erp_slett_kunde", { p_kundenr:kundenr })); },
+    /** Lager pr. vare: produsert, paa_lager, plukket, solgt, i_produksjon, bestilt, i_bruk. */
+    async erpLager() { return svar(await rpc("d3_erp_lager", {})).lager || []; },
+    /** Sletter vare / prodordre / kundeordre der ikke er brugt endnu. */
+    async erpSlett(type, nr) { svar(await rpc("d3_erp_slett", { p_type:type, p_nr:nr })); },
+    async erpFakturerbare() { return svar(await rpc("d3_erp_fakturerbare", {})).forsendelser || []; },
+    async erpLagFaktura(forsendelseId) { return svar(await rpc("d3_erp_lag_faktura", { p_forsendelse_id:forsendelseId })).fakturanr; },
+    async erpFakturaer() { return svar(await rpc("d3_erp_fakturaer", {})).fakturaer || []; },
+
     /** Evalueringsflag (d3_20): true = evalueringsversjon med begrensninger. Ingen login nødvendig. true ved fejl. */
     async evaluering() { try { return (await rpc("d3_evaluering", {}, true)) !== false; } catch (_) { return true; } },
     /** Demo-ERP (d3_18): gemmer en eksporteret CSV som "modtaget i ERP". linjer = [[kolonner], [værdier] ...] */

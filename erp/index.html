@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DemoERP – DigJim</title>
+<!-- DemoERP (web), version 261206b – ERP-simulator til evaluering. Kunder, varer, produksjons- og kundeordrer,
+     lager, innboks og faktura. Alle datakald via ../data.js (d3_21). Kun under evaluering. Norsk. -->
+<style>
+  :root { --bg:#eef2f5; --kort:#fff; --tekst:#1c2733; --svag:#5f6b77; --linje:#d9e0e6; --aksent:#1f5f8b; --aksent2:#d9822b;
+          --gron:#2e7d32; --rod:#c62828; --bla:#1565c0; --lilla:#6a1b9a; --tyrkis:#00838f; --graa:#757575; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--tekst); font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header { background:#1c3a52; color:#fff; padding:10px 18px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  header .logo { height:30px; background:#fff; border-radius:4px; padding:2px 6px; }
+  header .ordmerke { font-weight:800; letter-spacing:1px; font-size:18px; }
+  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header .ver { color:#bcd0e0; font-size:12px; }
+  .merke { background:var(--aksent2); color:#fff; border-radius:4px; padding:2px 7px; font-size:12px; font-weight:700; letter-spacing:.5px; }
+  header .bruger { margin-left:auto; font-size:13px; color:#bcd0e0; display:flex; gap:10px; align-items:center; }
+  header .bruger button { padding:4px 10px; }
+  main { padding:14px 18px 18px; max-width:1400px; margin:0 auto; }
+  .kort { background:var(--kort); border:1px solid var(--linje); border-radius:10px; }
+  button, select, input { font:inherit; }
+  button { padding:6px 14px; border:1px solid #b8c4ce; background:#fff; border-radius:6px; cursor:pointer; }
+  button:hover:not(:disabled) { background:#f2f6f9; }
+  button:disabled { opacity:.5; cursor:default; }
+  button.primaer { background:var(--aksent); border-color:var(--aksent); color:#fff; font-weight:600; }
+  button.fare { color:var(--rod); border-color:#e2b4b4; }
+  input, select { padding:6px 8px; border:1px solid #b8c4ce; border-radius:6px; background:#fff; }
+  .skjult { display:none !important; }
+  #login { max-width:380px; margin:60px auto; padding:24px; }
+  #login h2 { margin:0 0 14px; font-size:20px; }
+  #login label { display:block; color:var(--svag); margin:10px 0 4px; }
+  #login input { width:100%; }
+  #login button { width:100%; margin-top:18px; padding:10px; }
+  #loginFejl, #stengt { color:var(--rod); margin-top:10px; }
+  .intro { color:var(--svag); margin:0 0 10px; font-size:13px; }
+  .faner { display:flex; gap:2px; flex-wrap:wrap; }
+  .faner button { border-radius:8px 8px 0 0; border-bottom:none; background:#dde5eb; }
+  .faner button.aktiv { background:#fff; font-weight:600; }
+  .fane { border-top-left-radius:0; padding:12px; }
+  .delt { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr); gap:14px; align-items:start; }
+  @media (max-width: 900px) { .delt { grid-template-columns:1fr; } }
+  .tabelboks { max-height:56vh; overflow:auto; border:1px solid var(--linje); border-radius:8px; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { padding:5px 9px; text-align:left; border-bottom:1px solid #e8edf1; white-space:nowrap; }
+  th { position:sticky; top:0; background:#e9eff4; font-weight:600; z-index:1; }
+  td.tal, th.tal { text-align:right; font-variant-numeric:tabular-nums; }
+  tbody tr { cursor:pointer; } tbody tr:hover { background:#f5f9fc; }
+  tr.valgt td { background:#dbeaf6 !important; }
+  .tom { padding:14px; color:var(--svag); }
+  .skjema { border:1px solid var(--linje); border-radius:8px; padding:12px; background:#fafcfd; }
+  .skjema h3 { margin:0 0 10px; font-size:15px; color:var(--aksent); }
+  .skjema label { display:block; font-size:12.5px; color:var(--svag); margin:8px 0 3px; }
+  .skjema input, .skjema select { width:100%; }
+  .to { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .knapper { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .linjer { margin-top:6px; }
+  .linjer .rad { display:grid; grid-template-columns:1fr 80px 32px; gap:6px; margin-bottom:6px; }
+  .linjer .rad button { padding:4px 0; }
+  .s-aaben { color:var(--bla); } .s-faerdig { color:var(--gron); } .s-plukket { color:var(--lilla); } .s-sendt { color:#8a5216; }
+  .hjaelp { color:var(--svag); font-size:12.5px; }
+  h4 { margin:14px 0 6px; color:var(--aksent); }
+  #log { margin-top:12px; padding:8px 12px; font:12px/1.5 ui-monospace,Consolas,monospace; max-height:110px; overflow:auto; }
+  #log .ok { color:#08780a; } #log .fejl { color:#c00000; } #log .info { color:#0645ad; }
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" src="../digjim_logo.png" alt="DigJim" onerror="this.remove(); document.getElementById('ordmerke').classList.remove('skjult')">
+  <span id="ordmerke" class="ordmerke skjult">DIG JIM</span>
+  <h1>DemoERP</h1><span class="merke">EVALUERING</span><span class="ver">v261206b · ERP-simulator</span>
+  <span class="bruger"><span id="bruger"></span><button id="logud" class="skjult">Logg ut</button></span>
+</header>
+
+<main>
+  <section id="login" class="kort">
+    <h2>Logg inn i DemoERP</h2>
+    <form id="loginForm">
+      <label for="email">E-post</label><input id="email" type="email" autocomplete="username" required>
+      <label for="kode">Passord</label><input id="kode" type="password" autocomplete="current-password" required>
+      <button class="primaer" type="submit">Logg inn</button>
+      <div id="loginFejl"></div>
+    </form>
+  </section>
+
+  <section id="stengt" class="kort skjult" style="padding:24px">
+    DemoERP er kun tilgjengelig i evalueringsversjonen.
+  </section>
+
+  <section id="app" class="skjult">
+    <p class="intro">DemoERP simulerer deres ERP-system: her opprettes kunder, varer og ordrer, som DigJim NFC (appen og
+      oversikten) arbeider videre med. Tilbake kommer ferdigmeldinger og fakturagrunnlag, som faktureres her.
+      I en ferdig løsning er dette deres eget ERP-system.</p>
+    <div class="faner" id="faner">
+      <button data-fane="kunder" class="aktiv">Kunder</button>
+      <button data-fane="varer">Varer</button>
+      <button data-fane="prod">Produksjonsordrer</button>
+      <button data-fane="salg">Kundeordrer</button>
+      <button data-fane="lager">Lager</button>
+      <button data-fane="innboks">Innboks</button>
+      <button data-fane="faktura">Faktura</button>
+    </div>
+
+    <!-- KUNDER -->
+    <div class="kort fane" id="fane-kunder"><div class="delt">
+      <div class="tabelboks"><table><thead><tr><th>kundenr</th><th>navn</th><th>sted</th><th>e-post</th><th>telefon</th></tr></thead><tbody id="tbKunder"></tbody></table></div>
+      <div class="skjema"><h3 id="kTitel">Ny kunde</h3>
+        <div class="to"><div><label>Kundenr *</label><input id="kNr" maxlength="30"></div><div><label>Navn *</label><input id="kNavn" maxlength="100"></div></div>
+        <label>Adresse</label><input id="kAdr" maxlength="150">
+        <div class="to"><div><label>Postnr</label><input id="kPost" maxlength="12"></div><div><label>Sted</label><input id="kSted" maxlength="60"></div></div>
+        <div class="to"><div><label>E-post</label><input id="kEpost" type="email" maxlength="200"></div><div><label>Telefon</label><input id="kTlf" maxlength="30"></div></div>
+        <div class="knapper"><button class="primaer" id="kLagre">Lagre</button><button id="kNy">Ny</button><button class="fare" id="kSlett" disabled>Slett</button></div>
+        <p class="hjaelp">Kunder som bare finnes på ordrer (fra CSV) vises også – lagre dem for å legge til adresse.</p>
+      </div>
+    </div></div>
+
+    <!-- VARER -->
+    <div class="kort fane skjult" id="fane-varer"><div class="delt">
+      <div class="tabelboks"><table><thead><tr><th>varenr</th><th>navn</th><th>kategori</th><th class="tal">pris</th><th>aktiv</th></tr></thead><tbody id="tbVarer"></tbody></table></div>
+      <div class="skjema"><h3 id="vTitel">Ny vare</h3>
+        <div class="to"><div><label>Varenr *</label><input id="vNr" maxlength="30"></div><div><label>Navn *</label><input id="vNavn" maxlength="100"></div></div>
+        <div class="to"><div><label>Kategori</label><input id="vKat" maxlength="60"></div><div><label>Pris (eks. mva)</label><input id="vPris" inputmode="decimal"></div></div>
+        <label style="display:flex;gap:6px;align-items:center;margin-top:10px"><input id="vAktiv" type="checkbox" checked style="width:auto"> Aktiv (kan brukes på nye ordrer)</label>
+        <div class="knapper"><button class="primaer" id="vLagre">Lagre</button><button id="vNy">Ny</button><button class="fare" id="vSlett" disabled>Slett</button></div>
+        <p class="hjaelp">Varer som er brukt i ordrer eller enheter kan ikke slettes – sett dem inaktive.</p>
+      </div>
+    </div></div>
+
+    <!-- PRODUKSJONSORDRER -->
+    <div class="kort fane skjult" id="fane-prod"><div class="delt">
+      <div class="tabelboks"><table><thead><tr><th>ordrenr</th><th>vare</th><th class="tal">antall</th><th class="tal">produsert</th><th>batch</th><th>levering</th><th>status</th></tr></thead><tbody id="tbProd"></tbody></table></div>
+      <div class="skjema"><h3>Ny produksjonsordre</h3>
+        <div class="to"><div><label>Ordrenr *</label><input id="pNr" maxlength="30"></div><div><label>Antall *</label><input id="pAntall" type="number" min="1" value="1"></div></div>
+        <label>Vare *</label><select id="pVare"></select>
+        <div class="to"><div><label>Batch</label><input id="pBatch" maxlength="30"></div><div><label>Leveringsdato</label><input id="pDato" type="date"></div></div>
+        <div class="knapper"><button class="primaer" id="pLagre">Opprett</button><button class="fare" id="pSlett" disabled>Slett valgt</button></div>
+        <p class="hjaelp">Ordren vises straks under Produksjon i appen. Kan slettes så lenge ingen enheter er produsert.</p>
+      </div>
+    </div></div>
+
+    <!-- KUNDEORDRER -->
+    <div class="kort fane skjult" id="fane-salg"><div class="delt">
+      <div class="tabelboks"><table><thead><tr><th>ordrenr</th><th>kunde</th><th>linjer</th><th>levering</th><th>status</th></tr></thead><tbody id="tbSalg"></tbody></table></div>
+      <div class="skjema"><h3>Ny kundeordre</h3>
+        <div class="to"><div><label>Ordrenr *</label><input id="sNr" maxlength="30"></div><div><label>Leveringsdato</label><input id="sDato" type="date"></div></div>
+        <label>Kunde *</label><select id="sKunde"></select>
+        <label>Linjer * (vare og antall)</label>
+        <div class="linjer" id="sLinjer"></div>
+        <button id="sNyLinje">+ Linje</button>
+        <div class="knapper"><button class="primaer" id="sLagre">Opprett</button><button class="fare" id="sSlett" disabled>Slett valgt</button></div>
+        <p class="hjaelp">Ordren vises straks under Plukk i appen. Kan slettes så lenge ingenting er plukket eller sendt.</p>
+      </div>
+    </div></div>
+
+    <!-- LAGER -->
+    <div class="kort fane skjult" id="fane-lager">
+      <div class="tabelboks"><table><thead><tr><th>varenr</th><th>navn</th><th class="tal">i produksjon</th><th class="tal">produsert</th><th class="tal">på lager</th><th class="tal">plukket</th><th class="tal">bestilt (ikke plukket)</th><th class="tal">solgt</th></tr></thead><tbody id="tbLager"></tbody></table></div>
+      <p class="hjaelp">Tallene kommer fra DigJim NFC (enhetene og deres status). «I produksjon» = rest på åpne produksjonsordrer.</p>
+    </div>
+
+    <!-- INNBOKS -->
+    <div class="kort fane skjult" id="fane-innboks">
+      <div class="tabelboks" style="max-height:30vh"><table><thead><tr><th>mottatt</th><th>type</th><th>fil</th><th class="tal">linjer</th></tr></thead><tbody id="tbInn"></tbody></table></div>
+      <h4 id="innTitel">Velg en fil</h4>
+      <div class="tabelboks" style="max-height:36vh"><table><thead id="thInnL"></thead><tbody id="tbInnL"></tbody></table></div>
+    </div>
+
+    <!-- FAKTURA -->
+    <div class="kort fane skjult" id="fane-faktura">
+      <h4 style="margin-top:0">Klar til fakturering</h4>
+      <p class="hjaelp">Forsendelser hvis fakturagrunnlag er sendt fra oversikten (Forsendelser → «Send fakturagrunnlag til ERP»).</p>
+      <div class="tabelboks" style="max-height:26vh"><table><thead><tr><th>sendt</th><th>kundeordre</th><th>kunde</th><th>fraktnr</th><th class="tal">enheter</th><th class="tal">sum eks. mva</th><th></th></tr></thead><tbody id="tbFb"></tbody></table></div>
+      <h4>Fakturaer</h4>
+      <div class="tabelboks" style="max-height:32vh"><table><thead><tr><th>fakturanr</th><th>dato</th><th>forfall</th><th>kunde</th><th>kundeordre</th><th class="tal">eks. mva</th><th class="tal">mva</th><th class="tal">totalt</th></tr></thead><tbody id="tbFakt"></tbody></table></div>
+      <p class="hjaelp">Klikk på en faktura for å vise og skrive den ut (eller lagre som PDF).</p>
+    </div>
+
+    <div id="log" class="kort"></div>
+  </section>
+</main>
+
+<script src="../data.js?v=261206b"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const kr = (n) => n == null ? "" : Number(n).toLocaleString("nb-NO", { minimumFractionDigits:2, maximumFractionDigits:2 });
+  const dato = (d) => d ? String(d).slice(0, 10) : "";
+  const tid = (t) => t ? new Date(t).toLocaleString("nb-NO", { dateStyle:"short", timeStyle:"short" }) : "";
+  const STATUS = { aaben:"åpen", faerdig:"ferdig", plukket:"plukket", sendt:"sendt", annulleret:"annullert" };
+  function log(t, k = "info") { const d = document.createElement("div"); d.className = k; d.textContent = new Date().toLocaleTimeString("nb-NO") + "  " + t; $("log").prepend(d); }
+  function feil(e) { log(e.message || String(e), "fejl"); alert(e.message || String(e)); }
+  function celle(tr, v, kl) { const td = document.createElement("td"); td.textContent = v == null ? "" : v; if (kl) td.className = kl; tr.append(td); return td; }
+  function tom(tb, n, t) { const tr = document.createElement("tr"); const td = document.createElement("td"); td.colSpan = n; td.className = "tom"; td.textContent = t; tr.append(td); tb.append(tr); }
+  function nesteNr(liste, prefiks, start) {
+    let m = start; for (const o of liste) { const r = new RegExp("^" + prefiks + "(\\d+)$").exec(o.ordrenr || ""); if (r) m = Math.max(m, +r[1]); }
+    return prefiks + (m + 1);
+  }
+
+  let kunder = [], varer = [], prod = [], salg = [], enheter = [], valgtK = null, valgtV = null, valgtP = null, valgtS = null;
+
+  // ---------- innlogging ----------
+  async function start() {
+    $("login").classList.add("skjult");
+    $("bruger").textContent = datalag.innloggetEpost(); $("logud").classList.remove("skjult");
+    if (!(await datalag.evaluering())) { $("stengt").classList.remove("skjult"); return; }
+    $("app").classList.remove("skjult"); await hentAlt();
+  }
+  $("loginForm").addEventListener("submit", async (e) => { e.preventDefault(); $("loginFejl").textContent = "";
+    try { await datalag.loggInn($("email").value, $("kode").value); await start(); } catch (x) { $("loginFejl").textContent = x.message; } });
+  $("logud").addEventListener("click", () => { datalag.loggUt(); location.reload(); });
+
+  document.querySelectorAll("#faner button").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll("#faner button").forEach((x) => x.classList.toggle("aktiv", x === b));
+    document.querySelectorAll(".fane").forEach((f) => f.classList.toggle("skjult", f.id !== "fane-" + b.dataset.fane));
+    if (b.dataset.fane === "lager") visLager(); if (b.dataset.fane === "innboks") visInnboks(); if (b.dataset.fane === "faktura") visFaktura();
+  }));
+
+  async function hentAlt() {
+    try {
+      [kunder, varer, prod, salg, enheter] = await Promise.all([datalag.erpKunder(), datalag.hentProdukter(),
+        datalag.hentProduksjonsordrer(), datalag.hentKundeordrer(), datalag.hentEnheter()]);
+      visKunder(); visVarer(); visProd(); visSalg();
+    } catch (e) { feil(e); }
+  }
+
+  // ---------- kunder ----------
+  function visKunder() {
+    const tb = $("tbKunder"); tb.replaceChildren();
+    if (!kunder.length) tom(tb, 5, "Ingen kunder ennå");
+    for (const k of kunder) { const tr = document.createElement("tr"); if (k.kundenr === valgtK) tr.className = "valgt";
+      celle(tr, k.kundenr); celle(tr, k.navn + (k.fra_ordre ? "  (fra ordre)" : "")); celle(tr, [k.postnr, k.sted].filter(Boolean).join(" "));
+      celle(tr, k.epost); celle(tr, k.telefon); tr.addEventListener("click", () => fyllKunde(k)); tb.append(tr); }
+    const sel = $("sKunde"), v = sel.value; sel.replaceChildren(new Option("– velg kunde –", ""));
+    for (const k of kunder) sel.append(new Option(`${k.kundenr} · ${k.navn}`, k.kundenr)); sel.value = v;
+  }
+  function fyllKunde(k) {
+    valgtK = k ? k.kundenr : null; $("kTitel").textContent = k ? (k.fra_ordre ? "Kunde fra ordre – lagre for å legge til" : "Rediger kunde") : "Ny kunde";
+    $("kNr").value = k?.kundenr || ""; $("kNavn").value = k?.navn || ""; $("kAdr").value = k?.adresse || ""; $("kPost").value = k?.postnr || "";
+    $("kSted").value = k?.sted || ""; $("kEpost").value = k?.epost || ""; $("kTlf").value = k?.telefon || "";
+    $("kNr").readOnly = !!(k && !k.fra_ordre); $("kSlett").disabled = !k || k.fra_ordre; visKunder();
+  }
+  $("kNy").addEventListener("click", () => fyllKunde(null));
+  $("kLagre").addEventListener("click", async () => {
+    const k = { kundenr:$("kNr").value.trim(), navn:$("kNavn").value.trim(), adresse:$("kAdr").value, postnr:$("kPost").value,
+      sted:$("kSted").value, epost:$("kEpost").value.trim(), telefon:$("kTlf").value };
+    try { await datalag.erpLagreKunde(k); log(`Kunde ${k.kundenr} lagret`, "ok"); kunder = await datalag.erpKunder();
+      fyllKunde(kunder.find((x) => x.kundenr === k.kundenr) || null); } catch (e) { feil(e); }
+  });
+  $("kSlett").addEventListener("click", async () => {
+    if (!valgtK || !confirm(`Slette kunde ${valgtK}?`)) return;
+    try { await datalag.erpSlettKunde(valgtK); log(`Kunde ${valgtK} slettet`, "ok"); kunder = await datalag.erpKunder(); fyllKunde(null); } catch (e) { feil(e); }
+  });
+
+  // ---------- varer (via samme import som CSV) ----------
+  async function importer(type, rader, hva) {
+    const r = await datalag.importer(type, rader, false, "DemoERP");
+    if (r.feil.length) throw new Error(r.feil.map((f) => f.tekst).join("; "));
+    if (r.hoppetOver) throw new Error(`${hva} finnes allerede`);
+    return r;
+  }
+  function visVarer() {
+    const tb = $("tbVarer"); tb.replaceChildren();
+    if (!varer.length) tom(tb, 5, "Ingen varer ennå");
+    for (const v of varer) { const tr = document.createElement("tr"); if (v.varenr === valgtV) tr.className = "valgt";
+      celle(tr, v.varenr); celle(tr, v.navn); celle(tr, v.kategori); celle(tr, kr(v.pris), "tal"); celle(tr, v.aktiv ? "ja" : "nei");
+      tr.addEventListener("click", () => fyllVare(v)); tb.append(tr); }
+    for (const sel of [$("pVare"), ...document.querySelectorAll("#sLinjer select")]) {
+      const v = sel.value; sel.replaceChildren(new Option("– velg vare –", ""));
+      for (const x of varer.filter((x) => x.aktiv)) sel.append(new Option(`${x.varenr} · ${x.navn}`, x.varenr)); sel.value = v;
+    }
+  }
+  function fyllVare(v) {
+    valgtV = v ? v.varenr : null; $("vTitel").textContent = v ? "Rediger vare" : "Ny vare";
+    $("vNr").value = v?.varenr || ""; $("vNavn").value = v?.navn || ""; $("vKat").value = v?.kategori || "";
+    $("vPris").value = v?.pris == null ? "" : String(v.pris).replace(".", ","); $("vAktiv").checked = v ? v.aktiv : true;
+    $("vNr").readOnly = !!v; $("vSlett").disabled = !v; visVarer();
+  }
+  $("vNy").addEventListener("click", () => fyllVare(null));
+  $("vLagre").addEventListener("click", async () => {
+    const nr = $("vNr").value.trim();
+    try { await importer("produkter", [{ varenr:nr, navn:$("vNavn").value.trim(), kategori:$("vKat").value.trim(),
+      pris:$("vPris").value.trim(), aktiv:$("vAktiv").checked ? "1" : "0" }], "Varen");
+      log(`Vare ${nr} lagret`, "ok"); varer = await datalag.hentProdukter(); fyllVare(varer.find((x) => x.varenr === nr) || null); } catch (e) { feil(e); }
+  });
+  $("vSlett").addEventListener("click", async () => {
+    if (!valgtV || !confirm(`Slette vare ${valgtV}?`)) return;
+    try { await datalag.erpSlett("vare", valgtV); log(`Vare ${valgtV} slettet`, "ok"); varer = await datalag.hentProdukter(); fyllVare(null); } catch (e) { feil(e); }
+  });
+
+  // ---------- produksjonsordrer ----------
+  function visProd() {
+    const tb = $("tbProd"); tb.replaceChildren();
+    if (!prod.length) tom(tb, 7, "Ingen produksjonsordrer");
+    for (const o of prod) { const tr = document.createElement("tr"); if (o.ordrenr === valgtP) tr.className = "valgt";
+      const n = enheter.filter((e) => e.produksjonsordreId === o.id).length;
+      celle(tr, o.ordrenr); celle(tr, o.produkt ? `${o.produkt.varenr} · ${o.produkt.navn}` : ""); celle(tr, o.antall, "tal");
+      celle(tr, n, "tal"); celle(tr, o.batch); celle(tr, dato(o.leveringsdato)); celle(tr, STATUS[o.status] || o.status, "s-" + o.status);
+      tr.addEventListener("click", () => { valgtP = o.ordrenr; $("pSlett").disabled = false; visProd(); }); tb.append(tr); }
+    if (!$("pNr").value) $("pNr").value = nesteNr(prod, "PO-", 1000);
+    if (!$("pBatch").value) { const d = new Date(); $("pBatch").value = `B${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}-${String(prod.length + 1).padStart(2, "0")}`; }
+  }
+  $("pLagre").addEventListener("click", async () => {
+    const nr = $("pNr").value.trim();
+    try { await importer("produksjonsordrer", [{ ordrenr:nr, varenr:$("pVare").value, antall:$("pAntall").value,
+      batch:$("pBatch").value.trim(), leveringsdato:$("pDato").value }], `Ordrenr ${nr}`);
+      log(`Produksjonsordre ${nr} opprettet`, "ok"); $("pNr").value = ""; $("pBatch").value = ""; await hentAlt(); } catch (e) { feil(e); }
+  });
+  $("pSlett").addEventListener("click", async () => {
+    if (!valgtP || !confirm(`Slette produksjonsordre ${valgtP}?`)) return;
+    try { await datalag.erpSlett("prodordre", valgtP); log(`Produksjonsordre ${valgtP} slettet`, "ok"); valgtP = null; $("pSlett").disabled = true; await hentAlt(); } catch (e) { feil(e); }
+  });
+
+  // ---------- kundeordrer ----------
+  function nyLinje() {
+    const rad = document.createElement("div"); rad.className = "rad";
+    const sel = document.createElement("select"); const ant = document.createElement("input"); ant.type = "number"; ant.min = "1"; ant.value = "1";
+    const x = document.createElement("button"); x.textContent = "✕"; x.title = "Fjern linje"; x.addEventListener("click", () => rad.remove());
+    rad.append(sel, ant, x); $("sLinjer").append(rad); visVarer();
+  }
+  $("sNyLinje").addEventListener("click", nyLinje);
+  function visSalg() {
+    const tb = $("tbSalg"); tb.replaceChildren();
+    if (!salg.length) tom(tb, 5, "Ingen kundeordrer");
+    for (const o of salg) { const tr = document.createElement("tr"); if (o.ordrenr === valgtS) tr.className = "valgt";
+      celle(tr, o.ordrenr); celle(tr, [o.kundenr, o.kundenavn].filter(Boolean).join(" · "));
+      celle(tr, o.linjer.map((l) => `${l.antall} × ${l.produkt ? l.produkt.varenr : "?"}`).join(", ")); celle(tr, dato(o.leveringsdato));
+      celle(tr, STATUS[o.status] || o.status, "s-" + o.status);
+      tr.addEventListener("click", () => { valgtS = o.ordrenr; $("sSlett").disabled = false; visSalg(); }); tb.append(tr); }
+    if (!$("sNr").value) $("sNr").value = nesteNr(salg, "KO-", 5000);
+    if (!$("sLinjer").children.length) nyLinje();
+  }
+  $("sLagre").addEventListener("click", async () => {
+    const nr = $("sNr").value.trim(), k = kunder.find((x) => x.kundenr === $("sKunde").value);
+    const linjer = [...$("sLinjer").children].map((r) => ({ varenr:r.querySelector("select").value, antall:r.querySelector("input").value })).filter((l) => l.varenr);
+    try {
+      if (!k) throw new Error("Velg kunde"); if (!linjer.length) throw new Error("Legg til minst én linje");
+      await importer("kundeordrer", linjer.map((l) => ({ ordrenr:nr, kundenr:k.kundenr, kundenavn:k.navn, varenr:l.varenr, antall:l.antall,
+        leveringsdato:$("sDato").value })), `Ordrenr ${nr}`);
+      log(`Kundeordre ${nr} opprettet (${linjer.length} linje(r))`, "ok"); $("sNr").value = ""; $("sLinjer").replaceChildren(); await hentAlt();
+    } catch (e) { feil(e); }
+  });
+  $("sSlett").addEventListener("click", async () => {
+    if (!valgtS || !confirm(`Slette kundeordre ${valgtS}?`)) return;
+    try { await datalag.erpSlett("kundeordre", valgtS); log(`Kundeordre ${valgtS} slettet`, "ok"); valgtS = null; $("sSlett").disabled = true; await hentAlt(); } catch (e) { feil(e); }
+  });
+
+  // ---------- lager ----------
+  async function visLager() {
+    const tb = $("tbLager"); tb.replaceChildren();
+    try { const l = await datalag.erpLager(); if (!l.length) tom(tb, 8, "Ingen varer");
+      for (const v of l) { const tr = document.createElement("tr"); celle(tr, v.varenr); celle(tr, v.navn + (v.aktiv ? "" : " (inaktiv)"));
+        for (const k of ["i_produksjon", "produsert", "paa_lager", "plukket", "bestilt", "solgt"]) celle(tr, v[k], "tal"); tb.append(tr); }
+    } catch (e) { feil(e); }
+  }
+
+  // ---------- innboks ----------
+  const TYPE = { ferdigmelding:"Ferdigmelding (produksjon)", forsendelser:"Forsendelser", faktura:"Fakturagrunnlag" };
+  let filer = [], valgtF = null;
+  async function visInnboks() {
+    try { filer = await datalag.hentErpInnboks(); } catch (e) { return feil(e); }
+    if (!filer.some((f) => f.id === valgtF)) valgtF = filer.length ? filer[0].id : null;
+    const tb = $("tbInn"); tb.replaceChildren(); if (!filer.length) tom(tb, 4, "Ingenting mottatt ennå – send fra oversikten");
+    for (const f of filer) { const tr = document.createElement("tr"); if (f.id === valgtF) tr.className = "valgt";
+      celle(tr, tid(f.tid)); celle(tr, TYPE[f.type] || f.type); celle(tr, f.filnavn); celle(tr, f.antall, "tal");
+      tr.addEventListener("click", () => { valgtF = f.id; visInnboks(); }); tb.append(tr); }
+    const v = filer.find((f) => f.id === valgtF); $("thInnL").replaceChildren(); $("tbInnL").replaceChildren();
+    if (!v) { $("innTitel").textContent = "Velg en fil"; return; }
+    $("innTitel").textContent = `${TYPE[v.type] || v.type} · ${v.filnavn}`;
+    const [h, ...rader] = v.linjer || []; const hr = document.createElement("tr");
+    for (const k of h || []) { const th = document.createElement("th"); th.textContent = k; hr.append(th); } $("thInnL").append(hr);
+    for (const r of rader) { const tr = document.createElement("tr"); for (const x of r) celle(tr, x); $("tbInnL").append(tr); }
+  }
+
+  // ---------- faktura ----------
+  let fakturaer = [];
+  async function visFaktura() {
+    try {
+      const [fb, fk] = await Promise.all([datalag.erpFakturerbare(), datalag.erpFakturaer()]); fakturaer = fk;
+      const tb = $("tbFb"); tb.replaceChildren(); if (!fb.length) tom(tb, 7, "Ingen forsendelser klare til fakturering");
+      for (const f of fb) { const tr = document.createElement("tr"); celle(tr, tid(f.sendt)); celle(tr, f.ordrenr); celle(tr, `${f.kundenr || ""} · ${f.kundenavn || ""}`);
+        celle(tr, f.fragtnr); celle(tr, f.antall, "tal"); celle(tr, kr(f.sum_eks), "tal");
+        const b = document.createElement("button"); b.className = "primaer"; b.textContent = "Lag faktura";
+        b.addEventListener("click", async (e) => { e.stopPropagation(); b.disabled = true;
+          try { const nr = await datalag.erpLagFaktura(f.id); log(`Faktura ${nr} laget for ${f.ordrenr} – klikk på den for å skrive ut`, "ok"); await visFaktura(); }
+          catch (x) { feil(x); b.disabled = false; } });
+        const td = document.createElement("td"); td.append(b); tr.append(td); tb.append(tr); }
+      const t2 = $("tbFakt"); t2.replaceChildren(); if (!fk.length) tom(t2, 8, "Ingen fakturaer ennå");
+      for (const f of fk) { const tr = document.createElement("tr"); celle(tr, f.fakturanr); celle(tr, dato(f.dato)); celle(tr, dato(f.forfall));
+        celle(tr, `${f.kunde.kundenr || ""} · ${f.kunde.navn || ""}`); celle(tr, f.ordrenr); celle(tr, kr(f.sum_eks), "tal"); celle(tr, kr(f.mva), "tal");
+        celle(tr, kr(f.sum_inkl), "tal"); tr.addEventListener("click", () => skrivUt(f)); t2.append(tr); }
+    } catch (e) { feil(e); }
+  }
+  function skrivUt(f) {
+    const w = window.open("", "_blank"); if (!w) return alert("Tillat popup-vinduer for å vise fakturaen");
+    const d = w.document, k = f.kunde || {};
+    const e = (tag, txt, css) => { const x = d.createElement(tag); if (txt != null) x.textContent = txt; if (css) x.style.cssText = css; return x; };
+    d.title = `Faktura ${f.fakturanr}`;
+    d.body.style.cssText = "font:14px/1.45 system-ui,Segoe UI,sans-serif;max-width:760px;margin:30px auto;color:#1c2733;position:relative";
+    const wm = e("div", "EVALUERING – ikke gyldig faktura", "position:fixed;top:40%;left:0;right:0;text-align:center;font-size:44px;font-weight:800;color:rgba(217,130,43,.18);transform:rotate(-18deg);pointer-events:none");
+    const topp = e("div", null, "display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #1f5f8b;padding-bottom:10px");
+    const venstre = e("div"); const logo = d.createElement("img"); logo.src = new URL("../digjim_logo.png", location.href).href;
+    logo.style.cssText = "height:44px;display:block;margin-bottom:4px"; logo.onerror = () => logo.remove();
+    venstre.append(logo, e("div", "DIG JIM AS", "font-weight:800;font-size:20px;letter-spacing:1px"), e("div", "digjim.no", "color:#5f6b77;font-size:12.5px"));
+    const hoyre = e("div", null, "text-align:right"); hoyre.append(e("div", "FAKTURA", "font-size:24px;font-weight:700;color:#1f5f8b"),
+      e("div", `Fakturanr: ${f.fakturanr}`), e("div", `Fakturadato: ${dato(f.dato)}`), e("div", `Forfall: ${dato(f.forfall)}`));
+    topp.append(venstre, hoyre);
+    const kunde = e("div", null, "margin:18px 0"); kunde.append(e("b", k.navn || ""), e("div", k.adresse || ""), e("div", [k.postnr, k.sted].filter(Boolean).join(" ")),
+      e("div", `Kundenr: ${k.kundenr || ""}`, "color:#5f6b77;font-size:12.5px"));
+    const ref = e("div", `Kundeordre: ${f.ordrenr || ""}   ·   Fraktnr: ${f.fragtnr || ""}`, "color:#5f6b77;margin-bottom:8px");
+    const tab = e("table", null, "width:100%;border-collapse:collapse"); const th = (t, r) => e("th", t, "text-align:" + (r ? "right" : "left") + ";border-bottom:1px solid #b8c4ce;padding:6px 4px");
+    const hr = d.createElement("tr"); hr.append(th("Varenr"), th("Beskrivelse"), th("Antall", 1), th("Pris", 1), th("Beløp", 1)); tab.append(hr);
+    const td = (t, r) => e("td", t, "padding:5px 4px;border-bottom:1px solid #e8edf1;text-align:" + (r ? "right" : "left"));
+    for (const l of f.linjer || []) { const tr = d.createElement("tr"); tr.append(td(l.varenr), td(l.navn), td(l.antall, 1), td(kr(l.pris), 1), td(kr(l.belop), 1)); tab.append(tr); }
+    const sum = e("div", null, "margin-top:12px;margin-left:auto;width:280px");
+    const sl = (t, v, b) => { const r = e("div", null, "display:flex;justify-content:space-between;padding:3px 0" + (b ? ";font-weight:700;border-top:2px solid #1c2733;margin-top:4px" : "")); r.append(e("span", t), e("span", v)); return r; };
+    sum.append(sl("Sum eks. mva", kr(f.sum_eks)), sl("Mva 25 %", kr(f.mva)), sl("Å betale (NOK)", kr(f.sum_inkl), true));
+    const fot = e("div", "Evalueringsversjon av DigJim NFC / DemoERP – dette dokumentet er ikke en gyldig faktura.", "margin-top:40px;color:#a0521a;font-size:12px;text-align:center");
+    d.body.append(wm, topp, kunde, ref, tab, sum, fot); w.print();
+  }
+
+  if (datalag.gjenopprettInnlogging()) start();
+})();
+</script>
+</body>
+</html>

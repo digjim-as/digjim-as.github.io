@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DigJim NFC – oversikt</title>
-<!-- DigJim NFC – oversikt (web), version 261205p (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
+<!-- DigJim NFC – oversikt (web), version 261206a (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
 <style>
   :root { --bg:#f4f3ef; --kort:#fff; --tekst:#1f1d1a; --svag:#6b665d; --linje:#e2ded6; --aksent:#d9822b; --aksent-mork:#8a5216;
           --bla:#1565c0; --gron:#2e7d32; --graa:#757575; --rod:#c62828; --lilla:#6a1b9a; --tyrkis:#00838f; --gul:#fff3c4; }
@@ -76,7 +76,7 @@
 </head>
 <body>
 <header>
-  <h1>DigJim NFC – oversikt</h1><span class="ver" id="ver">v261205p · ordreflyt med ERP</span>
+  <h1>DigJim NFC – oversikt</h1><span id="evalMerke" class="skjult" title="Evalueringsversjon – begrensninger er aktive" style="background:#d9822b;color:#fff;border-radius:4px;padding:2px 7px;font-size:12px;font-weight:700;letter-spacing:.5px;margin-left:8px">EVALUERING</span><span class="ver" id="ver">v261206a · ordreflyt med ERP</span>
   <span class="bruger" id="bruger"></span>
 </header>
 
@@ -239,10 +239,10 @@
   <div class="knapper"><button id="nAvbryt">Avbryt</button><button id="nOk" class="primaer" style="background:var(--rod);border-color:var(--rod)" disabled>Nullstill</button></div>
 </div></div>
 
-<script src="../data.js?v=261205p"></script>
+<script src="../data.js?v=261206a"></script>
 <script>
   // Alle datakald går gennem datalaget ../data.js (window.datalag)
-  const VERSION = "261205p";
+  const VERSION = "261206a";
   const KUNDESIDE = "https://digjim-as.github.io/id/";
   const $ = (id) => document.getElementById(id);
   const STATUS_TEKST = { produceret:"produsert", paa_lager:"på lager", plukket:"plukket", sendt:"sendt", leveret:"levert",
@@ -273,7 +273,20 @@
   $("logud").addEventListener("click", () => { stopAuto(); datalag.loggUt(); $("app").classList.add("skjult"); $("login").classList.remove("skjult"); $("bruger").textContent = ""; });
   function visApp() { $("login").classList.add("skjult"); $("app").classList.remove("skjult"); $("bruger").textContent = "Logget inn: " + datalag.innloggetEpost();
     $("log").replaceChildren(); log(`DigJim NFC – oversikt (web) versjon ${VERSION}`, "info"); log("Logget inn som " + datalag.innloggetEpost(), "ok"); datalag.loggAktivitet("dashboard_aapnet"); hentAlt(false);
-    datalag.demoNullstillTillatt().then((ja) => $("nullstill").classList.toggle("skjult", !ja)); }
+    datalag.evaluering().then(settEvaluering); }
+
+  // ---------- evalueringsflag (d3_20): styrer demo-funktioner og begrensninger ----------
+  let EVAL = true;
+  function settEvaluering(ja) {
+    EVAL = ja;
+    $("evalMerke").classList.toggle("skjult", !ja);
+    $("nullstill").classList.toggle("skjult", !ja);
+    document.querySelectorAll("select.eksempel").forEach((x) => x.classList.toggle("skjult", !ja));
+    document.querySelector('#faner button[data-fane="erp"]').classList.toggle("skjult", !ja);
+    ["eksFaerdig", "eksFors", "eksFakt"].forEach((id) => { $(id).textContent = $(id).textContent.replace(ja ? /^Eksporter (.*) \(CSV\)$/ : /^Send (.*) til ERP$/, ja ? "Send $1 til ERP" : "Eksporter $1 (CSV)"); });
+    if (!ja && !$("fane-erp").classList.contains("skjult")) document.querySelector('#faner button[data-fane="enheder"]').click();
+  }
+  const evalNavn = (navn) => (EVAL ? "EVAL_" : "") + navn;
 
   // ---------- nullstill demodata (NULLSTILL - store/små bogstaver ligegyldigt) ----------
   $("nullstill").addEventListener("click", () => { $("nOrd").value = ""; $("nFejl").textContent = ""; $("nOk").disabled = true;
@@ -557,6 +570,8 @@
   // Eksport = "send til ERP": i demoen havner filen i fanen ERP (demo) (d3_18). Ingen nedlasting -
   // den kan lastes ned derfra. Mangler d3_18, lagres filen på PC-en som før.
   async function sendTilErp(type, navn, linjer) {
+    navn = evalNavn(navn);
+    if (!EVAL) { hentFil(navn, linjer); log(`${navn} lagret på PC-en`, "ok"); return true; }
     try { await datalag.erpMotta(type, navn, linjer); }
     catch (e) {
       if (/d3_erp_motta|404|not find/i.test(e.message)) { hentFil(navn, linjer); log(`Demo-ERP mangler (d3_18_erp_demo.sql) – ${navn} lagret på PC-en`, "info"); return true; }
@@ -631,6 +646,8 @@
     d.head.append(st);
     const el = (tag, tekst, cls) => { const x = d.createElement(tag); if (tekst != null) x.textContent = tekst; if (cls) x.className = cls; return x; };
     d.body.append(el("h1", titel), el("div", "DigJim NFC – sporing", "svag"));
+    if (EVAL) { const m = el("div", "EVALUERINGSVERSJON – ikke gyldig som følgeseddel");
+      m.style.cssText = "margin:10px 0;padding:6px 10px;border:2px solid #d9822b;color:#a0521a;font-weight:700;text-align:center;letter-spacing:.5px"; d.body.append(m); }
     const g = el("div", null, "grid");
     for (const [k, v] of [["Ordrenr", o.ordrenr], ["Kunde", `${o.kundenavn || ""}${o.kundenr ? " (" + o.kundenr + ")" : ""}`],
                           ["Leveringsdato", o.leveringsdato || "–"], ["Sendt", f ? tid(f.sendt) : "ikke sendt ennå"], ["Fraktnr", f && f.fraktnr ? f.fraktnr : "–"],

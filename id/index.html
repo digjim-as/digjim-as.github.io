@@ -68,8 +68,13 @@
 <main>
   <header>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#d9822b" d="M4 3h16l-2 9-6 9-6-9L4 3zm3.2 2 1.4 6.3L12 16.4l3.4-5.1L16.8 5H7.2z"/></svg>
-    <h1>Produkt-ID<small>DigJim · v261130g</small></h1>
+    <h1>Produkt-ID<small>DigJim · v261206a</small></h1>
   </header>
+
+  <div id="evalBanner" class="skjult" style="margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#fff3e6;border:2px solid #d9822b;color:#7a3e0e;font-size:14px;line-height:1.4">
+    <b>EVALUERINGSVERSJON</b> – dette er en test av løsningen. Registreringen er <b>ikke en gyldig garanti</b>,
+    og navn, e-post og plassering slettes automatisk etter 30 dager.
+  </div>
 
   <section id="status" class="status vent">
     <div class="ikon">⏳</div>
@@ -105,7 +110,7 @@
   </p>
 </main>
 
-<script src="../data.js?v=261205p"></script>
+<script src="../data.js?v=261206a"></script>
 <script>
   // Alle datakald går gennem datalaget ../data.js (window.datalag) – version 261129d
   const $ = (id) => document.getElementById(id);
@@ -152,6 +157,8 @@
     }
     $("data").classList.remove("skjult");
   }
+
+  datalag.evaluering().then((ja) => $("evalBanner").classList.toggle("skjult", !ja));
 
   async function slaaOpp() {
     if (!chipId) {

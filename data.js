@@ -1,4 +1,4 @@
-// DigJim NFC – datalaget for websidene (oversikten /dashboard/, kundesiden /id/ og admin /admin/)      version 261205p
+// DigJim NFC – datalaget for websidene (oversikten /dashboard/, kundesiden /id/ og admin /admin/)      version 261206a
 //
 // ALLE kald til databasen samles her. Siderne kender kun funktionerne i `datalag` og de almindelige
 // objekter de returnerer – ikke database, tabeller eller kolonnenavne. Ved skift af database
@@ -262,6 +262,8 @@
     async lagreNotat(uid, tekst) { await logg(uid, "note", tekst); },
     async registrerBestilling(uid, tekst) { await logg(uid, "bestilt", tekst); },
     /** Nulstiller den indloggedes egne data til startdata. Sikkerhed: d3_nulstil – kun egne rækker. */
+    /** Evalueringsflag (d3_20): true = evalueringsversjon med begrensninger. Ingen login nødvendig. true ved fejl. */
+    async evaluering() { try { return (await rpc("d3_evaluering", {}, true)) !== false; } catch (_) { return true; } },
     /** Demo-ERP (d3_18): gemmer en eksporteret CSV som "modtaget i ERP". linjer = [[kolonner], [værdier] ...] */
     async erpMotta(type, filnavn, linjer) { svar(await rpc("d3_erp_motta", { p_type:type, p_filnavn:filnavn, p_linjer:linjer })); },
     /** Demo-ERP: brugerens modtagne filer, nyeste først: [{id, tid, type, filnavn, antall, linjer}] */

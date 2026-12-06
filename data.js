@@ -1,4 +1,4 @@
-// DigJim NFC – datalaget for websidene (oversikten /dashboard/, kundesiden /id/ og admin /admin/)      version 261206c
+// DigJim NFC – datalaget for websidene (oversikten /dashboard/, kundesiden /id/ og admin /admin/)      version 261206d
 //
 // ALLE kald til databasen samles her. Siderne kender kun funktionerne i `datalag` og de almindelige
 // objekter de returnerer – ikke database, tabeller eller kolonnenavne. Ved skift af database
@@ -274,6 +274,8 @@
     async erpSlett(type, nr) { svar(await rpc("d3_erp_slett", { p_type:type, p_nr:nr })); },
     async erpFakturerbare() { return svar(await rpc("d3_erp_fakturerbare", {})).forsendelser || []; },
     async erpLagFaktura(forsendelseId) { return svar(await rpc("d3_erp_lag_faktura", { p_forsendelse_id:forsendelseId })).fakturanr; },
+    /** DemoERP: registrerer en udgående melding (kunde, vare, prodordre, kundeordre, slettet) til fanen Meldinger. Fejl ignoreres. */
+    async erpUtboks(type, tekst, linjer) { try { svar(await rpc("d3_erp_utboks", { p_type:type, p_tekst:tekst, p_linjer:linjer })); } catch (_) {} },
     async erpFakturaer() { return svar(await rpc("d3_erp_fakturaer", {})).fakturaer || []; },
 
     /** Evalueringsflag (d3_20): true = evalueringsversjon med begrensninger. Ingen login nødvendig. true ved fejl. */

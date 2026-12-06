@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DemoERP – DigJim</title>
-<!-- DemoERP (web), version 261206d – ERP-simulator til evaluering. Kunder, varer, produksjons- og kundeordrer,
+<!-- DemoERP (web), version 261206e – ERP-simulator til evaluering. Kunder, varer, produksjons- og kundeordrer,
      lager, innboks og faktura. Alle datakald via ../data.js (d3_21). Kun under evaluering. Norsk. -->
 <style>
   :root { --bg:#eef2f5; --kort:#fff; --tekst:#1c2733; --svag:#5f6b77; --linje:#d9e0e6; --aksent:#1f5f8b; --aksent2:#d9822b;
@@ -62,6 +62,7 @@
   .s-aaben { color:var(--bla); } .s-faerdig { color:var(--gron); } .s-plukket { color:var(--lilla); } .s-sendt { color:#8a5216; }
   .hjaelp { color:var(--svag); font-size:12.5px; }
   h4 { margin:14px 0 6px; color:var(--aksent); }
+  #log:empty { display:none; }
   #log { margin-top:12px; padding:8px 12px; font:12px/1.5 ui-monospace,Consolas,monospace; max-height:110px; overflow:auto; }
   #log .ok { color:#08780a; } #log .fejl { color:#c00000; } #log .info { color:#0645ad; }
 </style>
@@ -70,7 +71,7 @@
 <header>
   <img class="logo" src="../digjim_logo.png" alt="DigJim" onerror="this.remove(); document.getElementById('ordmerke').classList.remove('skjult')">
   <span id="ordmerke" class="ordmerke skjult">DIG JIM</span>
-  <h1>DemoERP</h1><span class="merke">EVALUERING</span><span class="ver">v261206d · ERP-simulator</span>
+  <h1>DemoERP</h1><span class="merke">EVALUERING</span><span class="ver">v261206e · ERP-simulator</span>
   <span class="bruger"><span id="bruger"></span><button id="logud" class="skjult">Logg ut</button></span>
 </header>
 
@@ -157,8 +158,8 @@
 
     <!-- LAGER -->
     <div class="kort fane skjult" id="fane-lager">
-      <div class="tabelboks"><table><thead><tr><th>varenr</th><th>navn</th><th class="tal">i produksjon</th><th class="tal">produsert</th><th class="tal">på lager</th><th class="tal">plukket</th><th class="tal">bestilt (ikke plukket)</th><th class="tal">solgt</th></tr></thead><tbody id="tbLager"></tbody></table></div>
-      <p class="hjaelp">Tallene kommer fra DigJim NFC (enhetene og deres status). «I produksjon» = rest på åpne produksjonsordrer.</p>
+      <div class="tabelboks"><table><thead><tr><th>varenr</th><th>navn</th><th class="tal">i produksjon</th><th class="tal">produsert totalt</th><th class="tal">ledig</th><th class="tal">plukket</th><th class="tal">bestilt (ikke plukket)</th><th class="tal">solgt</th></tr></thead><tbody id="tbLager"></tbody></table></div>
+      <p class="hjaelp">Tallene kommer fra DigJim NFC (enhetene og deres status). «I produksjon» = rest på åpne produksjonsordrer. «Ledig» = produsert og ikke plukket. «Solgt» = sendt fra oversikten.</p>
     </div>
 
     <!-- MELDINGER -->
@@ -190,7 +191,7 @@
   </section>
 </main>
 
-<script src="../data.js?v=261206d"></script>
+<script src="../data.js?v=261206e"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -367,7 +368,7 @@
     const tb = $("tbLager"); tb.replaceChildren();
     try { const l = await datalag.erpLager(); if (!l.length) tom(tb, 8, "Ingen varer");
       for (const v of l) { const tr = document.createElement("tr"); celle(tr, v.varenr); celle(tr, v.navn + (v.aktiv ? "" : " (inaktiv)"));
-        for (const k of ["i_produksjon", "produsert", "paa_lager", "plukket", "bestilt", "solgt"]) celle(tr, v[k], "tal"); tb.append(tr); }
+        for (const k of ["i_produksjon", "produsert_totalt", "ledig", "plukket", "bestilt", "solgt"]) celle(tr, v[k], "tal"); tb.append(tr); }
     } catch (e) { feil(e); }
   }
 

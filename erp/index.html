@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DemoERP – DigJim</title>
-<!-- DemoERP (web), version 261206e – ERP-simulator til evaluering. Kunder, varer, produksjons- og kundeordrer,
+<!-- DemoERP (web), version 261206f – ERP-simulator til evaluering. Kunder, varer, produksjons- og kundeordrer,
      lager, innboks og faktura. Alle datakald via ../data.js (d3_21). Kun under evaluering. Norsk. -->
 <style>
   :root { --bg:#eef2f5; --kort:#fff; --tekst:#1c2733; --svag:#5f6b77; --linje:#d9e0e6; --aksent:#1f5f8b; --aksent2:#d9822b;
@@ -71,7 +71,7 @@
 <header>
   <img class="logo" src="../digjim_logo.png" alt="DigJim" onerror="this.remove(); document.getElementById('ordmerke').classList.remove('skjult')">
   <span id="ordmerke" class="ordmerke skjult">DIG JIM</span>
-  <h1>DemoERP</h1><span class="merke">EVALUERING</span><span class="ver">v261206e · ERP-simulator</span>
+  <h1>DemoERP</h1><span class="merke">EVALUERING</span><span class="ver">v261206f · ERP-simulator</span>
   <span class="bruger"><span id="bruger"></span><button id="logud" class="skjult">Logg ut</button></span>
 </header>
 
@@ -92,8 +92,8 @@
 
   <section id="app" class="skjult">
     <p class="intro">DemoERP simulerer deres ERP-system: her opprettes kunder, varer og ordrer, som DigJim NFC (appen og
-      oversikten) arbeider videre med. Tilbake kommer automatisk ferdigmeldinger, forsendelser og fakturagrunnlag (se Meldinger),
-      og sendte ordrer faktureres her. Ingen CSV-filer.
+      oversikten) arbeider videre med. Plukkede ordrer sendes herfra (med følgeseddel). Tilbake kommer automatisk ferdigmeldinger,
+      forsendelser og fakturagrunnlag (se Meldinger), og sendte ordrer faktureres her. Ingen CSV-filer.
       I en ferdig løsning er dette deres eget ERP-system.</p>
     <div class="faner" id="faner">
       <button data-fane="kunder" class="aktiv">Kunder</button>
@@ -144,7 +144,11 @@
 
     <!-- KUNDEORDRER -->
     <div class="kort fane skjult" id="fane-salg"><div class="delt">
-      <div class="tabelboks"><table><thead><tr><th>ordrenr</th><th>kunde</th><th>linjer</th><th>levering</th><th>status</th><th>sendt</th><th>fraktnr</th></tr></thead><tbody id="tbSalg"></tbody></table></div>
+      <div><div class="tabelboks"><table><thead><tr><th>ordrenr</th><th>kunde</th><th>linjer</th><th>levering</th><th>status</th><th>sendt</th><th>fraktnr</th></tr></thead><tbody id="tbSalg"></tbody></table></div>
+        <div class="knapper" style="align-items:center"><span id="sValgt" class="hjaelp" style="margin:0">Klikk på en kundeordre</span><span style="margin-left:auto"></span>
+          <button id="sFolge" disabled>Følgeseddel …</button><button class="primaer" id="sSend" disabled>Send …</button></div>
+        <p class="hjaelp">Når ordren er plukket i appen: <b>Send …</b> med fraktnummer. DigJim NFC setter enhetene til «sendt»
+          og sender forsendelse og fakturagrunnlag tilbake (se Meldinger og Faktura). Følgeseddelen viser enhets-ID-ene fra DigJim NFC.</p></div>
       <div class="skjema"><h3>Ny kundeordre</h3>
         <div class="to"><div><label>Ordrenr *</label><input id="sNr" maxlength="30"></div><div><label>Leveringsdato</label><input id="sDato" type="date"></div></div>
         <label>Kunde *</label><select id="sKunde"></select>
@@ -191,7 +195,7 @@
   </section>
 </main>
 
-<script src="../data.js?v=261206e"></script>
+<script src="../data.js?v=261206f"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -343,7 +347,12 @@
       celle(tr, o.linjer.map((l) => `${l.antall} × ${l.produkt ? l.produkt.varenr : "?"}`).join(", ")); celle(tr, dato(o.leveringsdato));
       celle(tr, STATUS[o.status] || o.status, "s-" + o.status);
       const f = fors.find((x) => x.kundeordreId === o.id); celle(tr, f ? tid(f.sendt) : ""); celle(tr, f ? f.fraktnr : "");
-      tr.addEventListener("click", () => { valgtS = o.ordrenr; $("sSlett").disabled = false; visSalg(); }); tb.append(tr); }
+      tr.addEventListener("click", () => { valgtS = o.ordrenr; visSalg(); }); tb.append(tr); }
+    const v = salg.find((x) => x.ordrenr === valgtS); $("sSlett").disabled = !v;
+    $("sSend").disabled = !v || v.status !== "plukket";
+    $("sFolge").disabled = !v || !enheter.some((e) => e.kundeordreId === v.id);
+    $("sFolge").textContent = v && v.status === "sendt" ? "Følgeseddel …" : "Pakkliste …";
+    $("sValgt").textContent = v ? `${v.ordrenr} · ${STATUS[v.status] || v.status}` + (v.status === "aaben" ? " – plukkes i appen" : "") : "Klikk på en kundeordre";
     if (!$("sNr").value) $("sNr").value = nesteNr(salg, "KO-", 5000);
     if (!$("sLinjer").children.length) nyLinje();
   }
@@ -363,6 +372,47 @@
     try { await datalag.erpSlett("kundeordre", valgtS); log(`Kundeordre ${valgtS} slettet`, "ok"); ut("slettet", `Kundeordre ${valgtS} slettet`, [["Type","Nr"], ["Kundeordre", valgtS]]); valgtS = null; $("sSlett").disabled = true; await hentAlt(); } catch (e) { feil(e); }
   });
 
+
+  // ---------- send og følgeseddel ----------
+  $("sSend").addEventListener("click", async () => {
+    const o = salg.find((x) => x.ordrenr === valgtS); if (!o || o.status !== "plukket") return;
+    const fragt = prompt(`Send kundeordre ${o.ordrenr} til ${o.kundenavn || ""}.\nFraktnummer (valgfritt):`, ""); if (fragt === null) return;
+    try {
+      const r = await datalag.sendOrdre(o.id, fragt.trim());
+      log(`Kundeordre ${o.ordrenr} sendt: ${r.antallEnheter} enhet(er)${fragt.trim() ? ", fraktnr " + fragt.trim() : ""}`, "ok");
+      ut("sending", `${o.ordrenr} · ${fragt.trim() || "uten fraktnr"}`, [["Ordrenr","Kundenr","Kunde","Fraktnr","Enheter"],
+        [o.ordrenr, o.kundenr || "", o.kundenavn || "", fragt.trim(), r.antallEnheter]]);
+      await hentAlt();
+    } catch (e) { feil(e); }
+  });
+  $("sFolge").addEventListener("click", () => { const o = salg.find((x) => x.ordrenr === valgtS); if (o) foelgeseddel(o); });
+  function foelgeseddel(o) {
+    const w = window.open("", "_blank"); if (!w) return alert("Tillat popup-vinduer for å vise følgeseddelen");
+    const d = w.document, f = fors.find((x) => x.kundeordreId === o.id), k = kunder.find((x) => x.kundenr === o.kundenr) || {};
+    const enh = enheter.filter((x) => x.kundeordreId === o.id), titel = f ? "FØLGESEDDEL" : "PAKKLISTE";
+    const e = (tag, txt, css) => { const x = d.createElement(tag); if (txt != null) x.textContent = txt; if (css) x.style.cssText = css; return x; };
+    d.title = `${f ? "Følgeseddel" : "Pakkliste"} ${o.ordrenr}`;
+    d.body.style.cssText = "font:14px/1.45 system-ui,Segoe UI,sans-serif;max-width:760px;margin:30px auto;color:#1c2733;position:relative";
+    const wm = e("div", "EVALUERING – ikke gyldig følgeseddel", "position:fixed;top:40%;left:0;right:0;text-align:center;font-size:40px;font-weight:800;color:rgba(217,130,43,.18);transform:rotate(-18deg);pointer-events:none");
+    const topp = e("div", null, "display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #1f5f8b;padding-bottom:10px");
+    const venstre = e("div"); const logo = d.createElement("img"); logo.src = new URL("../digjim_logo.png", location.href).href;
+    logo.style.cssText = "height:44px;display:block;margin-bottom:4px"; logo.onerror = () => logo.remove();
+    venstre.append(logo, e("div", "DIG JIM AS", "font-weight:800;font-size:20px;letter-spacing:1px"), e("div", "digjim.no", "color:#5f6b77;font-size:12.5px"));
+    const hoyre = e("div", null, "text-align:right"); hoyre.append(e("div", titel, "font-size:24px;font-weight:700;color:#1f5f8b"),
+      e("div", `Kundeordre: ${o.ordrenr}`), e("div", `Sendt: ${f ? tid(f.sendt) : "ikke sendt ennå"}`), e("div", `Fraktnr: ${f && f.fraktnr ? f.fraktnr : "–"}`));
+    topp.append(venstre, hoyre);
+    const mottaker = e("div", null, "margin:18px 0"); mottaker.append(e("div", "Mottaker", "color:#5f6b77;font-size:12.5px"), e("b", k.navn || o.kundenavn || ""),
+      e("div", k.adresse || ""), e("div", [k.postnr, k.sted].filter(Boolean).join(" ")), e("div", `Kundenr: ${o.kundenr || ""}   ·   Leveringsdato: ${dato(o.leveringsdato) || "–"}`, "color:#5f6b77;font-size:12.5px"));
+    const tab = e("table", null, "width:100%;border-collapse:collapse"); const th = (t, r) => e("th", t, "text-align:" + (r ? "right" : "left") + ";border-bottom:1px solid #b8c4ce;padding:6px 4px");
+    const hr = d.createElement("tr"); hr.append(th("Varenr"), th("Beskrivelse"), th("Bestilt", 1), th("Levert", 1), th("Enhets-ID (NFC)")); tab.append(hr);
+    const td = (t, r, css) => e("td", t, "padding:5px 4px;border-bottom:1px solid #e8edf1;vertical-align:top;text-align:" + (r ? "right" : "left") + (css || ""));
+    for (const l of o.linjer) { const p = l.produkt || {}, ids = enh.filter((x) => x.produktId === l.produktId).map((x) => x.uid);
+      const tr = d.createElement("tr"); tr.append(td(p.varenr || ""), td(p.navn || ""), td(l.antall, 1), td(ids.length, 1),
+        td(ids.join("\n"), 0, ";white-space:pre-line;font:12.5px ui-monospace,Consolas,monospace")); tab.append(tr); }
+    const fot = e("div", "Hver enhet kan kontrolleres ved å holde en mobil mot NFC-brikken. Evalueringsversjon – ikke en gyldig følgeseddel.", "margin-top:30px;color:#a0521a;font-size:12px;text-align:center");
+    d.body.append(wm, topp, mottaker, tab, fot); w.print();
+  }
+
   // ---------- lager ----------
   async function visLager() {
     const tb = $("tbLager"); tb.replaceChildren();
@@ -374,7 +424,7 @@
 
   // ---------- meldinger (utboks / innboks) ----------
   const TYPE = { ferdigmelding:"Ferdigmelding", forsendelser:"Forsendelse", faktura:"Fakturagrunnlag",
-    kunde:"Kunde", vare:"Vare", prodordre:"Produksjonsordre", kundeordre:"Kundeordre", slettet:"Sletting" };
+    kunde:"Kunde", vare:"Vare", prodordre:"Produksjonsordre", kundeordre:"Kundeordre", slettet:"Sletting", sending:"Sending" };
   let filer = [], valgtF = null;
   const ut = (type, tekst, linjer) => datalag.erpUtboks(type, tekst, linjer);
   async function visMeldinger() {

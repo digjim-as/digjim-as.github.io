@@ -244,7 +244,7 @@
 <script src="../data.js?v=261207a"></script>
 <script>
   // Alle datakald går gennem datalaget ../data.js (window.datalag)
-  const VERSION = "261207a";
+  const VERSION = "261207c";
   try { window.name = "digjim_oversikt"; } catch (_) {}  // så DemoERP kan hoppe tilbage til denne fane
   const KUNDESIDE = "https://digjim-as.github.io/id/";
   const $ = (id) => document.getElementById(id);
@@ -261,8 +261,15 @@
   // ---------- hjælpere ----------
   function log(t, k) { const d = new Date(), to = (n) => String(n).padStart(2,"0"); const l = document.createElement("div");
     if (k) l.className = k; l.textContent = `${to(d.getHours())}:${to(d.getMinutes())}:${to(d.getSeconds())}  ${t}`; $("log").append(l); $("log").scrollTop = 1e9; }
-  function tid(v) { if (!v) return ""; const d = new Date(v); if (isNaN(d)) return String(v); const to = (n) => String(n).padStart(2,"0");
-    return `${d.getFullYear()}-${to(d.getMonth()+1)}-${to(d.getDate())} ${to(d.getHours())}:${to(d.getMinutes())}`; }
+  // Norsk visning: dd.mm.åååå og dd.mm.åååå tt:mm. Rene datoer (åååå-mm-dd) tolkes uden tidszone.
+  const to2 = (n) => String(n).padStart(2, "0");
+  function dato(v) { if (!v) return ""; const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v));
+    if (m) return `${m[3]}.${m[2]}.${m[1]}`; const d = new Date(v); return isNaN(d) ? String(v) : `${to2(d.getDate())}.${to2(d.getMonth()+1)}.${d.getFullYear()}`; }
+  function tid(v) { if (!v) return ""; if (/^\d{4}-\d{2}-\d{2}$/.test(String(v))) return dato(v); const d = new Date(v); if (isNaN(d)) return String(v);
+    return `${to2(d.getDate())}.${to2(d.getMonth()+1)}.${d.getFullYear()} ${to2(d.getHours())}:${to2(d.getMinutes())}`; }
+  // ISO til CSV-filer (ERP læser det sikrest)
+  function isoTid(v) { if (!v) return ""; const d = new Date(v); if (isNaN(d)) return String(v);
+    return `${d.getFullYear()}-${to2(d.getMonth()+1)}-${to2(d.getDate())} ${to2(d.getHours())}:${to2(d.getMinutes())}`; }
   function celle(tr, t, k) { const td = document.createElement("td"); td.textContent = t == null ? "" : String(t); if (k) td.className = k; tr.append(td); return td; }
   function tom(tb, n, t) { const tr = document.createElement("tr"), td = document.createElement("td"); td.colSpan = n; td.className = "tom"; td.textContent = t; tr.append(td); tb.append(tr); }
   const kr = (v) => v == null ? "" : Number(v).toLocaleString("da-DK", { minimumFractionDigits:2, maximumFractionDigits:2 });
@@ -369,7 +376,7 @@
       tr.className = "s-" + e.status + (e.uid === valgtUid ? " valgt" : "");
       celle(tr, e.uid, "mono"); celle(tr, `${p.varenr || ""} ${p.navn || ""}`.trim()); celle(tr, p.kategori || ""); celle(tr, e.batch || "");
       celle(tr, st(e.status)); celle(tr, poNr(e.produksjonsordreId)); celle(tr, ko ? ko.ordrenr : ""); celle(tr, r.kundeNavn || (ko && ko.kundenavn) || "");
-      celle(tr, ["udskiftet","kasseret"].includes(e.status) && r.garantiSlutt ? "avsluttet" : (r.garantiSlutt || ""));
+      celle(tr, ["udskiftet","kasseret"].includes(e.status) && r.garantiSlutt ? "avsluttet" : dato(r.garantiSlutt));
       celle(tr, tid(e.produsert)); celle(tr, tid(e.endret));
       tr.addEventListener("click", () => { valgtUid = e.uid; document.querySelectorAll("#tbEnheder tr").forEach((x) => x.classList.toggle("valgt", x === tr)); visEnhH(e.uid, false); });
       tr.addEventListener("dblclick", () => visDetaljer(e));
@@ -403,7 +410,7 @@
       const tr = document.createElement("tr"), p = o.produkt || {}, prod = data.enh.filter((e) => e.produksjonsordreId === o.id).length;
       tr.className = "s-" + o.status;
       celle(tr, o.ordrenr); celle(tr, p.varenr || ""); celle(tr, p.navn || ""); celle(tr, prod, "tal"); celle(tr, o.antall, "tal"); celle(tr, o.batch || "");
-      celle(tr, o.leveringsdato || ""); celle(tr, st(o.status)); celle(tr, tid(o.ferdig)); celle(tr, tid(o.eksportert));
+      celle(tr, dato(o.leveringsdato)); celle(tr, st(o.status)); celle(tr, tid(o.ferdig)); celle(tr, tid(o.eksportert));
       tb.append(tr);
     }
   }
@@ -420,7 +427,7 @@
       const tr = document.createElement("tr"), li = koLinjer(o);
       const best = li.reduce((s, l) => s + l.antal, 0), pluk = li.reduce((s, l) => s + l.enh.length, 0);
       tr.className = "s-" + (o.status === "aaben" ? "aaben" : o.status) + (o.id === valgtKO ? " valgt" : "");
-      celle(tr, o.ordrenr); celle(tr, o.kundenr || ""); celle(tr, o.kundenavn || ""); celle(tr, o.leveringsdato || ""); celle(tr, st(o.status));
+      celle(tr, o.ordrenr); celle(tr, o.kundenr || ""); celle(tr, o.kundenavn || ""); celle(tr, dato(o.leveringsdato)); celle(tr, st(o.status));
       celle(tr, `${pluk} / ${best}`, "tal"); celle(tr, li.map((l) => `${l.p.varenr} ×${l.antal}`).join(", "));
       tr.addEventListener("click", () => { valgtKO = o.id; document.querySelectorAll("#tbKO tr").forEach((x) => x.classList.toggle("valgt", x === tr)); visKOdetalje(); });
       tb.append(tr);
@@ -610,7 +617,7 @@
     return true;
   }
   const stempel = () => { const d = new Date(), to = (n) => String(n).padStart(2,"0"); return `${d.getFullYear()}${to(d.getMonth()+1)}${to(d.getDate())}_${to(d.getHours())}${to(d.getMinutes())}`; };
-  const ddato = (v) => tid(v);
+  const ddato = (v) => isoTid(v);
 
   // Færdigmelding: én linje pr. produceret enhed i færdige produktionsordrer
   $("eksFaerdig").addEventListener("click", async () => {
@@ -678,7 +685,7 @@
       m.style.cssText = "margin:10px 0;padding:6px 10px;border:2px solid #d9822b;color:#a0521a;font-weight:700;text-align:center;letter-spacing:.5px"; d.body.append(m); }
     const g = el("div", null, "grid");
     for (const [k, v] of [["Ordrenr", o.ordrenr], ["Kunde", `${o.kundenavn || ""}${o.kundenr ? " (" + o.kundenr + ")" : ""}`],
-                          ["Leveringsdato", o.leveringsdato || "–"], ["Sendt", f ? tid(f.sendt) : "ikke sendt ennå"], ["Fraktnr", f && f.fraktnr ? f.fraktnr : "–"],
+                          ["Leveringsdato", dato(o.leveringsdato) || "–"], ["Sendt", f ? tid(f.sendt) : "ikke sendt ennå"], ["Fraktnr", f && f.fraktnr ? f.fraktnr : "–"],
                           ["Antall enheter", String(enh.length)]]) { const x = el("div"); x.append(el("b", k + ": "), v); g.append(x); }
     d.body.append(g);
     const t = el("table"), hr = el("tr"); ["Varenr","Produkt","Bestilt","Levert","Enhets-ID-er (NFC)"].forEach((h) => hr.append(el("th", h))); t.append(hr);

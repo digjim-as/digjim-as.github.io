@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DemoERP – DigJim</title>
-<!-- DemoERP (web), version 261207a – ERP-simulator til evaluering. Kunder, varer, produksjons- og kundeordrer,
+<!-- DemoERP (web), version 261207c – ERP-simulator til evaluering. Kunder, varer, produksjons- og kundeordrer,
      lager, innboks og faktura. Alle datakald via ../data.js (d3_21). Kun under evaluering. Norsk. -->
 <style>
   :root { --bg:#eef2f5; --kort:#fff; --tekst:#1c2733; --svag:#5f6b77; --linje:#d9e0e6; --aksent:#1f5f8b; --aksent2:#d9822b;
@@ -71,7 +71,7 @@
 <header>
   <img class="logo" src="../digjim_logo.png" alt="DigJim" onerror="this.remove(); document.getElementById('ordmerke').classList.remove('skjult')">
   <span id="ordmerke" class="ordmerke skjult">DIG JIM</span>
-  <h1>DemoERP</h1><span class="merke">EVALUERING</span><span class="ver">v261207a · ERP-simulator</span><a id="oversiktLenke" href="../dashboard/" target="digjim_oversikt" style="color:#cfe3f3;font-size:13px;margin-left:12px">DigJim Sporing ↗</a>
+  <h1>DemoERP</h1><span class="merke">EVALUERING</span><span class="ver">v261207c · ERP-simulator</span><a id="oversiktLenke" href="../dashboard/" target="digjim_oversikt" style="color:#cfe3f3;font-size:13px;margin-left:12px">DigJim Sporing ↗</a>
   <span class="bruger"><span id="bruger"></span><button id="logud" class="skjult">Logg ut</button></span>
 </header>
 
@@ -195,13 +195,17 @@
   </section>
 </main>
 
-<script src="../data.js?v=261207a"></script>
+<script src="../data.js?v=261207c"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
   const kr = (n) => n == null ? "" : Number(n).toLocaleString("nb-NO", { minimumFractionDigits:2, maximumFractionDigits:2 });
-  const dato = (d) => d ? String(d).slice(0, 10) : "";
-  const tid = (t) => t ? new Date(t).toLocaleString("nb-NO", { dateStyle:"short", timeStyle:"short" }) : "";
+  // Norsk visning: dd.mm.åååå og dd.mm.åååå tt:mm. Rene datoer (åååå-mm-dd) tolkes uden tidszone.
+  const to2 = (n) => String(n).padStart(2, "0");
+  function dato(v) { if (!v) return ""; const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v));
+    if (m) return `${m[3]}.${m[2]}.${m[1]}`; const d = new Date(v); return isNaN(d) ? String(v) : `${to2(d.getDate())}.${to2(d.getMonth()+1)}.${d.getFullYear()}`; }
+  function tid(v) { if (!v) return ""; if (/^\d{4}-\d{2}-\d{2}$/.test(String(v))) return dato(v); const d = new Date(v); if (isNaN(d)) return String(v);
+    return `${to2(d.getDate())}.${to2(d.getMonth()+1)}.${d.getFullYear()} ${to2(d.getHours())}:${to2(d.getMinutes())}`; }
   const STATUS = { aaben:"åpen", faerdig:"ferdig", plukket:"plukket", sendt:"sendt", annulleret:"annullert" };
   function log(t, k = "info") { const d = document.createElement("div"); d.className = k; d.textContent = new Date().toLocaleTimeString("nb-NO") + "  " + t; $("log").prepend(d); }
   function feil(e) { log(e.message || String(e), "fejl"); alert(e.message || String(e)); }
@@ -455,7 +459,7 @@
     $("innTitel").textContent = `${(v.retning || "inn") === "ut" ? "Sendt" : "Mottatt"} ${tid(v.tid)} · ${TYPE[v.type] || v.type} · ${v.filnavn}`;
     const [h, ...rader] = v.linjer || []; const hr = document.createElement("tr");
     for (const k of h || []) { const th = document.createElement("th"); th.textContent = k; hr.append(th); } $("thInnL").append(hr);
-    for (const r of rader) { const tr = document.createElement("tr"); for (const x of r) celle(tr, x); $("tbInnL").append(tr); }
+    for (const r of rader) { const tr = document.createElement("tr"); for (const x of r) celle(tr, /^\d{4}-\d{2}-\d{2}/.test(String(x)) ? tid(x) : x); $("tbInnL").append(tr); }
   }
 
   // ---------- faktura ----------

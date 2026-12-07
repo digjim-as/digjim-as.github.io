@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DemoERP – DigJim</title>
-<!-- DemoERP (web), version 261206g – ERP-simulator til evaluering. Kunder, varer, produksjons- og kundeordrer,
+<!-- DemoERP (web), version 261207a – ERP-simulator til evaluering. Kunder, varer, produksjons- og kundeordrer,
      lager, innboks og faktura. Alle datakald via ../data.js (d3_21). Kun under evaluering. Norsk. -->
 <style>
   :root { --bg:#eef2f5; --kort:#fff; --tekst:#1c2733; --svag:#5f6b77; --linje:#d9e0e6; --aksent:#1f5f8b; --aksent2:#d9822b;
@@ -71,7 +71,7 @@
 <header>
   <img class="logo" src="../digjim_logo.png" alt="DigJim" onerror="this.remove(); document.getElementById('ordmerke').classList.remove('skjult')">
   <span id="ordmerke" class="ordmerke skjult">DIG JIM</span>
-  <h1>DemoERP</h1><span class="merke">EVALUERING</span><span class="ver">v261206g · ERP-simulator</span>
+  <h1>DemoERP</h1><span class="merke">EVALUERING</span><span class="ver">v261207a · ERP-simulator</span><a id="oversiktLenke" href="../dashboard/" target="digjim_oversikt" style="color:#cfe3f3;font-size:13px;margin-left:12px">DigJim Sporing ↗</a>
   <span class="bruger"><span id="bruger"></span><button id="logud" class="skjult">Logg ut</button></span>
 </header>
 
@@ -92,7 +92,7 @@
 
   <section id="app" class="skjult">
     <p class="intro">DemoERP simulerer deres ERP-system: her opprettes kunder, varer og ordrer, som DigJim NFC (appen og
-      oversikten) arbeider videre med. Plukkede ordrer sendes herfra (med følgeseddel). Tilbake kommer automatisk ferdigmeldinger,
+      Sporing) arbeider videre med. Plukkede ordrer sendes herfra (med følgeseddel). Tilbake kommer automatisk ferdigmeldinger,
       forsendelser og fakturagrunnlag (se Meldinger), og sendte ordrer faktureres her. Ingen CSV-filer.
       I en ferdig løsning er dette deres eget ERP-system.</p>
     <div class="faner" id="faner">
@@ -163,7 +163,7 @@
     <!-- LAGER -->
     <div class="kort fane skjult" id="fane-lager">
       <div class="tabelboks"><table><thead><tr><th>varenr</th><th>navn</th><th class="tal">i produksjon</th><th class="tal">produsert totalt</th><th class="tal">ledig</th><th class="tal">plukket</th><th class="tal">bestilt (ikke plukket)</th><th class="tal">solgt</th></tr></thead><tbody id="tbLager"></tbody></table></div>
-      <p class="hjaelp">Tallene kommer fra DigJim NFC (enhetene og deres status). «I produksjon» = rest på åpne produksjonsordrer. «Ledig» = produsert og ikke plukket. «Solgt» = sendt fra oversikten.</p>
+      <p class="hjaelp">Tallene kommer fra DigJim NFC (enhetene og deres status). «I produksjon» = rest på åpne produksjonsordrer. «Ledig» = produsert og ikke plukket. «Solgt» = sendt.</p>
     </div>
 
     <!-- MELDINGER -->
@@ -184,7 +184,7 @@
     <!-- FAKTURA -->
     <div class="kort fane skjult" id="fane-faktura">
       <h4 style="margin-top:0">Klar til fakturering</h4>
-      <p class="hjaelp">Forsendelser som er sendt i oversikten – fakturagrunnlaget kommer automatisk.</p>
+      <p class="hjaelp">Sendte kundeordrer – fakturagrunnlaget kommer automatisk.</p>
       <div class="tabelboks" style="max-height:26vh"><table><thead><tr><th>sendt</th><th>kundeordre</th><th>kunde</th><th>fraktnr</th><th class="tal">enheter</th><th class="tal">sum eks. mva</th><th></th></tr></thead><tbody id="tbFb"></tbody></table></div>
       <h4>Fakturaer</h4>
       <div class="tabelboks" style="max-height:32vh"><table><thead><tr><th>fakturanr</th><th>dato</th><th>forfall</th><th>kunde</th><th>kundeordre</th><th class="tal">eks. mva</th><th class="tal">mva</th><th class="tal">totalt</th></tr></thead><tbody id="tbFakt"></tbody></table></div>
@@ -195,7 +195,7 @@
   </section>
 </main>
 
-<script src="../data.js?v=261206g"></script>
+<script src="../data.js?v=261207a"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -212,6 +212,7 @@
     return prefiks + (m + 1);
   }
 
+  try { window.name = "demoerp"; } catch (_) {}  // oversikten åbner/genbruger denne fane, og innloggingen følger med
   let fors = [];
   let kunder = [], varer = [], prod = [], salg = [], enheter = [], valgtK = null, valgtV = null, valgtP = null, valgtS = null;
 

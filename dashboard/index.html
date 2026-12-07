@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DigJim NFC – oversikt</title>
-<!-- DigJim NFC – oversikt (web), version 261206f (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
+<title>DigJim Sporing</title>
+<!-- DigJim Sporing (tidl. «oversikt», web), version 261207a (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
 <style>
   :root { --bg:#f4f3ef; --kort:#fff; --tekst:#1f1d1a; --svag:#6b665d; --linje:#e2ded6; --aksent:#d9822b; --aksent-mork:#8a5216;
           --bla:#1565c0; --gron:#2e7d32; --graa:#757575; --rod:#c62828; --lilla:#6a1b9a; --tyrkis:#00838f; --gul:#fff3c4; }
@@ -77,8 +77,8 @@
 <body>
 <header>
   <img src="../digjim_logo.png" alt="DigJim" onerror="this.remove()" style="height:28px;background:#fff;border-radius:4px;padding:2px 6px">
-  <h1>DigJim NFC – oversikt</h1><span id="evalMerke" class="skjult" title="Evalueringsversjon – begrensninger er aktive" style="background:#d9822b;color:#fff;border-radius:4px;padding:2px 7px;font-size:12px;font-weight:700;letter-spacing:.5px;margin-left:8px">EVALUERING</span><span class="ver" id="ver">v261206f · ordreflyt med ERP</span>
-  <a id="erpLenke" class="skjult" href="../erp/" target="_blank" style="color:#ffd8ad;font-size:13px;margin-left:8px">DemoERP ↗</a>
+  <h1>DigJim Sporing</h1><span id="evalMerke" class="skjult" title="Evalueringsversjon – begrensninger er aktive" style="background:#d9822b;color:#fff;border-radius:4px;padding:2px 7px;font-size:12px;font-weight:700;letter-spacing:.5px;margin-left:8px">EVALUERING</span><span class="ver" id="ver">v261207a · ordreflyt med ERP</span>
+  <a id="erpLenke" class="skjult" href="../erp/" target="demoerp" style="color:#ffd8ad;font-size:13px;margin-left:8px">DemoERP ↗</a>
   <span class="bruger" id="bruger"></span>
 </header>
 
@@ -241,10 +241,11 @@
   <div class="knapper"><button id="nAvbryt">Avbryt</button><button id="nOk" class="primaer" style="background:var(--rod);border-color:var(--rod)" disabled>Nullstill</button></div>
 </div></div>
 
-<script src="../data.js?v=261206f"></script>
+<script src="../data.js?v=261207a"></script>
 <script>
   // Alle datakald går gennem datalaget ../data.js (window.datalag)
-  const VERSION = "261206f";
+  const VERSION = "261207a";
+  try { window.name = "digjim_oversikt"; } catch (_) {}  // så DemoERP kan hoppe tilbage til denne fane
   const KUNDESIDE = "https://digjim-as.github.io/id/";
   const $ = (id) => document.getElementById(id);
   const STATUS_TEKST = { produceret:"produsert", paa_lager:"på lager", plukket:"plukket", sendt:"sendt", leveret:"levert",
@@ -274,7 +275,7 @@
     catch (x) { $("loginFejl").textContent = "Innlogging feilet: " + x.message; } });
   $("logud").addEventListener("click", () => { stopAuto(); datalag.loggUt(); $("app").classList.add("skjult"); $("login").classList.remove("skjult"); $("bruger").textContent = ""; });
   function visApp() { $("login").classList.add("skjult"); $("app").classList.remove("skjult"); $("bruger").textContent = "Logget inn: " + datalag.innloggetEpost();
-    $("log").replaceChildren(); log(`DigJim NFC – oversikt (web) versjon ${VERSION}`, "info"); log("Logget inn som " + datalag.innloggetEpost(), "ok"); datalag.loggAktivitet("dashboard_aapnet"); hentAlt(false);
+    $("log").replaceChildren(); log(`DigJim Sporing (web) versjon ${VERSION}`, "info"); log("Logget inn som " + datalag.innloggetEpost(), "ok"); datalag.loggAktivitet("dashboard_aapnet"); hentAlt(false);
     datalag.evaluering().then(settEvaluering); }
 
   // ---------- evalueringsflag (d3_20): styrer demo-funktioner og begrensninger ----------
@@ -292,7 +293,7 @@
       b.classList.toggle("skjult", ja);
       let info = b.parentElement.querySelector(".erpinfo");
       if (!info) { info = document.createElement("span"); info.className = "hjaelp erpinfo";
-        info.innerHTML = 'Opprettes i <a href="../erp/" target="_blank">DemoERP</a> (ERP-simulatoren)'; b.after(info); }
+        info.innerHTML = 'Opprettes i <a href="../erp/" target="demoerp">DemoERP</a> (ERP-simulatoren)'; b.after(info); }
       info.classList.toggle("skjult", !ja);
     });
     ["eksFaerdig", "eksFors", "eksFakt"].forEach((id) => {
@@ -307,7 +308,7 @@
     ["koSend", "koFolge"].forEach((id) => $(id).classList.toggle("skjult", ja));
     { let info = $("koSend").parentElement.querySelector(".erpinfo3");
       if (!info) { info = document.createElement("span"); info.className = "hjaelp erpinfo3";
-        info.innerHTML = 'Sending og følgeseddel gjøres i <a href="../erp/" target="_blank">DemoERP</a>'; $("koSend").after(info); }
+        info.innerHTML = 'Sending og følgeseddel gjøres i <a href="../erp/" target="demoerp">DemoERP</a>'; $("koSend").after(info); }
       info.classList.toggle("skjult", !ja); }
     document.querySelector('#faner button[data-fane="importlog"]').classList.toggle("skjult", ja);
     if (!$("fane-erp").classList.contains("skjult") || (ja && !$("fane-importlog").classList.contains("skjult")))

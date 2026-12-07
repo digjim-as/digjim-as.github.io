@@ -8471,7 +8471,7 @@ p=$.jP?"&e=1":""
 A.iX(a,"Lenke kopiert: "+("https://digjim-as.github.io/id/?id="+q+p))}return A.y(null,r)}})
 return A.z($async$a1A,r)},
 b35(a,b){var s=null
-return A.nl(s,A.aFt(B.q4,B.a0g,new A.aCX(a,b)),B.aw,!1,s,s,s,s,s,s,s,new A.aCY(a,b),s,s,s,s,s,s,s,s,s,s,s,s,s)},
+return A.nl(s,A.aFt(B.q4,B.a0h,new A.aCX(a,b)),B.aw,!1,s,s,s,s,s,s,s,new A.aCY(a,b),s,s,s,s,s,s,s,s,s,s,s,s,s)},
 aDm(a){var s,r,q,p,o=null,n=B.Q4.h(0,a)
 if(n==null)n=B.m
 s=n.u4(0.12)
@@ -47184,7 +47184,7 @@ s.R$=r
 s.K$=0
 this.aE()},
 I(a){var s=this,r=null,q=A.a2f(r,B.a0r),p=A.ma(!1,s.d,B.qc,B.mS,!1,r,r,r,B.cu),o=A.ma(!1,s.e,B.KZ,r,!0,r,new A.avx(s),r,B.cu),n=s.f,m=n?r:s.gajd()
-return A.aiM(q,A.lA(A.b([p,B.eu,o,B.VM,A.lm(n?B.VJ:B.a0E,m,r),B.VO,B.a0i],t.p),B.pk,r,r,!1),r,r)}}
+return A.aiM(q,A.lA(A.b([p,B.eu,o,B.VM,A.lm(n?B.VJ:B.a0E,m,r),B.VO,B.a0e],t.p),B.pk,r,r,!1),r,r)}}
 A.avv.prototype={
 $0(){return this.a.f=!0},
 $S:0}
@@ -47651,7 +47651,7 @@ if(a==null){n=[1]
 s=7
 break}a0=b.b
 if(a0.e){c=k.b
-b=$.jP?"ferdigmelding er sendt til DemoERP":"klar for ferdigmelding i oversikten"
+b=$.jP?"ferdigmelding er sendt til DemoERP":"klar for ferdigmelding i Sporing"
 a=a.a9(d).f
 a.nX()
 b=A.b1("Ordre "+c+" er ferdig ("+a0.d+" stk.) \u2013 "+b,null,null,null,null,null,null)
@@ -47793,7 +47793,7 @@ break}j=B.c.wY(m.HI(k),0,new A.atI())
 if(J.d(j,0)){i=m.c
 i.toString
 a=k.b
-a0=$.jP?"send fra DemoERP":"send fra oversikten"
+a0=$.jP?"send fra DemoERP":"send fra Sporing"
 i=i.a9(t.Pu).f
 i.nX()
 a0=A.b1("Ordre "+a+" er ferdig plukket \u2013 "+a0,null,null,null,null,null,null)
@@ -48244,7 +48244,7 @@ q=j.d
 f.push(new A.aZ(B.JC,A.dB(A.b([i,h,e,A.de("Produsert",""+r+" av "+q),B.iZ,new A.Bx(m.vy(d)/q,l,l,l,l,l,l)],s),B.Z,B.H,B.aa),l))}f.push(new A.RM(m.z,new A.atP(m),B.a0a,B.a0D,B.ac,l))
 i=m.fr?"Lagre enhet (simulert brikke)":"Skriv og lagre enhet"
 f.push(A.aDn(i,B.lr,g?l:m.galV()))
-if(J.iY(m.f)&&!m.x)f.push(new A.aZ(B.pg,A.b1($.jP?"Ingen \xe5pne produksjonsordrer \u2013 opprett i DemoERP.":"Ingen \xe5pne produksjonsordrer \u2013 importer fra ERP i weboversikten.",l,l,l,B.Cz,l,l),l))
+if(J.iY(m.f)&&!m.x)f.push(new A.aZ(B.pg,A.b1($.jP?"Ingen \xe5pne produksjonsordrer \u2013 opprett i DemoERP.":"Ingen \xe5pne produksjonsordrer \u2013 importer fra ERP i Sporing (web).",l,l,l,B.Cz,l,l),l))
 f.push(m.HP("Produsert i denne \xf8kten",m.Q))
 return A.ah8(A.lA(f,B.cH,B.eI,l,!1),m.gr6())},
 aiX(){var s=this,r=J.hp(s.e,new A.atp()).gF(0),q=J.hp(s.e,new A.atq()).gF(0)
@@ -48281,8 +48281,8 @@ o=q.z
 a.push(A.vb(!1,B.f9,!0,h,!0,h,h,h,!0,h,h,h,h,h,h,h,!1,h,h,h,h,A.b1(o==null?g:o.b+" "+o.c,h,h,h,h,h,h),h,p,A.aFt(B.KF,B.CB,new A.atH(i,q)),h))}B.c.N(b,a)}b.push(B.fW)
 a=(e?h:f.c)==="plukket"?"Ferdig plukket":"Skann og plukk"
 b.push(A.aDn(a,B.lt,!c||f.c==="plukket"?h:i.galF()))
-if((e?h:f.c)==="plukket")b.push(new A.aZ(B.kH,A.b1($.jP?"Send og skriv ut f\xf8lgeseddel i DemoERP.":"Send og skriv ut f\xf8lgeseddel i weboversikten.",h,h,h,B.h0,h,h),h))
-if(J.iY(i.r)&&!i.x)b.push(new A.aZ(B.pg,A.b1($.jP?"Ingen \xe5pne kundeordrer \u2013 opprett i DemoERP.":"Ingen \xe5pne kundeordrer \u2013 importer fra ERP i weboversikten.",h,h,h,B.Cz,h,h),h))
+if((e?h:f.c)==="plukket")b.push(new A.aZ(B.kH,A.b1($.jP?"Send og skriv ut f\xf8lgeseddel i DemoERP.":"Send og skriv ut f\xf8lgeseddel i Sporing (web).",h,h,h,B.h0,h,h),h))
+if(J.iY(i.r)&&!i.x)b.push(new A.aZ(B.pg,A.b1($.jP?"Ingen \xe5pne kundeordrer \u2013 opprett i DemoERP.":"Ingen \xe5pne kundeordrer \u2013 importer fra ERP i Sporing (web).",h,h,h,B.Cz,h,h),h))
 b.push(i.HP("Plukket i denne \xf8kten",i.ax))
 return A.ah8(A.lA(b,B.cH,B.eI,h,!1),i.gr6())},
 anv(){var s,r,q,p,o,n,m,l,k,j,i,h,g,f=this,e=null,d=f.k1,c=f.c
@@ -48422,7 +48422,7 @@ p=A.b([B.a0d],q)
 if(k.go)p.push(A.pG(B.a0G,B.z,new A.ec(B.Hx,j,j,A.tX(4),j,j,B.bj),j,B.JF,B.JD,j))
 p=A.fe(p,B.Z,B.H,B.aa,0)
 o=k.fr?"  \xb7  SIMULERT BRIKKE":""
-o=A.dB(A.b([p,A.b1("261206h"+o+"  \xb7  "+r,1,B.aQ,j,A.M(a).ok.Q,j,j)],q),B.aF,B.H,B.aa)
+o=A.dB(A.b([p,A.b1("261207b"+o+"  \xb7  "+r,1,B.aQ,j,A.M(a).ok.Q,j,j)],q),B.aF,B.H,B.aa)
 p=A.b([],q)
 n=$.jT().gpS()
 if(n){n=k.fr
@@ -48701,7 +48701,7 @@ $1(a){return B.c.n(A.b(["produceret","paa_lager","plukket","sendt"],t.s),a.b)&&a
 $S:26}
 A.atj.prototype={
 $1(a){var s=null,r=t.p,q=A.dB(A.b([A.b1(this.a+" merkes som kassert. Garantien avsluttes.",s,s,s,s,s,s),A.ma(!1,this.b,B.KU,s,!1,s,s,s,B.cu)],r),B.Z,B.H,B.b2)
-return A.mS(A.b([A.kD(B.cR,new A.ath(a),s),A.lm(B.mT,new A.ati(a),A.aEs(B.cD,s,s,s,s))],r),q,s,!1,B.a0h)},
+return A.mS(A.b([A.kD(B.cR,new A.ath(a),s),A.lm(B.mT,new A.ati(a),A.aEs(B.cD,s,s,s,s))],r),q,s,!1,B.a0i)},
 $S:55}
 A.ath.prototype={
 $0(){A.c8(this.a,!1).ef(!1)
@@ -48994,7 +48994,7 @@ try{r=A.aTo(q)
 return r}catch(s){return null}},
 I(a1){var s,r,q,p,o,n,m,l=this,k=null,j="\u2013",i=A.M(a1),h=l.d,g=l.gach(),f=h==null,e=f?k:h.b,d=e==="udskiftet"||e==="kasseret",c=A.fF(k,k,k,B.q4,k,k,new A.arw(l,a1),k,k,k,"\xc5pne kundeside"),b=A.fF(k,k,k,B.KG,k,k,new A.arx(l,a1),k,k,k,"Kopier lenke til kundeside"),a=g==null,a0=t.p
 b=A.a2f(A.b([c,b,A.fF(k,k,k,B.lu,k,k,a?k:new A.ary(a1,g),k,k,k,"Brikkedetaljer")],a0),B.a0v)
-c=f?k:new A.uP(B.KM,l.gaoG(),B.a0f,k)
+c=f?k:new A.uP(B.KM,l.gaoG(),B.a0g,k)
 if(l.r)f=B.jX
 else if(f)f=B.G3
 else{f=i.ax
@@ -49041,7 +49041,7 @@ p=q+"  "+p
 q=p}f.push(A.n_(new A.aZ(B.kJ,A.dB(A.b([a,s,A.de("Sendt",q)],a0),B.Z,B.H,B.aa),k),k))
 f.push(A.aD6(a1,"Kunde / garanti"))
 a=l.e
-if(a==null)a=B.a0e
+if(a==null)a=B.a0f
 else{s=A.de("Kunde",a.b)
 q=a.c
 q=A.de("E-mail",q==null?j:q)
@@ -106055,12 +106055,12 @@ B.a0a=new A.bv("Serie",null,null,null,null,null,null,null,null)
 B.a0b=new A.bv("Antall",null,null,null,null,null,null,null,null)
 B.a0c=new A.bv("Skann ny enhet",null,null,null,null,null,null,null,null)
 B.a0d=new A.bv("DigJim NFC",null,null,null,null,null,null,null,null)
-B.a0e=new A.bv("Ikke registrert hos kunde enn\xe5",null,null,null,null,null,null,null,null)
-B.a0f=new A.bv("Notat",null,null,null,null,null,null,null,null)
-B.a0g=new A.bv("Kundeside",null,null,null,null,null,null,null,null)
-B.a0h=new A.bv("Kasser enhet",null,null,null,null,null,null,null,null)
 B.a_v=new A.p(!0,B.lS,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.a0i=new A.bv("Version 261206h",null,B.a_v,B.by,null,null,null,null,null)
+B.a0e=new A.bv("Version 261207b",null,B.a_v,B.by,null,null,null,null,null)
+B.a0f=new A.bv("Ikke registrert hos kunde enn\xe5",null,null,null,null,null,null,null,null)
+B.a0g=new A.bv("Notat",null,null,null,null,null,null,null,null)
+B.a0h=new A.bv("Kundeside",null,null,null,null,null,null,null,null)
+B.a0i=new A.bv("Kasser enhet",null,null,null,null,null,null,null,null)
 B.CC=new A.bv("Skift ut",null,null,null,null,null,null,null,null)
 B.a0n=new A.bv("Bruk ID",null,null,null,null,null,null,null,null)
 B.a0o=new A.bv("Bestill",null,null,null,null,null,null,null,null)

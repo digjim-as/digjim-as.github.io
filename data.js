@@ -1,4 +1,4 @@
-// DigJim NFC – datalaget for websidene (oversikten /dashboard/, kundesiden /id/ og admin /admin/)      version 261206d
+// DigJim NFC – datalaget for websidene (oversikten /dashboard/, kundesiden /id/ og admin /admin/)      version 261209g
 //
 // ALLE kald til databasen samles her. Siderne kender kun funktionerne i `datalag` og de almindelige
 // objekter de returnerer – ikke database, tabeller eller kolonnenavne. Ved skift af database
@@ -24,9 +24,28 @@
   }
 
   let session = null;
-  function gemSession(s) {
+  // Fælles login mellem faner (261209g): Sporing og DemoERP kan dele login (DemoERP-fanen får en kopi).
+  // Supabase-fornyelsestokens kan kun bruges én gang, så når én fane fornyer, sendes det nye login til
+  // de andre faner (BroadcastChannel), og kun én fane fornyer ad gangen (navigator.locks).
+  // Login gemmes fortsat kun pr. fane (sessionStorage) og forsvinder, når browseren lukkes.
+  let kanal = null;
+  try { kanal = new BroadcastChannel("nfc_session"); } catch (_) {}
+  function gemLokalt(s) {
     session = s;
     try { s ? sessionStorage.setItem(SESSION_NAVN, JSON.stringify(s)) : sessionStorage.removeItem(SESSION_NAVN); } catch (_) {}
+  }
+  function gemSession(s, del = true) {
+    gemLokalt(s);
+    if (del && kanal) try { kanal.postMessage({ type: s ? "session" : "logout", s }); } catch (_) {}
+  }
+  if (kanal) kanal.onmessage = (e) => {
+    const m = e.data || {};
+    // Kun faner, der allerede er logget ind som samme bruger, tager imod et fornyet login.
+    if (m.type === "session" && m.s && session && session.email === m.s.email && m.s.udloeber > session.udloeber) gemLokalt(m.s);
+  };
+  async function medLaas(fn) {
+    if (navigator.locks && navigator.locks.request) return navigator.locks.request("nfc_session_fornyelse", fn);
+    return fn();
   }
 
   async function auth(type, body) {
@@ -46,10 +65,21 @@
 
   async function sikrToken() {
     if (!session) throw new DataFeil("Ikke innlogget");
-    if (Date.now() > session.udloeber - 60000) {
-      const ny = await auth("refresh_token", { refresh_token:session.refresh_token });
-      ny.email = ny.email || session.email; gemSession(ny);
-    }
+    if (Date.now() <= session.udloeber - 60000) return;
+    await medLaas(async () => {
+      await new Promise((r) => setTimeout(r, 60));            // lad et evt. nyt login fra en anden fane nå frem
+      if (!session) throw new DataFeil("Ikke innlogget");
+      if (Date.now() <= session.udloeber - 60000) return;   // en anden fane har netop fornyet
+      try {
+        const ny = await auth("refresh_token", { refresh_token:session.refresh_token });
+        ny.email = ny.email || session.email; gemSession(ny);
+      } catch (e) {
+        await new Promise((r) => setTimeout(r, 400));          // nåede en anden fanes fornyelse frem imens?
+        if (session && Date.now() <= session.udloeber - 60000) return;
+        gemLokalt(null);
+        throw new DataFeil("Innloggingen er utløpt – logg inn på nytt (Logg ut → logg inn)");
+      }
+    });
   }
 
   // anonym = true: kundesiden (ingen login)
@@ -119,7 +149,7 @@
     // ===== Innlogging (oversikten) =====
     /** Sikkerhed: kun brugere oprettet af administrator (selvregistrering slået fra). */
     async loggInn(epost, passord) { gemSession(await auth("password", { email:epost.trim(), password:passord })); },
-    loggUt() { gemSession(null); },
+    loggUt() { gemSession(null, false); },
     erInnlogget() { return !!session; },
     innloggetEpost() { return session ? (session.email || "") : ""; },
     /** Henter en tidligere innlogging i samme browserfane. Returnerer true hvis innlogget. */

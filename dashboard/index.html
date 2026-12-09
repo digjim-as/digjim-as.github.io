@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DigJim Sporing</title>
-<!-- DigJim Sporing (tidl. «oversikt», web), version 261207a (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
+<!-- DigJim Sporing (tidl. «oversikt», web), version 261209a (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
 <style>
   :root { --bg:#f4f3ef; --kort:#fff; --tekst:#1f1d1a; --svag:#6b665d; --linje:#e2ded6; --aksent:#d9822b; --aksent-mork:#8a5216;
           --bla:#1565c0; --gron:#2e7d32; --graa:#757575; --rod:#c62828; --lilla:#6a1b9a; --tyrkis:#00838f; --gul:#fff3c4; }
@@ -77,9 +77,10 @@
 <body>
 <header>
   <img src="../digjim_logo.png" alt="DigJim" onerror="this.remove()" style="height:28px;background:#fff;border-radius:4px;padding:2px 6px">
-  <h1>DigJim Sporing</h1><span id="evalMerke" class="skjult" title="Evalueringsversjon – begrensninger er aktive" style="background:#d9822b;color:#fff;border-radius:4px;padding:2px 7px;font-size:12px;font-weight:700;letter-spacing:.5px;margin-left:8px">EVALUERING</span><span class="ver" id="ver">v261207a · ordreflyt med ERP</span>
+  <h1>DigJim Sporing</h1><span id="evalMerke" class="skjult" title="Evalueringsversjon – begrensninger er aktive" style="background:#d9822b;color:#fff;border-radius:4px;padding:2px 7px;font-size:12px;font-weight:700;letter-spacing:.5px;margin-left:8px">EVALUERING</span><span class="ver" id="ver">v261209a · ordreflyt med ERP</span>
   <a id="erpLenke" class="skjult" href="../erp/" target="demoerp" style="color:#ffd8ad;font-size:13px;margin-left:8px">DemoERP ↗</a>
   <span class="bruger" id="bruger"></span>
+  <button id="hjelpKnap" title="Hjelp til fanen du står i" style="background:transparent;color:#fff;border:1px solid #8a8275;border-radius:14px;padding:3px 11px;font-size:13px;cursor:pointer">? Hjelp</button>
 </header>
 
 <main>
@@ -226,6 +227,15 @@
   <div class="knapper"><button id="dLuk" class="primaer">Lukk</button></div>
 </div></div>
 
+<!-- Hjælp (261209a): fanehjælp og «Hva betyr dette?» -->
+<div id="mHjelp" class="modal skjult"><div class="kort">
+  <h2 id="hTittel"></h2>
+  <div id="hMelding" class="fejlliste skjult" style="margin-bottom:8px"></div>
+  <div id="hInnhold"></div>
+  <p class="hjaelp" id="hFot">Ved feil: trykk «Hva betyr dette?» i loggen nederst. Mer i brukerveiledningen.</p>
+  <div class="knapper"><button id="hLuk" class="primaer">OK</button></div>
+</div></div>
+
 <!-- Nullstill demodata (brugeren selv, d3_17) -->
 <div id="mNull" class="modal skjult"><div class="kort">
   <h2 style="color:var(--rod)">Nullstill demodata</h2>
@@ -241,10 +251,10 @@
   <div class="knapper"><button id="nAvbryt">Avbryt</button><button id="nOk" class="primaer" style="background:var(--rod);border-color:var(--rod)" disabled>Nullstill</button></div>
 </div></div>
 
-<script src="../data.js?v=261207a"></script>
+<script src="../data.js?v=261209a"></script>
 <script>
   // Alle datakald går gennem datalaget ../data.js (window.datalag)
-  const VERSION = "261207c";
+  const VERSION = "261209a";
   try { window.name = "digjim_oversikt"; } catch (_) {}  // så DemoERP kan hoppe tilbage til denne fane
   const KUNDESIDE = "https://digjim-as.github.io/id/";
   const $ = (id) => document.getElementById(id);
@@ -260,7 +270,65 @@
 
   // ---------- hjælpere ----------
   function log(t, k) { const d = new Date(), to = (n) => String(n).padStart(2,"0"); const l = document.createElement("div");
-    if (k) l.className = k; l.textContent = `${to(d.getHours())}:${to(d.getMinutes())}:${to(d.getSeconds())}  ${t}`; $("log").append(l); $("log").scrollTop = 1e9; }
+    if (k) l.className = k; l.textContent = `${to(d.getHours())}:${to(d.getMinutes())}:${to(d.getSeconds())}  ${t}`;
+    if (k === "fejl" && forklarFeil(t)) { const a = document.createElement("a"); a.href = "#"; a.textContent = "  Hva betyr dette?";
+      a.style.cssText = "margin-left:8px;font-weight:600"; a.addEventListener("click", (e) => { e.preventDefault(); visForklaring(t); }); l.append(a); }
+    $("log").append(l); $("log").scrollTop = 1e9; }
+
+  // ---------- hjælp (261209a) ----------
+  const DEMOERP = '<a href="../erp/" target="demoerp">DemoERP</a>';
+  function hjelpFane(f) {
+    const E = EVAL;
+    const H = {
+      enheder: ["Enheter", [
+        "Alle enheter (brikker) med status, ordre, kunde og garanti. Velg status øverst for å filtrere.",
+        "Klikk en enhet: hendelsene vises under listen. Dobbeltklikk: brikkedetaljer fra skanningen.",
+        "Enheter blir til når brikker skrives i appen (Produksjon). Sporing oppdateres automatisk hvert 10. sekund."]],
+      produkter: ["Produkter", [
+        E ? `Varene opprettes og endres i ${DEMOERP}.` : "Varene importeres fra ERP med «Importer produkter (CSV)».",
+        "Kolonnene viser antall enheter totalt og antall på lager for hver vare."]],
+      prod: ["Produksjonsordrer", [
+        E ? `Ordrene opprettes i ${DEMOERP} og vises straks i appen.` : "Ordrene importeres fra ERP med «Importer produksjonsordrer (CSV)».",
+        "«Produsert» viser hvor langt appen er kommet. Ordren lukkes av seg selv når antallet er nådd.",
+        E ? "Ferdigmeldingen går automatisk til DemoERP." : "Ferdige ordrer kan eksporteres til ERP med «Eksporter ferdigmelding (CSV)»."]],
+      kunde: ["Kundeordrer", [
+        E ? `Ordrene opprettes i ${DEMOERP}.` : "Ordrene importeres fra ERP med «Importer kundeordrer (CSV)».",
+        "Plukk skjer i appen. Klikk en ordre for å se linjene og brikke-ID-ene som er plukket.",
+        E ? `Når ordren er ferdig plukket: send den og skriv ut følgeseddel i ${DEMOERP}.` : "Når ordren er ferdig plukket: velg den og trykk «Send …» med fraktnummer, og skriv ut følgeseddelen."]],
+      fors: ["Forsendelser", [
+        "Alle sendte kundeordrer med tid, fraktnummer, antall enheter og beløp.",
+        E ? "Forsendelse og fakturagrunnlag går automatisk til DemoERP, der fakturaen lages." : "Forsendelser og fakturagrunnlag kan eksporteres til ERP som CSV."]],
+      haend: ["Hendelser", [
+        "De siste 300 hendelsene for alle enheter: produsert, lager, plukket, sendt, registrert, service.",
+        "Nye hendelser siden sist markeres gult."]],
+      importlog: ["Importlogg", ["Alle CSV-importer med fil, antall linjer og eventuelle feil."]],
+    };
+    return H[f] || H.enheder;
+  }
+  function aapneHjelp(tittel, punkter, melding) {
+    $("hTittel").textContent = tittel;
+    $("hMelding").textContent = melding || ""; $("hMelding").classList.toggle("skjult", !melding);
+    $("hFot").classList.toggle("skjult", !!melding);
+    $("hInnhold").innerHTML = punkter.length > 1 ? "<ol style='margin:0 0 8px 20px;padding:0'>" + punkter.map((p) => `<li style="margin-bottom:6px">${p}</li>`).join("") + "</ol>" : `<p>${punkter[0]}</p>`;
+    $("mHjelp").classList.remove("skjult");
+  }
+  function visHjelp() { const b = document.querySelector("#faner button.aktiv"); const [t, p] = hjelpFane(b ? b.dataset.fane : "enheder"); aapneHjelp("Hjelp – " + t, p); }
+  const FORKLARINGER = () => [
+    [["kolonne mangler"], "CSV-filen mangler en påkrevd kolonne. Bruk eksempelfilen som mal, og sjekk overskriftene."],
+    [["ukjent eller inaktivt varenr"], "Varen finnes ikke eller er ikke aktiv. Importer produktene før ordrene – eller sett varen aktiv."],
+    [["står to ganger"], "Samme ordrenummer står flere ganger i filen. Fjern dublettene."],
+    [["ugyldig dato"], "Datoen må skrives som ÅÅÅÅ-MM-DD, f.eks. 2026-12-24."],
+    [["ferdig plukket før sending"], "Ordren har enheter som mangler. Plukk dem først i appen."],
+    [["evalueringsversjon"], "Grensen i evalueringsversjonen er nådd (antall enheter, ordrer eller brukere). Nullstill demodata eller slett ordrer du ikke trenger."],
+    [["failed to fetch", "networkerror", "ingen forbindelse", "load failed"], "Ingen kontakt med serveren. Sjekk nettet og trykk Oppdater."],
+    [["jwt", "utløpt", "expired", "ikke logget inn"], "Innloggingen er utløpt. Logg ut og inn igjen."],
+    [["ingen tilgang", "permission", "row-level security"], "Brukeren din har ikke tilgang til dette. Kontakt administrator."],
+    [["popup"], "Nettleseren blokkerte et nytt vindu. Tillat popup-vinduer for digjim-as.github.io."],
+  ];
+  function forklarFeil(m) { const t = String(m).toLowerCase(); for (const [ord, f] of FORKLARINGER()) if (ord.some((o) => t.includes(o))) return f; return null; }
+  function visForklaring(m) { const f = forklarFeil(m); aapneHjelp("Hva betyr dette?", [f || "Ingen forklaring tilgjengelig. Kopier teksten og send den til leverandøren."], String(m).replace(/^\d\d:\d\d:\d\d\s+/, "")); }
+  // Feilboks i stedet for alert(): viser meldingen + forklaring, hvis den findes
+  function feilBoks(m) { if (forklarFeil(m)) visForklaring(m); else alert(m); }
   // Norsk visning: dd.mm.åååå og dd.mm.åååå tt:mm. Rene datoer (åååå-mm-dd) tolkes uden tidszone.
   const to2 = (n) => String(n).padStart(2, "0");
   function dato(v) { if (!v) return ""; const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v));
@@ -327,6 +395,9 @@
   $("nullstill").addEventListener("click", () => { $("nOrd").value = ""; $("nFejl").textContent = ""; $("nOk").disabled = true;
     $("mNull").classList.remove("skjult"); $("nOrd").focus(); });
   $("nAvbryt").addEventListener("click", () => $("mNull").classList.add("skjult"));
+  $("hjelpKnap").addEventListener("click", visHjelp);
+  $("hLuk").addEventListener("click", () => $("mHjelp").classList.add("skjult"));
+  $("mHjelp").addEventListener("click", (e) => { if (e.target.id === "mHjelp") $("mHjelp").classList.add("skjult"); });
   $("nOrd").addEventListener("input", () => { $("nOk").disabled = $("nOrd").value.trim().toUpperCase() !== "NULLSTILL"; });
   $("nOrd").addEventListener("keydown", (e) => { if (e.key === "Enter" && !$("nOk").disabled) $("nOk").click(); });
   $("nOk").addEventListener("click", async () => {
@@ -370,7 +441,7 @@
   function visEnheder() {
     const tb = $("tbEnheder"), f = $("filter").value; tb.replaceChildren();
     const liste = data.enh.filter((e) => f === "alle" || e.status === f);
-    if (!liste.length) { tom(tb, 11, "Ingen enheter"); return; }
+    if (!liste.length) { tom(tb, 11, data.enh.length ? "Ingen enheter med denne statusen – velg «alle» i filteret" : "Ingen enheter ennå – de blir til når brikker skrives i appen (Produksjon)"); return; }
     for (const e of liste) {
       const tr = document.createElement("tr"), p = e.produkt || {}, r = e.registrering || {}, ko = koObj(e.kundeordreId);
       tr.className = "s-" + e.status + (e.uid === valgtUid ? " valgt" : "");
@@ -394,7 +465,7 @@
   }
 
   function visProdukter() {
-    const tb = $("tbProd"); tb.replaceChildren(); if (!data.prod.length) { tom(tb, 8, "Ingen produkter – importer en CSV fra ERP"); return; }
+    const tb = $("tbProd"); tb.replaceChildren(); if (!data.prod.length) { tom(tb, 8, EVAL ? "Ingen produkter – opprett varer i DemoERP, eller bruk Nullstill demodata" : "Ingen produkter – importer en CSV fra ERP"); return; }
     for (const p of data.prod) {
       const tr = document.createElement("tr"), enh = data.enh.filter((e) => e.produktId === p.id);
       if (!p.aktiv) tr.className = "s-annulleret";
@@ -405,7 +476,7 @@
   }
 
   function visPO() {
-    const tb = $("tbPO"); tb.replaceChildren(); if (!data.po.length) { tom(tb, 10, "Ingen produksjonsordrer – importer en CSV fra ERP"); return; }
+    const tb = $("tbPO"); tb.replaceChildren(); if (!data.po.length) { tom(tb, 10, EVAL ? "Ingen produksjonsordrer – opprett i DemoERP, så vises de her og i appen" : "Ingen produksjonsordrer – importer en CSV fra ERP"); return; }
     for (const o of data.po) {
       const tr = document.createElement("tr"), p = o.produkt || {}, prod = data.enh.filter((e) => e.produksjonsordreId === o.id).length;
       tr.className = "s-" + o.status;
@@ -422,7 +493,7 @@
     });
   }
   function visKO() {
-    const tb = $("tbKO"); tb.replaceChildren(); if (!data.ko.length) { tom(tb, 7, "Ingen kundeordrer – importer en CSV fra ERP"); return; }
+    const tb = $("tbKO"); tb.replaceChildren(); if (!data.ko.length) { tom(tb, 7, EVAL ? "Ingen kundeordrer – opprett i DemoERP, så vises de her og i appen" : "Ingen kundeordrer – importer en CSV fra ERP"); return; }
     for (const o of data.ko) {
       const tr = document.createElement("tr"), li = koLinjer(o);
       const best = li.reduce((s, l) => s + l.antal, 0), pluk = li.reduce((s, l) => s + l.enh.length, 0);
@@ -455,7 +526,7 @@
     return { enh, ko, linjer:Object.values(pr) };
   }
   function visFS() {
-    const tb = $("tbFS"); tb.replaceChildren(); if (!data.fs.length) { tom(tb, 9, "Ingen forsendelser ennå"); return; }
+    const tb = $("tbFS"); tb.replaceChildren(); if (!data.fs.length) { tom(tb, 9, EVAL ? "Ingen forsendelser ennå – plukkede ordrer sendes fra DemoERP" : "Ingen forsendelser ennå – send en plukket ordre under Kundeordrer"); return; }
     for (const f of data.fs) {
       const tr = document.createElement("tr"), { enh, linjer } = fsLinjer(f);
       const beloeb = linjer.reduce((s, l) => s + (Number(l.p.pris) || 0) * l.uids.length, 0);
@@ -466,7 +537,7 @@
     }
   }
   function visH(nye) {
-    const tb = $("tbH"); tb.replaceChildren(); if (!data.h.length) { tom(tb, 5, "Ingen hendelser"); return; }
+    const tb = $("tbH"); tb.replaceChildren(); if (!data.h.length) { tom(tb, 5, "Ingen hendelser ennå – alt som skjer i appen, vises her"); return; }
     for (const h of data.h) { const tr = document.createElement("tr"); if (nye.has(h.id)) tr.className = "ny-h";
       celle(tr, tid(h.tid)); celle(tr, h.uid || "", "mono"); celle(tr, ht(h.type)); celle(tr, h.kilde); celle(tr, h.tekst || ""); tb.append(tr); }
   }
@@ -556,7 +627,7 @@
       importRader = tilObjekter(rader, importType); importFil = navn;
       const svar = await datalag.importer(IMPORTTYPE[importType], importRader, true, navn);
       visRapport(svar, true);
-    } catch (e) { log("Import: " + e.message, "fejl"); alert("Import: " + e.message); }
+    } catch (e) { log("Import: " + e.message, "fejl"); feilBoks("Import: " + e.message); }
   }
   $("fil").addEventListener("change", async () => {
     const f = $("fil").files[0]; if (!f) return;
@@ -570,7 +641,7 @@
       const r = await fetch(importUrl, { cache:"no-store" });
       if (!r.ok) throw new Error(`kunne ikke hente ${navn} (HTTP ${r.status})`);
       await proevImport(await r.text(), navn);
-    } catch (e) { log("Eksempelfil: " + e.message, "fejl"); alert("Eksempelfil: " + e.message); }
+    } catch (e) { log("Eksempelfil: " + e.message, "fejl"); feilBoks("Eksempelfil: " + e.message); }
   }));
   function visRapport(r, test) {
     $("iTitel").textContent = TITEL[importType]; $("iFil").textContent = `Fil: ${importFil} · ${importRader.length} datalinje(r)`;
@@ -592,7 +663,7 @@
   $("iGem").addEventListener("click", async () => {
     try { const r = await datalag.importer(IMPORTTYPE[importType], importRader, false, importFil);
       visRapport(r, false); log(`${TITEL[importType]}: ${importFil} lagret (${r.nye} nye${r.oppdatert ? ", " + r.oppdatert + " oppdatert" : ""}, ${r.feil.length} feil)`, "ok"); hentAlt(true); }
-    catch (e) { log("Import: " + e.message, "fejl"); alert(e.message); }
+    catch (e) { log("Import: " + e.message, "fejl"); feilBoks(e.message); }
   });
 
   // Lagrer linjer som CSV-fil på PC-en
@@ -610,7 +681,7 @@
     try { await datalag.erpMotta(type, navn, linjer); }
     catch (e) {
       if (/d3_erp_motta|404|not find/i.test(e.message)) { hentFil(navn, linjer); log(`Demo-ERP mangler (d3_18_erp_demo.sql) – ${navn} lagret på PC-en`, "info"); return true; }
-      log("Send til ERP: " + e.message, "fejl"); alert("Send til ERP: " + e.message); return false;
+      log("Send til ERP: " + e.message, "fejl"); feilBoks("Send til ERP: " + e.message); return false;
     }
     log(`${navn} sendt til ERP – se fanen «ERP (demo)»`, "ok");
     if (!$("fane-erp").classList.contains("skjult")) hentErp();
@@ -660,7 +731,7 @@
     if (fragt === null) return;
     try { const r = await datalag.sendOrdre(o.id, fragt);
       log(`Kundeordre ${o.ordrenr} sendt: ${r.antallEnheter} enhet(er), forsendelse ${r.forsendelseId}`, "ok"); await hentAlt(true); }
-    catch (e) { if (!e.avvist) log("Sending: " + e.message, "fejl"); alert(e.message); }
+    catch (e) { if (!e.avvist) log("Sending: " + e.message, "fejl"); feilBoks(e.message); }
   });
   $("koFolge").addEventListener("click", () => foelgeseddel(valgtKO));
 

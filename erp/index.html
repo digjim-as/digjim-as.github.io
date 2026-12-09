@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DemoERP – DigJim</title>
-<!-- DemoERP (web), version 261207c – ERP-simulator til evaluering. Kunder, varer, produksjons- og kundeordrer,
+<!-- DemoERP (web), version 261209c – ERP-simulator til evaluering. Kunder, varer, produksjons- og kundeordrer,
      lager, innboks og faktura. Alle datakald via ../data.js (d3_21). Kun under evaluering. Norsk. -->
 <style>
   :root { --bg:#eef2f5; --kort:#fff; --tekst:#1c2733; --svag:#5f6b77; --linje:#d9e0e6; --aksent:#1f5f8b; --aksent2:#d9822b;
@@ -63,6 +63,10 @@
   .hjaelp { color:var(--svag); font-size:12.5px; }
   h4 { margin:14px 0 6px; color:var(--aksent); }
   #log:empty { display:none; }
+  .modal { position:fixed; inset:0; z-index:100; background:rgba(0,0,0,.35); display:flex; align-items:center; justify-content:center; padding:20px; }
+  .modal .kort { width:min(620px,100%); max-height:86vh; overflow:auto; padding:18px 20px; }
+  .modal h2 { margin:0 0 10px; font-size:19px; color:var(--aksent); }
+  #hjelpKnap { background:transparent; color:#fff; border:1px solid #7f9bb3; border-radius:14px; padding:3px 11px; font-size:13px; cursor:pointer; }
   #log { margin-top:12px; padding:8px 12px; font:12px/1.5 ui-monospace,Consolas,monospace; max-height:110px; overflow:auto; }
   #log .ok { color:#08780a; } #log .fejl { color:#c00000; } #log .info { color:#0645ad; }
 </style>
@@ -71,9 +75,17 @@
 <header>
   <img class="logo" src="../digjim_logo.png" alt="DigJim" onerror="this.remove(); document.getElementById('ordmerke').classList.remove('skjult')">
   <span id="ordmerke" class="ordmerke skjult">DIG JIM</span>
-  <h1>DemoERP</h1><span class="merke">EVALUERING</span><span class="ver">v261207c · ERP-simulator</span><a id="oversiktLenke" href="../dashboard/" target="digjim_oversikt" style="color:#cfe3f3;font-size:13px;margin-left:12px">DigJim Sporing ↗</a>
-  <span class="bruger"><span id="bruger"></span><button id="logud" class="skjult">Logg ut</button></span>
+  <h1>DemoERP</h1><span class="merke">EVALUERING</span><span class="ver">v261209c · ERP-simulator</span><a id="oversiktLenke" href="../dashboard/" target="digjim_oversikt" style="color:#cfe3f3;font-size:13px;margin-left:12px">DigJim Sporing ↗</a>
+  <span class="bruger"><span id="bruger"></span><button id="logud" class="skjult">Logg ut</button><button id="hjelpKnap" title="Hjelp til fanen du står i">? Hjelp</button></span>
 </header>
+<!-- Hjælp (261209c): fanehjælp og «Hva betyr dette?» -->
+<div id="mHjelp" class="modal skjult"><div class="kort">
+  <h2 id="hTittel"></h2>
+  <div id="hMelding" class="skjult" style="color:var(--rod);font-size:13px;margin-bottom:8px"></div>
+  <div id="hInnhold"></div>
+  <p class="hjaelp" id="hFot" style="color:var(--svag);font-size:12.5px">DemoERP spiller rollen som deres ERP-system under evalueringen. Ved feil: trykk «Hva betyr dette?» i loggen.</p>
+  <div style="text-align:right"><button id="hLuk" class="primaer">OK</button></div>
+</div></div>
 
 <main>
   <section id="login" class="kort">
@@ -195,7 +207,7 @@
   </section>
 </main>
 
-<script src="../data.js?v=261207c"></script>
+<script src="../data.js?v=261209c"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -207,8 +219,62 @@
   function tid(v) { if (!v) return ""; if (/^\d{4}-\d{2}-\d{2}$/.test(String(v))) return dato(v); const d = new Date(v); if (isNaN(d)) return String(v);
     return `${to2(d.getDate())}.${to2(d.getMonth()+1)}.${d.getFullYear()} ${to2(d.getHours())}:${to2(d.getMinutes())}`; }
   const STATUS = { aaben:"åpen", faerdig:"ferdig", plukket:"plukket", sendt:"sendt", annulleret:"annullert" };
-  function log(t, k = "info") { const d = document.createElement("div"); d.className = k; d.textContent = new Date().toLocaleTimeString("nb-NO") + "  " + t; $("log").prepend(d); }
-  function feil(e) { log(e.message || String(e), "fejl"); alert(e.message || String(e)); }
+  function log(t, k = "info") { const d = document.createElement("div"); d.className = k; d.textContent = new Date().toLocaleTimeString("nb-NO") + "  " + t;
+    if (k === "fejl" && forklarFeil(t)) { const a = document.createElement("a"); a.href = "#"; a.textContent = "Hva betyr dette?";
+      a.style.cssText = "margin-left:10px;font-weight:600"; a.addEventListener("click", (e) => { e.preventDefault(); visForklaring(t); }); d.append(a); }
+    $("log").prepend(d); }
+  function feil(e) { const m = e.message || String(e); log(m, "fejl"); if (forklarFeil(m)) visForklaring(m); else alert(m); }
+
+  // ---------- hjælp (261209c) ----------
+  const HJELP = {
+    kunder: ["Kunder", ["Fyll ut skjemaet til høyre (kundenr, navn, adresse, e-post) og trykk <b>Lagre</b>. <b>Ny</b> tømmer skjemaet.",
+      "Klikk en kunde for å endre den. <b>Slett valgt</b> virker bare for kunder uten ordrer.",
+      "Kunder fra eksisterende ordrer vises også i listen."]],
+    varer: ["Varer", ["Fyll ut varenr, navn, kategori og pris og trykk <b>Lagre</b>. Varen kan straks brukes i appen. <b>Ny</b> tømmer skjemaet.",
+      "Sett varen inaktiv i stedet for å slette, hvis den er brukt.", "Prisen brukes i fakturagrunnlaget når ordren sendes."]],
+    prod: ["Produksjonsordrer", ["Velg vare, antall, batch og leveringsdato – neste PO-nummer foreslås. Trykk <b>Opprett</b>.",
+      "Ordren vises straks i appen under Produksjon, der brikkene skrives.",
+      "Når ordren er ferdig, kommer en <b>ferdigmelding</b> automatisk (kolonnen «ferdigmeldt» og Meldinger → Innboks)."]],
+    salg: ["Kundeordrer", ["Velg kunde, legg til én eller flere linjer og trykk <b>Opprett</b> – neste KO-nummer foreslås.",
+      "Ordren plukkes i appen (Plukk). Status blir «plukket».",
+      "Klikk ordren → <b>Send …</b> med fraktnummer. DigJim NFC setter enhetene til sendt og melder forsendelse og fakturagrunnlag tilbake.",
+      "<b>Følgeseddel …</b> (etter sending) eller <b>Pakkliste …</b> (før) viser brikke-ID-ene. Tillat popup-vinduer."]],
+    lager: ["Lager", ["Tallene hentes direkte fra enhetene i DigJim NFC.",
+      "<b>Ledig</b> = produsert eller på lager, ikke plukket. <b>Solgt</b> = sendt eller registrert hos kunde.",
+      "<b>I produksjon</b> = rest på åpne produksjonsordrer. <b>Bestilt</b> = på åpne kundeordrer, ikke plukket."]],
+    meld: ["Meldinger", ["<b>Utboks</b>: det DemoERP har sendt til DigJim NFC (kunder, varer, ordrer, sending).",
+      "<b>Innboks</b>: det DigJim NFC melder tilbake av seg selv – ferdigmelding, forsendelse og fakturagrunnlag.",
+      "Klikk en melding for å se innholdet. I en ferdig løsning går disse meldingene direkte mellom deres ERP og DigJim NFC."]],
+    faktura: ["Faktura", ["Øverst: sendte ordrer som ikke er fakturert. Trykk <b>Lag faktura</b>.",
+      "Fakturanummer fra 10001, 25 % mva og forfall 14 dager.",
+      "Klikk en faktura for å skrive den ut. Under evaluering er den merket «ikke gyldig faktura»."]],
+  };
+  function aapneHjelp(tittel, punkter, melding) {
+    $("hTittel").textContent = tittel;
+    $("hMelding").textContent = melding || ""; $("hMelding").classList.toggle("skjult", !melding); $("hFot").classList.toggle("skjult", !!melding);
+    $("hInnhold").innerHTML = punkter.length > 1 ? "<ol style='margin:0 0 8px 20px;padding:0'>" + punkter.map((p) => `<li style="margin-bottom:6px">${p}</li>`).join("") + "</ol>" : `<p>${punkter[0]}</p>`;
+    $("mHjelp").classList.remove("skjult");
+  }
+  function visHjelp() { const b = document.querySelector("#faner button.aktiv"); const [t, p] = HJELP[b ? b.dataset.fane : "kunder"] || HJELP.kunder; aapneHjelp("Hjelp – " + t, p); }
+  const FORKLARINGER = [
+    [["finnes allerede", "duplicate", "unique"], "Nummeret er brukt før. Velg et annet kundenr, varenr eller ordrenr – det neste ledige foreslås automatisk."],
+    [["i bruk", "kan ikke slettes", "brukt"], "Den kan ikke slettes, fordi den allerede er brukt (produsert, plukket, sendt eller på en ordre)."],
+    [["e-post"], "E-postadressen ser ikke riktig ut. Skriv den som navn@firma.no – eller la feltet stå tomt."],
+    [["ukjent eller inaktivt varenr", "ukjent vare"], "Varen finnes ikke eller er inaktiv. Opprett varen først under Varer – eller sett den aktiv."],
+    [["ugyldig dato"], "Datoen er ugyldig. Bruk datovelgeren."],
+    [["ugyldig antall"], "Antallet må være et helt tall større enn 0."],
+    [["ferdig plukket før sending"], "Ordren er ikke ferdig plukket i appen ennå. Plukk de manglende enhetene først."],
+    [["200 kunder", "evalueringsversjon", "maks."], "Grensen i evalueringsversjonen er nådd. Nullstill demodata (i appen eller Sporing), eller slett det du ikke trenger."],
+    [["failed to fetch", "networkerror", "load failed", "ingen forbindelse"], "Ingen kontakt med serveren. Sjekk nettet og prøv igjen."],
+    [["jwt", "utløpt", "expired"], "Innloggingen er utløpt. Logg ut og inn igjen."],
+    [["kun tilgjengelig i evalueringsversjonen"], "DemoERP finnes bare i evalueringsversjonen. I en ferdig løsning brukes deres eget ERP."],
+    [["må fylles ut"], "Fyll ut de påkrevde feltene (merket i skjemaet) og prøv igjen."],
+    [["for lange"], "En av tekstene er for lang. Forkort den og prøv igjen."],
+    [["allerede fakturert"], "Denne forsendelsen har allerede en faktura – se listen over fakturaer."],
+    [["ikke innlogget"], "Du er ikke logget inn. Logg inn på nytt."],
+  ];
+  function forklarFeil(m) { const t = String(m).toLowerCase(); for (const [ord, f] of FORKLARINGER) if (ord.some((o) => t.includes(o))) return f; return null; }
+  function visForklaring(m) { aapneHjelp("Hva betyr dette?", [forklarFeil(m) || "Ingen forklaring tilgjengelig."], String(m).replace(/^[\d:.]+\s+/, "")); }
   function celle(tr, v, kl) { const td = document.createElement("td"); td.textContent = v == null ? "" : v; if (kl) td.className = kl; tr.append(td); return td; }
   function tom(tb, n, t) { const tr = document.createElement("tr"); const td = document.createElement("td"); td.colSpan = n; td.className = "tom"; td.textContent = t; tr.append(td); tb.append(tr); }
   function nesteNr(liste, prefiks, start) {
@@ -230,6 +296,9 @@
   $("loginForm").addEventListener("submit", async (e) => { e.preventDefault(); $("loginFejl").textContent = "";
     try { await datalag.loggInn($("email").value, $("kode").value); await start(); } catch (x) { $("loginFejl").textContent = x.message; } });
   $("logud").addEventListener("click", () => { datalag.loggUt(); location.reload(); });
+  $("hjelpKnap").addEventListener("click", visHjelp);
+  $("hLuk").addEventListener("click", () => $("mHjelp").classList.add("skjult"));
+  $("mHjelp").addEventListener("click", (e) => { if (e.target.id === "mHjelp") $("mHjelp").classList.add("skjult"); });
 
   document.querySelectorAll("#faner button").forEach((b) => b.addEventListener("click", () => {
     document.querySelectorAll("#faner button").forEach((x) => x.classList.toggle("aktiv", x === b));
@@ -259,7 +328,7 @@
   // ---------- kunder ----------
   function visKunder() {
     const tb = $("tbKunder"); tb.replaceChildren();
-    if (!kunder.length) tom(tb, 5, "Ingen kunder ennå");
+    if (!kunder.length) tom(tb, 5, "Ingen kunder ennå – fyll ut skjemaet til høyre og trykk Lagre");
     for (const k of kunder) { const tr = document.createElement("tr"); if (k.kundenr === valgtK) tr.className = "valgt";
       celle(tr, k.kundenr); celle(tr, k.navn + (k.fra_ordre ? "  (fra ordre)" : "")); celle(tr, [k.postnr, k.sted].filter(Boolean).join(" "));
       celle(tr, k.epost); celle(tr, k.telefon); tr.addEventListener("click", () => fyllKunde(k)); tb.append(tr); }
@@ -294,7 +363,7 @@
   }
   function visVarer() {
     const tb = $("tbVarer"); tb.replaceChildren();
-    if (!varer.length) tom(tb, 5, "Ingen varer ennå");
+    if (!varer.length) tom(tb, 5, "Ingen varer ennå – fyll ut skjemaet til høyre og trykk Lagre, eller Nullstill demodata for startdataene");
     for (const v of varer) { const tr = document.createElement("tr"); if (v.varenr === valgtV) tr.className = "valgt";
       celle(tr, v.varenr); celle(tr, v.navn); celle(tr, v.kategori); celle(tr, kr(v.pris), "tal"); celle(tr, v.aktiv ? "ja" : "nei");
       tr.addEventListener("click", () => fyllVare(v)); tb.append(tr); }
@@ -325,7 +394,7 @@
   // ---------- produksjonsordrer ----------
   function visProd() {
     const tb = $("tbProd"); tb.replaceChildren();
-    if (!prod.length) tom(tb, 8, "Ingen produksjonsordrer");
+    if (!prod.length) tom(tb, 8, "Ingen produksjonsordrer – opprett en i skjemaet til høyre; den vises straks i appen");
     for (const o of prod) { const tr = document.createElement("tr"); if (o.ordrenr === valgtP) tr.className = "valgt";
       const n = enheter.filter((e) => e.produksjonsordreId === o.id).length;
       celle(tr, o.ordrenr); celle(tr, o.produkt ? `${o.produkt.varenr} · ${o.produkt.navn}` : ""); celle(tr, o.antall, "tal");
@@ -357,7 +426,7 @@
   $("sNyLinje").addEventListener("click", nyLinje);
   function visSalg() {
     const tb = $("tbSalg"); tb.replaceChildren();
-    if (!salg.length) tom(tb, 7, "Ingen kundeordrer");
+    if (!salg.length) tom(tb, 7, "Ingen kundeordrer – velg kunde og varer i skjemaet til høyre");
     for (const o of salg) { const tr = document.createElement("tr"); if (o.ordrenr === valgtS) tr.className = "valgt";
       celle(tr, o.ordrenr); celle(tr, [o.kundenr, o.kundenavn].filter(Boolean).join(" · "));
       celle(tr, o.linjer.map((l) => `${l.antall} × ${l.produkt ? l.produkt.varenr : "?"}`).join(", ")); celle(tr, dato(o.leveringsdato));
@@ -432,7 +501,7 @@
   // ---------- lager ----------
   async function visLager() {
     const tb = $("tbLager"); tb.replaceChildren();
-    try { const l = await datalag.erpLager(); if (!l.length) tom(tb, 8, "Ingen varer");
+    try { const l = await datalag.erpLager(); if (!l.length) tom(tb, 8, "Ingen varer – opprett varer under fanen Varer");
       for (const v of l) { const tr = document.createElement("tr"); celle(tr, v.varenr); celle(tr, v.navn + (v.aktiv ? "" : " (inaktiv)"));
         for (const k of ["i_produksjon", "produsert_totalt", "ledig", "plukket", "bestilt", "solgt"]) celle(tr, v[k], "tal"); tb.append(tr); }
     } catch (e) { feil(e); }
@@ -467,7 +536,7 @@
   async function visFaktura() {
     try {
       const [fb, fk] = await Promise.all([datalag.erpFakturerbare(), datalag.erpFakturaer()]); fakturaer = fk;
-      const tb = $("tbFb"); tb.replaceChildren(); if (!fb.length) tom(tb, 7, "Ingen forsendelser klare til fakturering");
+      const tb = $("tbFb"); tb.replaceChildren(); if (!fb.length) tom(tb, 7, "Ingen ordrer klare til fakturering – send en plukket kundeordre under Kundeordrer først");
       for (const f of fb) { const tr = document.createElement("tr"); celle(tr, tid(f.sendt)); celle(tr, f.ordrenr); celle(tr, `${f.kundenr || ""} · ${f.kundenavn || ""}`);
         celle(tr, f.fragtnr); celle(tr, f.antall, "tal"); celle(tr, kr(f.sum_eks), "tal");
         const b = document.createElement("button"); b.className = "primaer"; b.textContent = "Lag faktura";

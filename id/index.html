@@ -69,7 +69,7 @@
   <header>
     <img src="../digjim_logo.png" alt="DigJim" style="height:34px;display:none" onload="this.style.display='';this.nextElementSibling.remove()" onerror="this.remove()">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#d9822b" d="M4 3h16l-2 9-6 9-6-9L4 3zm3.2 2 1.4 6.3L12 16.4l3.4-5.1L16.8 5H7.2z"/></svg>
-    <h1>Produkt-ID<small>DigJim · v261206c</small></h1>
+    <h1>Produkt-ID<small>DigJim · v261209a</small></h1>
   </header>
 
   <div id="evalBanner" class="skjult" style="margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#fff3e6;border:2px solid #d9822b;color:#7a3e0e;font-size:14px;line-height:1.4">
@@ -105,17 +105,37 @@
     </form>
   </section>
 
+  <details class="note" style="margin-bottom:10px">
+    <summary style="cursor:pointer;font-weight:600">Hva er dette?</summary>
+    <p style="margin:8px 0 4px">Dette er delens <b>digitale ID</b>. Brikken i delen viser deg denne siden når du holder mobilen mot den.</p>
+    <ul style="margin:0 0 4px 18px;padding:0">
+      <li><b>Grønn</b>: delen er original fra Dig Jim. Du ser produkt, batch og garanti.</li>
+      <li><b>Registrer</b> navn og maskin for å aktivere garantien (12 måneder). E-post er valgfritt.</li>
+      <li><b>«Ukjent produkt»</b>: delen er ikke registrert hos produsenten – den kan være en kopi. Kontakt forhandleren.</li>
+      <li>Delen er allerede registrert? Da vises garantien – du trenger ikke gjøre noe.</li>
+    </ul>
+  </details>
   <p class="note">
     <b>Spørsmål om produktet eller garantien?</b>
     Kontakt <a href="https://digjim.no" target="_blank" rel="noopener">Dig Jim AS – digjim.no</a>
   </p>
 </main>
 
-<script src="../data.js?v=261206c"></script>
+<script src="../data.js?v=261209a"></script>
 <script>
   // Alle datakald går gennem datalaget ../data.js (window.datalag) – version 261129d
   const $ = (id) => document.getElementById(id);
   const chipId = new URLSearchParams(location.search).get("id");
+
+  // Kort forklaring til kendte fejl (261209a)
+  function forklar(m) {
+    const t = String(m || "").toLowerCase();
+    if (t.includes("for mange")) return " – Mange registreringer akkurat nå. Vent litt og prøv igjen.";
+    if (t.includes("allerede registrert")) return " – Garantien er allerede aktiv. Last siden på nytt for å se den.";
+    if (t.includes("ikke registrert som solgt")) return " – Delen er ikke registrert som solgt. Kontakt forhandleren.";
+    if (t.includes("failed to fetch") || t.includes("network") || t.includes("load failed")) return " – Ingen kontakt med serveren. Sjekk dekningen og prøv igjen.";
+    return "";
+  }
 
   function visStatus(klasse, ikon, titel, tekst, uid) {
     const s = $("status");
@@ -245,7 +265,7 @@
       catch (e) {
         if (!e.avvist) throw e;
         melding.className = "melding fejl";
-        melding.textContent = e.message || "Registreringen feilet.";
+        melding.textContent = (e.message || "Registreringen feilet.") + forklar(e.message);
         $("regKnapp").disabled = false;
         return;
       }
@@ -254,7 +274,7 @@
       visStatus("ok", "🎉", "Garanti registrert", "Gyldig til " + dato(d.garantiSlutt) + ". Takk!", d.uid);
     } catch (e) {
       melding.className = "melding fejl";
-      melding.textContent = "Feil: " + (e.message || e);
+      melding.textContent = "Feil: " + (e.message || e) + forklar(String(e.message || e));
       $("regKnapp").disabled = false;
     }
   });

@@ -1,10 +1,11 @@
 # DigJim NFC – hold Supabase-databasen vågen (gratisplan pauser efter 7 dage uden aktivitet)
-# Version 261202h. Kalder d3_hold_vaagen() hver 3. dag kl. ca. 07:17 dansk tid.
+# Version 261209f. Kalder d3_hold_vaagen() hver dag kl. ca. 07:17 dansk tid
+# (dagligt, fordi GitHub indimellem springer planlagte koersler over).
 name: Hold Supabase vågen
 
 on:
   schedule:
-    - cron: '17 6 */3 * *'
+    - cron: '17 6 * * *'
   workflow_dispatch:
 
 jobs:

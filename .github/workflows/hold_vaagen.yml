@@ -1,12 +1,17 @@
 # DigJim NFC – hold Supabase-databasen vågen (gratisplan pauser efter 7 dage uden aktivitet)
-# Version 261209f. Kalder d3_hold_vaagen() hver dag kl. ca. 07:17 dansk tid
-# (dagligt, fordi GitHub indimellem springer planlagte koersler over).
+# Version 261212b. Kalder d3_hold_vaagen() hver dag kl. ca. 07:17 dansk tid
+# (dagligt, fordi GitHub indimellem springer planlagte koersler over eller forsinker dem).
+# Sidste trin slaar workflowet til igen via API: GitHub slaar planlagte workflows fra i
+# offentlige repoer efter 60 dage uden commits - enable nulstiller den taeller.
 name: Hold Supabase vågen
 
 on:
   schedule:
     - cron: '17 6 * * *'
   workflow_dispatch:
+
+permissions:
+  actions: write
 
 jobs:
   ping:
@@ -19,3 +24,11 @@ jobs:
             -H "Content-Type: application/json" \
             -d '{}')
           echo "Databasen svarede: $svar"
+
+      - name: Hold workflowet aktivt (60-dages reglen)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api -X PUT "repos/$REPO/actions/workflows/hold_vaagen.yml/enable"
+          echo "Workflowet er slaaet til (60-dages taelleren nulstillet)."

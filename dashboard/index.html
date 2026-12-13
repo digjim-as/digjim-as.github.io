@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DigJim Sporing</title>
-<!-- DigJim Sporing (tidl. «oversikt», web), version 261213d (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
+<!-- DigJim Sporing (tidl. «oversikt», web), version 261213c (tidl. Demo 3 oversigt3) – datakald via ../data.js. ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
 <style>
   :root { --bg:#f4f3ef; --kort:#fff; --tekst:#1f1d1a; --svag:#6b665d; --linje:#e2ded6; --aksent:#d9822b; --aksent-mork:#8a5216;
           --bla:#1565c0; --gron:#2e7d32; --graa:#757575; --rod:#c62828; --lilla:#6a1b9a; --tyrkis:#00838f; --gul:#fff3c4; }
@@ -77,7 +77,7 @@
 <body>
 <header>
   <img src="../digjim_logo.png" alt="DigJim" onerror="this.remove()" style="height:28px;background:#fff;border-radius:4px;padding:2px 6px">
-  <h1>DigJim Sporing</h1><span id="evalMerke" class="skjult" title="Evalueringsversjon – begrensninger er aktive" style="background:#d9822b;color:#fff;border-radius:4px;padding:2px 7px;font-size:12px;font-weight:700;letter-spacing:.5px;margin-left:8px">EVALUERING</span><span class="ver" id="ver">v261213d · ordreflyt med ERP</span>
+  <h1>DigJim Sporing</h1><span id="evalMerke" class="skjult" title="Evalueringsversjon – begrensninger er aktive" style="background:#d9822b;color:#fff;border-radius:4px;padding:2px 7px;font-size:12px;font-weight:700;letter-spacing:.5px;margin-left:8px">EVALUERING</span><span class="ver" id="ver">v261209a · ordreflyt med ERP</span>
   <a id="erpLenke" class="skjult" href="../erp/" target="demoerp" style="color:#ffd8ad;font-size:13px;margin-left:8px">DemoERP ↗</a>
   <span class="bruger" id="bruger"></span>
   <button id="hjelpKnap" title="Hjelp til fanen du står i" style="background:transparent;color:#fff;border:1px solid #8a8275;border-radius:14px;padding:3px 11px;font-size:13px;cursor:pointer">? Hjelp</button>
@@ -251,10 +251,10 @@
   <div class="knapper"><button id="nAvbryt">Avbryt</button><button id="nOk" class="primaer" style="background:var(--rod);border-color:var(--rod)" disabled>Nullstill</button></div>
 </div></div>
 
-<script src="../data.js?v=261213d"></script>
+<script src="../data.js?v=261213c"></script>
 <script>
   // Alle datakald går gennem datalaget ../data.js (window.datalag)
-  const VERSION = "261213d";
+  const VERSION = "261213c";
   try { window.name = "digjim_oversikt"; } catch (_) {}  // så DemoERP kan hoppe tilbage til denne fane
   const KUNDESIDE = "https://digjim-as.github.io/id/";
   const $ = (id) => document.getElementById(id);
@@ -577,8 +577,7 @@
   // ---------- CSV ----------
   function parseCsv(tekst) {
     tekst = tekst.replace(/^﻿/, "");
-    const foerste = tekst.split(/?
-/)[0] || "";
+    const foerste = tekst.split(/\r?\n/)[0] || "";
     const sep = (foerste.match(/;/g) || []).length >= (foerste.match(/,/g) || []).length ? ";" : ",";
     const rader = []; let rad = [], felt = "", i = 0, iCit = false;
     while (i < tekst.length) {
@@ -586,9 +585,7 @@
       if (iCit) { if (c === '"') { if (tekst[i+1] === '"') { felt += '"'; i++; } else iCit = false; } else felt += c; }
       else if (c === '"') iCit = true;
       else if (c === sep) { rad.push(felt); felt = ""; }
-      else if (c === "
-" || c === "") { if (c === "" && tekst[i+1] === "
-") i++; rad.push(felt); felt = ""; if (rad.some((x) => x.trim() !== "")) rader.push(rad); rad = []; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && tekst[i+1] === "\n") i++; rad.push(felt); felt = ""; if (rad.some((x) => x.trim() !== "")) rader.push(rad); rad = []; }
       else felt += c;
       i++;
     }
@@ -602,7 +599,7 @@
     leveringsdato:["leveringsdato","levering","leveringsdag","deliverydate","dato"], kundenr:["kundenr","kundenummer","customerno"],
     kundenavn:["kundenavn","kunde","customer","navn"] };
   const FELTER = { produkter:["varenr","navn","kategori","pris","aktiv"], prodordrer:["ordrenr","varenr","antall","batch","leveringsdato"],
-    kundeordrer:["ordrenr","kundenr","kundenavn","Varenr","antall","leveringsdato"] };
+    kundeordrer:["ordrenr","kundenr","kundenavn","varenr","antall","leveringsdato"] };
   const KRAV = { produkter:["varenr","navn"], prodordrer:["ordrenr","varenr","antall"], kundeordrer:["ordrenr","varenr","antall"] };
   const TITEL = { produkter:"Import av produkter", prodordrer:"Import av produksjonsordrer", kundeordrer:"Import av kundeordrer" };
   const IMPORTTYPE = { produkter:"produkter", prodordrer:"produksjonsordrer", kundeordrer:"kundeordrer" };
@@ -671,11 +668,8 @@
 
   // Lagrer linjer som CSV-fil på PC-en
   function hentFil(navn, linjer) {
-    const felt = (v) => { const s = v == null ? "" : String(v); return /[;"
-]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; };
-    const blob = new Blob(["﻿" + linjer.map((r) => r.map(felt).join(";")).join("
-") + "
-"], { type:"text/csv;charset=utf-8" });
+    const felt = (v) => { const s = v == null ? "" : String(v); return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; };
+    const blob = new Blob(["\ufeff" + linjer.map((r) => r.map(felt).join(";")).join("\r\n") + "\r\n"], { type:"text/csv;charset=utf-8" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = navn; document.body.append(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
@@ -733,8 +727,7 @@
   // ---------- afsend og følgeseddel ----------
   $("koSend").addEventListener("click", async () => {
     const o = koObj(valgtKO); if (!o) return;
-    const fragt = prompt(`Send kundeordre ${o.ordrenr} til ${o.kundenavn || ""}.
-Fraktnummer (valgfritt):`, "");
+    const fragt = prompt(`Send kundeordre ${o.ordrenr} til ${o.kundenavn || ""}.\nFraktnummer (valgfritt):`, "");
     if (fragt === null) return;
     try { const r = await datalag.sendOrdre(o.id, fragt);
       log(`Kundeordre ${o.ordrenr} sendt: ${r.antallEnheter} enhet(er), forsendelse ${r.forsendelseId}`, "ok"); await hentAlt(true); }
@@ -768,8 +761,7 @@ Fraktnummer (valgfritt):`, "");
     d.body.append(g);
     const t = el("table"), hr = el("tr"); ["Varenr","Produkt","Bestilt","Levert","Enhets-ID-er (NFC)"].forEach((h) => hr.append(el("th", h))); t.append(hr);
     for (const l of koLinjer(o)) { const tr = el("tr");
-      tr.append(el("td", l.p.varenr), el("td", l.p.navn), el("td", String(l.antal)), el("td", String(l.enh.length)), el("td", l.enh.map((e) => e.uid).join("
-"), "mono"));
+      tr.append(el("td", l.p.varenr), el("td", l.p.navn), el("td", String(l.antal)), el("td", String(l.enh.length)), el("td", l.enh.map((e) => e.uid).join("\n"), "mono"));
       tr.lastChild.style.whiteSpace = "pre-line"; t.append(tr); }
     d.body.append(t);
     d.body.append(el("p", "Hver enhet kan kontrolleres ved å holde en mobil mot NFC-brikken, eller på " + KUNDESIDE + "?id=<ID uten kolon>", "svag"));

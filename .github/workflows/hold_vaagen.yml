@@ -1,5 +1,5 @@
 # DigJim NFC – hold Supabase-databasen vågen (gratisplan pauser efter 7 dage uden aktivitet)
-# Version 261212b. Kalder d3_hold_vaagen() hver dag kl. ca. 07:17 dansk tid
+# Version 261213c. Kalder d3_hold_vaagen() hver dag kl. ca. 07:17 dansk tid
 # (dagligt, fordi GitHub indimellem springer planlagte koersler over eller forsinker dem).
 # Sidste trin slaar workflowet til igen via API: GitHub slaar planlagte workflows fra i
 # offentlige repoer efter 60 dage uden commits - enable nulstiller den taeller.

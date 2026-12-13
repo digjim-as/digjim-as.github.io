@@ -47182,7 +47182,7 @@ A.ap4.prototype={
 $1(a){var s=this.a
 if(s.c==null)return
 s.a6(new A.ap3(s,a))
-if(a)$.d2().a14("innlogget","admin web 261213a")},
+if(a)$.d2().a14("innlogget","admin web 261213c")},
 $S:95}
 A.ap3.prototype={
 $0(){return this.a.d=this.b},
@@ -47206,7 +47206,7 @@ case 3:s=B.VK
 break
 default:s=B.ST
 break}r=t.p
-q=A.fm(A.b([A.fd(A.b([B.Ce,new A.ma($.a1H(),new A.aoZ(),p,p,t.D0)],r),B.aa,B.O,B.am,0,p),A.av("261213a  \xb7  "+$.d2().gtb(),1,B.aM,p,A.R(a).ok.Q,p,p)],r),B.aI,B.O,B.am)
+q=A.fm(A.b([A.fd(A.b([B.Ce,new A.ma($.a1H(),new A.aoZ(),p,p,t.D0)],r),B.aa,B.O,B.am,0,p),A.av("261213c  \xb7  "+$.d2().gtb(),1,B.aM,p,A.R(a).ok.Q,p,p)],r),B.aI,B.O,B.am)
 return A.Dk(A.yL(A.b([A.AZ(p,p,B.pQ,p,p,new A.ap_(),p,p,"Logg ut")],r),q),A.ie(new A.eK(B.Dw,s,p),p,p),new A.OR(this.d,B.Mq,new A.ap0(this),p))}}
 A.ap1.prototype={
 $1(a){$.a1H().st(a)
@@ -47976,7 +47976,7 @@ b0=A.f(a5.h(0,"rader"))
 a5=a5.h(0,"bytes")
 a5=a5==null?"\u2013":B.e.ab(A.bg(a5)/1048576,1)+" MB"
 a3.push(A.lr(!1,b2,!0,b2,!0,b2,b2,!0,b2,b2,b2,b2,b2,b2,b2,!1,b2,b2,b2,b2,b2,b2,b2,a9,b2,A.av(b0+" rader \xb7 "+a5,b2,b2,b2,b2,b2,b2),B.eA))}f=f.a(c3.h(0,"administratorer"))
-c4=A.b([a0,c4,m,k,h,B.c8,new A.Az(a2,a3,B.al,b2),A.eX("Administratorer",J.aIe(f==null?B.cF:f,", ")),A.eX("Test-enheter",A.f(c3.h(0,"testenheter"))+" (7E:57\u2026)"),A.eX("Aktivitetslogg",A.f(c3.h(0,"aktivitetslinjer"))+" linjer, eldste "+A.eG(c3.h(0,"eldste_aktivitet"))),A.eX("Admin-app","261213a (web)"),A.eX("Serverens tid",A.eG(c3.h(0,b9))),A.eX("Ikke m\xe5lt her","Datatrafikk (5 GB/mnd) og pause-status \u2013 se Supabase \u2192 Usage. Websidene ligger p\xe5 GitHub Pages (ingen m\xe5linger)."),B.HH,A.av("Adminlogg (12 m\xe5neder)",b2,b2,b2,A.R(c5).ok.w,b2,b2)],c)
+c4=A.b([a0,c4,m,k,h,B.c8,new A.Az(a2,a3,B.al,b2),A.eX("Administratorer",J.aIe(f==null?B.cF:f,", ")),A.eX("Test-enheter",A.f(c3.h(0,"testenheter"))+" (7E:57\u2026)"),A.eX("Aktivitetslogg",A.f(c3.h(0,"aktivitetslinjer"))+" linjer, eldste "+A.eG(c3.h(0,"eldste_aktivitet"))),A.eX("Admin-app","261213c (web)"),A.eX("Serverens tid",A.eG(c3.h(0,b9))),A.eX("Ikke m\xe5lt her","Datatrafikk (5 GB/mnd) og pause-status \u2013 se Supabase \u2192 Usage. Websidene ligger p\xe5 GitHub Pages (ingen m\xe5linger)."),B.HH,A.av("Adminlogg (12 m\xe5neder)",b2,b2,b2,A.R(c5).ok.w,b2,b2)],c)
 m=b1.e
 if(J.kP(m==null?B.qi:m))c4.push(B.QF)
 m=b1.e
@@ -48035,7 +48035,7 @@ $0(){var s=0,r=A.v(t.H),q=this
 var $async$$0=A.w(function(a,b){if(a===1)return A.r(b,r)
 for(;;)switch(s){case 0:s=2
 return A.k(A.fa(q.a,!1).jO(A.adV(new A.ajZ(),null,t.z)),$async$$0)
-case 2:$.d2().a14("selvtest","\xe5pnet i web 261213a")
+case 2:$.d2().a14("selvtest","\xe5pnet i web 261213c")
 return A.t(null,r)}})
 return A.u($async$$0,r)},
 $S:7}
@@ -48869,7 +48869,7 @@ return A.k(d2.a09(),$async$av)
 case 108:q.aO("J Import",d7,"5",""+d8.bG(e3))
 return A.t(null,r)}})
 return A.u($async$av,r)},
-anJ(){var s,r,q,p,o,n,m,l,k=this,j=k.d,i="DigJim NFC \u2013 selvtest 261201c, app-datalag (app 261213a) \xb7 "+B.d.W(new A.ca(Date.now(),0,!1).k(0),0,16)+"\n"+(""+k.gHV()+" av "+j.length+" trinn best\xe5tt \xb7 "+B.e.ab(B.f.cY(k.y.a,1000)/1000,1)+" s\n")+(k.w+"\n")+"\n"
+anJ(){var s,r,q,p,o,n,m,l,k=this,j=k.d,i="DigJim NFC \u2013 selvtest 261201c, app-datalag (app 261213c) \xb7 "+B.d.W(new A.ca(Date.now(),0,!1).k(0),0,16)+"\n"+(""+k.gHV()+" av "+j.length+" trinn best\xe5tt \xb7 "+B.e.ab(B.f.cY(k.y.a,1000)/1000,1)+" s\n")+(k.w+"\n")+"\n"
 for(s=j.length,r=0;r<s;){q=j[r];++r
 p=B.d.ayi(B.f.k(r),2)
 o=q.c
@@ -105049,7 +105049,7 @@ B.a_H=new A.bx("Krever d3_16_siste_aktivitet.sql",null,B.dy,null,null,null,null,
 B.a_I=new A.bx("Nullstill og start",null,null,null,null,null,null,null,null)
 B.a_J=new A.bx("Kj\xf8r igjen",null,null,null,null,null,null,null,null)
 B.ZZ=new A.p(!0,B.wv,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.a_K=new A.bx("Kun for administratorer \xb7 versjon 261213a",null,B.ZZ,B.dv,null,null,null,null,null)
+B.a_K=new A.bx("Kun for administratorer \xb7 versjon 261213c",null,B.ZZ,B.dv,null,null,null,null,null)
 B.a_L=new A.bx("Finn",null,null,null,null,null,null,null,null)
 B.a_M=new A.bx("DigJim NFC Admin \u2013 logg inn",null,null,null,null,null,null,null,null)
 B.a_N=new A.bx("Ingen linjer",null,null,null,null,null,null,null,null)
